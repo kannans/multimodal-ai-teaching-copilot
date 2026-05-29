@@ -1,0 +1,14 @@
+{
+  "name": "chalk-copilot-agent",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Standalone multimodal AI teaching copilot",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:dashboard": "npm --workspace apps/teacher-dashboard run dev",
+    "dev:gateway": "npm --workspace apps/api-gateway run dev",
+    "build": "npm --workspace apps/teacher-dashboard run build && npm --workspace apps/api-gateway run build"
+  }
+}

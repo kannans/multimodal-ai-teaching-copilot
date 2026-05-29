@@ -1,0 +1,20 @@
+version: "3.9"
+services:
+  orchestrator:
+    build:
+      context: ./services/lesson-orchestrator
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+  review-engine:
+    build:
+      context: ./services/review-engine
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8002"
+  voice-runtime:
+    build:
+      context: ./services/voice-runtime
+      dockerfile: Dockerfile
+    ports:
+      - "8003:8003"
