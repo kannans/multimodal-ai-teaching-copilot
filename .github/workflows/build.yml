@@ -1,0 +1,11 @@
+name: Build Containers
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t orchestrator ./services/lesson-orchestrator
+      - run: docker build -t review-engine ./services/review-engine
+      - run: docker build -t voice-runtime ./services/voice-runtime

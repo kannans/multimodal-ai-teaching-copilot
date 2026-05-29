@@ -1,0 +1,230 @@
+Multimodal AI Teaching Copilot — Viva Q&A
+==========================================
+
+QUICK REFERENCE — QUESTIONS LIST
+---------------------------------
+ Q1.  What is the main objective of your project?
+ Q2.  What problem are you trying to solve?
+ Q3.  Why did you choose LLM + RAG instead of only using an LLM?
+ Q4.  What are the main modules in your system architecture?
+ Q5.  What are the seven dimensions used in the pedagogical review engine?
+ Q6.  What is the role of NLP in your project?
+ Q7.  What is the role of the voice module?
+ Q8.  How will you evaluate your prototype?
+ Q9.  How is your system different from generic AI chat tools like ChatGPT?
+ Q10. Why is your system called a "copilot" and not a replacement for teachers?
+ Q11. What inputs does your system accept?
+ Q12. What is the output of your system?
+ Q13. Why did you choose a web-based dashboard?
+ Q14. What are BLEU and ROUGE used for in your project?
+ Q15. What is Bloom's Taxonomy in your project?
+ Q16. What is ASR?
+ Q17. What is the role of the pedagogical review engine?
+ Q18. What is curriculum grounding?
+ Q19. What is conversational refinement?
+ Q20. What is the main benefit of your project?
+ Q21. What is your future work?
+
+==========================================
+FULL Q&A WITH ANSWERS
+==========================================
+
+Q1. What is the main objective of your project?
+
+The main objective is to develop a Multimodal AI Teaching Copilot that helps teachers generate
+structured lesson plans, review them pedagogically, and refine them through text or voice commands.
+It uses LLMs, RAG, NLP, Speech Processing, and Conversational AI to reduce manual lesson planning
+effort while keeping the teacher in control.
+
+---
+
+Q2. What problem are you trying to solve?
+
+Teachers currently prepare lesson plans manually by aligning curriculum goals, defining learning
+outcomes, designing activities, and adding assessments. The quality of lesson plans varies depending
+on teacher experience, preparation time, and available resources. Existing EdTech tools mostly
+support administration or content management, but they do not provide integrated AI support for
+lesson generation and review.
+
+---
+
+Q3. Why did you choose LLM + RAG instead of only using an LLM?
+
+A plain LLM can generate content, but it may not always be curriculum-grounded or reliable. RAG
+(Retrieval-Augmented Generation) retrieves relevant curriculum references, lesson templates, and
+pedagogical rubrics before generation. This makes the output more aligned, explainable, and suitable
+for educational use.
+
+---
+
+Q4. What are the main modules in your system architecture?
+
+The system has the following main modules:
+
+  1. Teacher Input Module       — Accepts text, voice, or uploaded reference material
+  2. NLP Processing Module      — Extracts intent and key details (subject, grade, topic, duration, objectives)
+  3. RAG Knowledge Layer        — Retrieves curriculum references and rubrics
+  4. LLM Generation Module      — Creates the structured lesson plan
+  5. Pedagogical Review Engine  — Evaluates the plan using seven dimensions
+  6. Dashboard                  — Displays lesson plan, scorecard, and suggestions
+  7. Conversational Refinement  — Allows teachers to improve the plan through text or voice
+
+---
+
+Q5. What are the seven dimensions used in the pedagogical review engine?
+
+  1. Objective Clarity     — Whether learning goals are clearly stated
+  2. Curriculum Alignment  — Whether the plan matches syllabus standards
+  3. Bloom's Taxonomy      — Whether different thinking levels are covered
+  4. Learner Engagement    — Whether the lesson actively involves students
+  5. Assessment Readiness  — Whether assessment is included to test learning
+  6. Inclusiveness         — Whether diverse learners are supported
+  7. Sequencing            — Whether the lesson follows a logical step-by-step flow
+
+---
+
+Q6. What is the role of NLP in your project?
+
+NLP is used to understand teacher inputs. For example, when a teacher says or types "Create a
+45-minute lesson plan for Grade 6 fractions," NLP extracts key information such as grade, subject,
+topic, duration, and intent. This extracted information is then passed to the RAG and LLM modules.
+
+---
+
+Q7. What is the role of the voice module?
+
+The voice module allows teachers to interact naturally using speech. It uses Automatic Speech
+Recognition (ASR / Speech-to-Text) to convert spoken lesson requests and refinement commands into
+text. This reduces friction because teachers may find it faster to speak than to type.
+
+---
+
+Q8. How will you evaluate your prototype?
+
+The prototype will be evaluated using the following metrics:
+
+  - Generation Relevance  — How relevant the lesson plan is to the input
+  - Pedagogical Quality   — Quality based on the seven review dimensions
+  - Speech Accuracy       — How accurately voice input is converted to text
+  - Response Time         — How fast the system generates output
+  - Usability             — Measured using SUS (System Usability Scale)
+  - Time Saved            — Comparison between manual and AI-assisted lesson planning
+
+---
+
+Q9. How is your system different from generic AI chat tools like ChatGPT?
+
+Generic AI chat tools can generate lesson plans, but they are not grounded in curriculum references,
+lesson templates, or pedagogical rubrics. This system adds a RAG knowledge layer and a pedagogical
+review engine — so it does not just generate content; it also evaluates lesson plan quality and
+provides improvement suggestions.
+
+---
+
+Q10. Why is your system called a "copilot" and not a replacement for teachers?
+
+It is called a copilot because the teacher remains the final decision-maker. The AI supports the
+teacher by generating lesson plans, reviewing quality, and suggesting improvements, but it does not
+replace the teacher's judgment, classroom experience, or understanding of students. The system is
+designed for human-AI collaboration.
+
+---
+
+Q11. What inputs does your system accept?
+
+  - Text input
+  - Voice commands
+  - Uploaded reference material
+
+---
+
+Q12. What is the output of your system?
+
+  - A structured lesson plan
+  - A pedagogical review scorecard
+  - Improvement suggestions
+
+---
+
+Q13. Why did you choose a web-based dashboard?
+
+Because it is easy for teachers to access, test, demonstrate, and use for viewing lesson plans and
+review scores.
+
+---
+
+Q14. What are BLEU and ROUGE used for in your project?
+
+BLEU and ROUGE are used to measure the quality and relevance of the generated lesson plan text
+compared with reference content.
+
+BLEU:
+Used mainly in machine translation (like English → Tamil).
+
+Measures how much the generated text overlaps with a reference translation using n-gram precision.
+Higher BLEU = closer to reference text
+BLEU checks how many matching phrases/word sequences appear.
+Measures how much of the reference summary is captured by the generated summary.
+
+ROUGE: Recall-Oriented Understudy for Gisting Evaluation
+Used mostly for text summarization.
+
+Higher ROUGE = summary captured more important content
+---
+
+Q15. What is Bloom's Taxonomy in your project?
+
+Bloom's Taxonomy checks whether the lesson plan covers different cognitive thinking levels — such as
+understanding, applying, analysing, and creating.
+
+Level	Examples in Lesson Plan
+Remember	define, list, recall, identify
+Understand	explain, describe, summarise, classify
+Apply	solve, use, demonstrate, calculate
+Analyse	compare, differentiate, examine, break down
+Evaluate	justify, critique, assess, argue
+Create	design, build, compose, plan
+---
+
+Q16. What is ASR?
+
+ASR stands for Automatic Speech Recognition. It converts teacher voice input into text.
+
+---
+
+Q17. What is the role of the pedagogical review engine?
+
+It evaluates the lesson plan using 7 dimensions and produces a scorecard with improvement
+suggestions.
+
+---
+
+Q18. What is curriculum grounding?
+
+Curriculum grounding means generating lesson plans based on approved syllabi, references, templates,
+and rubrics.
+
+---
+
+Q19. What is conversational refinement?
+
+It allows the teacher to improve the lesson plan through follow-up text or voice commands.
+
+---
+
+Q20. What is the main benefit of your project?
+
+It saves teachers' preparation time and improves lesson plan quality through AI support.
+
+---
+
+Q21. What is your future work?
+
+The future work is divided into three phases:
+
+  Phase 1 — Build:     Develop the lesson plan generation module, pedagogical review engine,
+                        voice interface, and web dashboard.
+  Phase 2 — Test:      Evaluate generation quality, speech accuracy, response time, usability,
+                        and time saved.
+  Phase 3 — Document:  Record findings, include evaluation results, complete the dissertation,
+                        and submit according to the BITS Pilani WILP timeline.

@@ -1,0 +1,9 @@
+name: Security Scan
+on:
+  workflow_dispatch:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Add trivy/grype scans in deployment environment"
