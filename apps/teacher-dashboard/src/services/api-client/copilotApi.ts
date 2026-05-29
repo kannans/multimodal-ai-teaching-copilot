@@ -17,6 +17,22 @@ export interface GenerateResponse {
   citations: Array<{ id: string; source: string }>;
 }
 
+export interface RefineResponse {
+  lesson_plan: {
+    title: string;
+    sections: Array<{ heading: string; content: string }>;
+  };
+  notes: string[];
+  pedagogical_scorecard: Record<string, number>;
+  suggestions: string[];
+}
+
+export interface VoiceTranscriptionResponse {
+  session_id: string;
+  language: string;
+  normalized_text: string;
+}
+
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 export async function generateLessonPlan(payload: LessonRequest): Promise<GenerateResponse> {
@@ -29,6 +45,43 @@ export async function generateLessonPlan(payload: LessonRequest): Promise<Genera
   if (!response.ok) {
     const text = await response.text();
     throw new Error(`Generate failed: ${text}`);
+  }
+
+  return response.json();
+}
+
+export async function refineLessonPlan(payload: {
+  lesson_plan: GenerateResponse['lesson_plan'];
+  refinement_input: string;
+}): Promise<RefineResponse> {
+  const response = await fetch(`${baseUrl}/v1/lesson-plans/refine`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Refine failed: ${text}`);
+  }
+
+  return response.json();
+}
+
+export async function transcribeVoice(payload: {
+  session_id: string;
+  language: string;
+  transcript: string;
+}): Promise<VoiceTranscriptionResponse> {
+  const response = await fetch(`${baseUrl}/v1/voice/transcribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Voice transcription failed: ${text}`);
   }
 
   return response.json();

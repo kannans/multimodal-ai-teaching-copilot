@@ -19,6 +19,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GenerateResult'
+  /v1/lesson-plans/refine:
+    post:
+      summary: Refine lesson plan and re-score pedagogical quality
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefineRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefineResult'
+  /v1/voice/transcribe:
+    post:
+      summary: Normalize voice transcript text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoiceTranscriptionRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoiceTranscriptionResult'
 components:
   schemas:
     LessonRequest:
@@ -57,3 +89,43 @@ components:
             properties:
               id: { type: string }
               source: { type: string }
+    RefineRequest:
+      type: object
+      required: [lesson_plan, refinement_input]
+      properties:
+        lesson_plan:
+          type: object
+        refinement_input:
+          type: string
+    RefineResult:
+      type: object
+      properties:
+        lesson_plan:
+          type: object
+        notes:
+          type: array
+          items: { type: string }
+        pedagogical_scorecard:
+          type: object
+        suggestions:
+          type: array
+          items: { type: string }
+    VoiceTranscriptionRequest:
+      type: object
+      required: [session_id, language, transcript]
+      properties:
+        session_id:
+          type: string
+        language:
+          type: string
+        transcript:
+          type: string
+    VoiceTranscriptionResult:
+      type: object
+      properties:
+        session_id:
+          type: string
+        language:
+          type: string
+        normalized_text:
+          type: string

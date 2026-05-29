@@ -60,3 +60,8 @@ button:disabled {
   border-left: 4px solid #007f5f;
   padding-left: 8px;
 }
+
+.subcard {
+  margin-top: 16px;
+  background: #f8fbff;
+}

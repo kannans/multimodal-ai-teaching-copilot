@@ -1,5 +1,11 @@
 import { FormEvent, useState } from 'react';
-import { generateLessonPlan, GenerateResponse, LessonRequest } from '../services/api-client/copilotApi';
+import {
+  generateLessonPlan,
+  GenerateResponse,
+  LessonRequest,
+  refineLessonPlan,
+  transcribeVoice
+} from '../services/api-client/copilotApi';
 import '../styles/app.css';
 
 const defaultRequest: LessonRequest = {
@@ -14,8 +20,13 @@ const defaultRequest: LessonRequest = {
 export default function App() {
   const [request, setRequest] = useState<LessonRequest>(defaultRequest);
   const [loading, setLoading] = useState(false);
+  const [refineLoading, setRefineLoading] = useState(false);
+  const [voiceLoading, setVoiceLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GenerateResponse | null>(null);
+  const [refinementInput, setRefinementInput] = useState('Add one collaborative classroom activity.');
+  const [voiceDraft, setVoiceDraft] = useState('Please make this lesson more interactive.');
+  const [voiceSessionId] = useState('session-001');
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -29,6 +40,57 @@ export default function App() {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function onRefineSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!result || !refinementInput.trim()) {
+      return;
+    }
+
+    setRefineLoading(true);
+    setError(null);
+
+    try {
+      const refined = await refineLessonPlan({
+        lesson_plan: result.lesson_plan,
+        refinement_input: refinementInput
+      });
+
+      setResult({
+        lesson_plan: refined.lesson_plan,
+        pedagogical_scorecard: refined.pedagogical_scorecard,
+        suggestions: refined.suggestions,
+        citations: result.citations
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setRefineLoading(false);
+    }
+  }
+
+  async function onVoiceTranscribe(event: FormEvent) {
+    event.preventDefault();
+    if (!voiceDraft.trim()) {
+      return;
+    }
+
+    setVoiceLoading(true);
+    setError(null);
+
+    try {
+      const transcribed = await transcribeVoice({
+        session_id: voiceSessionId,
+        language: request.language || 'en',
+        transcript: voiceDraft
+      });
+      setRefinementInput(transcribed.normalized_text);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setVoiceLoading(false);
     }
   }
 
@@ -84,6 +146,18 @@ export default function App() {
         {error ? <p>{error}</p> : null}
       </form>
 
+      <form className="card" onSubmit={onVoiceTranscribe}>
+        <h2>Voice Input Simulator</h2>
+        <p>Enter a spoken request draft and transcribe it to refinement text.</p>
+        <label>
+          Spoken draft
+          <textarea rows={2} value={voiceDraft} onChange={(e) => setVoiceDraft(e.target.value)} />
+        </label>
+        <button disabled={voiceLoading} type="submit">
+          {voiceLoading ? 'Transcribing...' : 'Transcribe to Refinement'}
+        </button>
+      </form>
+
       {result ? (
         <section className="card">
           <h2>{result.lesson_plan.title}</h2>
@@ -110,6 +184,26 @@ export default function App() {
               <li key={item}>{item}</li>
             ))}
           </ul>
+
+          <h3>Citations</h3>
+          <ul>
+            {result.citations.map((item) => (
+              <li key={item.id}>
+                {item.id}: {item.source}
+              </li>
+            ))}
+          </ul>
+
+          <form className="card subcard" onSubmit={onRefineSubmit}>
+            <h3>Refine Lesson</h3>
+            <label>
+              Refinement request
+              <textarea rows={2} value={refinementInput} onChange={(e) => setRefinementInput(e.target.value)} />
+            </label>
+            <button disabled={refineLoading} type="submit">
+              {refineLoading ? 'Refining...' : 'Apply Refinement'}
+            </button>
+          </form>
         </section>
       ) : null}
     </main>

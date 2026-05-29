@@ -10,6 +10,7 @@ app.use(express.json());
 
 const orchestratorUrl = process.env.ORCHESTRATOR_URL || 'http://localhost:8001';
 const reviewEngineUrl = process.env.REVIEW_ENGINE_URL || 'http://localhost:8002';
+const voiceRuntimeUrl = process.env.VOICE_RUNTIME_URL || 'http://localhost:8003';
 
 app.get('/health', (_req: Request, res: Response) => {
   res.json({ ok: true, service: 'api-gateway' });
@@ -69,7 +70,46 @@ app.post('/v1/lesson-plans/refine', async (req: Request, res: Response) => {
     }
 
     const refined = await refineRes.json();
-    res.json(refined);
+
+    const reviewRes = await fetch(`${reviewEngineUrl}/v1/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lesson_plan: refined.lesson_plan })
+    });
+
+    if (!reviewRes.ok) {
+      const text = await reviewRes.text();
+      return res.status(502).json({ error: 'Review failed after refine', details: text });
+    }
+
+    const review = await reviewRes.json();
+    res.json({
+      lesson_plan: refined.lesson_plan,
+      notes: refined.notes,
+      pedagogical_scorecard: review.pedagogical_scorecard,
+      suggestions: review.suggestions
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    res.status(500).json({ error: 'Gateway error', details: message });
+  }
+});
+
+app.post('/v1/voice/transcribe', async (req: Request, res: Response) => {
+  try {
+    const sttRes = await fetch(`${voiceRuntimeUrl}/v1/stt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body)
+    });
+
+    if (!sttRes.ok) {
+      const text = await sttRes.text();
+      return res.status(502).json({ error: 'Voice transcription failed', details: text });
+    }
+
+    const payload = await sttRes.json();
+    res.json(payload);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     res.status(500).json({ error: 'Gateway error', details: message });
