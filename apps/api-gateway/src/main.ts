@@ -4,138 +4,155 @@ import express, { Request, Response } from 'express';
 
 dotenv.config({ path: '../../.env' });
 
-const app = express();
-app.use(cors());
-app.use(express.json());
+interface GatewayConfig {
+  orchestratorUrl: string;
+  reviewEngineUrl: string;
+  voiceRuntimeUrl: string;
+}
 
-const orchestratorUrl = process.env.ORCHESTRATOR_URL || 'http://localhost:8001';
-const reviewEngineUrl = process.env.REVIEW_ENGINE_URL || 'http://localhost:8002';
-const voiceRuntimeUrl = process.env.VOICE_RUNTIME_URL || 'http://localhost:8003';
+export function createApp(config?: Partial<GatewayConfig>) {
+  const app = express();
+  app.use(cors());
+  app.use(express.json());
 
-app.get('/health', (_req: Request, res: Response) => {
-  res.json({ ok: true, service: 'api-gateway' });
-});
+  const orchestratorUrl = config?.orchestratorUrl || process.env.ORCHESTRATOR_URL || 'http://localhost:8001';
+  const reviewEngineUrl = config?.reviewEngineUrl || process.env.REVIEW_ENGINE_URL || 'http://localhost:8002';
+  const voiceRuntimeUrl = config?.voiceRuntimeUrl || process.env.VOICE_RUNTIME_URL || 'http://localhost:8003';
 
-app.post('/v1/lesson-plans/generate', async (req: Request, res: Response) => {
-  try {
-    const generateRes = await fetch(`${orchestratorUrl}/v1/generate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req.body)
-    });
+  app.get('/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, service: 'api-gateway' });
+  });
 
-    if (!generateRes.ok) {
-      const text = await generateRes.text();
-      return res.status(502).json({ error: 'Generation failed', details: text });
+  app.post('/v1/lesson-plans/generate', async (req: Request, res: Response) => {
+    try {
+      const generateRes = await fetch(`${orchestratorUrl}/v1/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body)
+      });
+
+      if (!generateRes.ok) {
+        const text = await generateRes.text();
+        return res.status(502).json({ error: 'Generation failed', details: text });
+      }
+
+      const generated = await generateRes.json();
+
+      const reviewRes = await fetch(`${reviewEngineUrl}/v1/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lesson_plan: generated.lesson_plan })
+      });
+
+      if (!reviewRes.ok) {
+        const text = await reviewRes.text();
+        return res.status(502).json({ error: 'Review failed', details: text });
+      }
+
+      const review = await reviewRes.json();
+
+      res.json({
+        lesson_plan: generated.lesson_plan,
+        citations: generated.citations,
+        pedagogical_scorecard: review.pedagogical_scorecard,
+        suggestions: review.suggestions
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Gateway error', details: message });
     }
+  });
 
-    const generated = await generateRes.json();
+  app.post('/v1/lesson-plans/refine', async (req: Request, res: Response) => {
+    try {
+      const refineRes = await fetch(`${orchestratorUrl}/v1/refine`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body)
+      });
 
-    const reviewRes = await fetch(`${reviewEngineUrl}/v1/review`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lesson_plan: generated.lesson_plan })
-    });
+      if (!refineRes.ok) {
+        const text = await refineRes.text();
+        return res.status(502).json({ error: 'Refine failed', details: text });
+      }
 
-    if (!reviewRes.ok) {
-      const text = await reviewRes.text();
-      return res.status(502).json({ error: 'Review failed', details: text });
+      const refined = await refineRes.json();
+
+      const reviewRes = await fetch(`${reviewEngineUrl}/v1/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lesson_plan: refined.lesson_plan })
+      });
+
+      if (!reviewRes.ok) {
+        const text = await reviewRes.text();
+        return res.status(502).json({ error: 'Review failed after refine', details: text });
+      }
+
+      const review = await reviewRes.json();
+      res.json({
+        lesson_plan: refined.lesson_plan,
+        notes: refined.notes,
+        conversation_id: refined.conversation_id,
+        refinement_count: refined.refinement_count,
+        pedagogical_scorecard: review.pedagogical_scorecard,
+        suggestions: review.suggestions
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Gateway error', details: message });
     }
+  });
 
-    const review = await reviewRes.json();
+  app.get('/v1/conversations/:conversationId', async (req: Request, res: Response) => {
+    try {
+      const response = await fetch(`${orchestratorUrl}/v1/conversations/${req.params.conversationId}`);
 
-    res.json({
-      lesson_plan: generated.lesson_plan,
-      citations: generated.citations,
-      pedagogical_scorecard: review.pedagogical_scorecard,
-      suggestions: review.suggestions
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    res.status(500).json({ error: 'Gateway error', details: message });
-  }
-});
+      if (!response.ok) {
+        const text = await response.text();
+        return res.status(502).json({ error: 'Conversation history failed', details: text });
+      }
 
-app.post('/v1/lesson-plans/refine', async (req: Request, res: Response) => {
-  try {
-    const refineRes = await fetch(`${orchestratorUrl}/v1/refine`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req.body)
-    });
-
-    if (!refineRes.ok) {
-      const text = await refineRes.text();
-      return res.status(502).json({ error: 'Refine failed', details: text });
+      const payload = await response.json();
+      res.json(payload);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Gateway error', details: message });
     }
+  });
 
-    const refined = await refineRes.json();
+  app.post('/v1/voice/transcribe', async (req: Request, res: Response) => {
+    try {
+      const sttRes = await fetch(`${voiceRuntimeUrl}/v1/stt`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body)
+      });
 
-    const reviewRes = await fetch(`${reviewEngineUrl}/v1/review`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lesson_plan: refined.lesson_plan })
-    });
+      if (!sttRes.ok) {
+        const text = await sttRes.text();
+        return res.status(502).json({ error: 'Voice transcription failed', details: text });
+      }
 
-    if (!reviewRes.ok) {
-      const text = await reviewRes.text();
-      return res.status(502).json({ error: 'Review failed after refine', details: text });
+      const payload = await sttRes.json();
+      res.json(payload);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Gateway error', details: message });
     }
+  });
 
-    const review = await reviewRes.json();
-    res.json({
-      lesson_plan: refined.lesson_plan,
-      notes: refined.notes,
-      conversation_id: refined.conversation_id,
-      refinement_count: refined.refinement_count,
-      pedagogical_scorecard: review.pedagogical_scorecard,
-      suggestions: review.suggestions
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    res.status(500).json({ error: 'Gateway error', details: message });
-  }
-});
+  return app;
+}
 
-app.get('/v1/conversations/:conversationId', async (req: Request, res: Response) => {
-  try {
-    const response = await fetch(`${orchestratorUrl}/v1/conversations/${req.params.conversationId}`);
+export function startServer() {
+  const app = createApp();
+  const port = Number(process.env.API_GATEWAY_PORT || 8080);
+  app.listen(port, () => {
+    console.log(`api-gateway listening on ${port}`);
+  });
+}
 
-    if (!response.ok) {
-      const text = await response.text();
-      return res.status(502).json({ error: 'Conversation history failed', details: text });
-    }
-
-    const payload = await response.json();
-    res.json(payload);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    res.status(500).json({ error: 'Gateway error', details: message });
-  }
-});
-
-app.post('/v1/voice/transcribe', async (req: Request, res: Response) => {
-  try {
-    const sttRes = await fetch(`${voiceRuntimeUrl}/v1/stt`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req.body)
-    });
-
-    if (!sttRes.ok) {
-      const text = await sttRes.text();
-      return res.status(502).json({ error: 'Voice transcription failed', details: text });
-    }
-
-    const payload = await sttRes.json();
-    res.json(payload);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    res.status(500).json({ error: 'Gateway error', details: message });
-  }
-});
-
-const port = Number(process.env.API_GATEWAY_PORT || 8080);
-app.listen(port, () => {
-  console.log(`api-gateway listening on ${port}`);
-});
+if (import.meta.url === `file://${process.argv[1]}`) {
+  startServer();
+}

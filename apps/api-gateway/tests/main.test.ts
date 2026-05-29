@@ -1,0 +1,151 @@
+import request from 'supertest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createApp } from '../src/main';
+
+function jsonResponse(payload: unknown, status = 200): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+
+describe('api-gateway routes', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('returns health status', async () => {
+    const app = createApp();
+    const response = await request(app).get('/health');
+
+    expect(response.status).toBe(200);
+    expect(response.body.ok).toBe(true);
+    expect(response.body.service).toBe('api-gateway');
+  });
+
+  it('generates lesson plan and merges review response', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          lesson_plan: { title: 'Fractions', sections: [{ heading: 'Warm-up', content: 'Start recap' }] },
+          citations: [{ id: 'CURR-1', source: 'sample.md' }]
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          pedagogical_scorecard: { objective_clarity: 8 },
+          suggestions: ['Add one differentiation strategy.']
+        })
+      );
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const app = createApp({
+      orchestratorUrl: 'http://orchestrator.local',
+      reviewEngineUrl: 'http://review.local',
+      voiceRuntimeUrl: 'http://voice.local'
+    });
+
+    const response = await request(app).post('/v1/lesson-plans/generate').send({
+      subject: 'Math',
+      grade_level: '6',
+      topic: 'Fractions',
+      duration_minutes: 45,
+      learning_objectives: ['Understand fractions']
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.lesson_plan.title).toBe('Fractions');
+    expect(response.body.pedagogical_scorecard.objective_clarity).toBe(8);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns 502 when generation upstream fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(jsonResponse({ error: 'bad request' }, 400)));
+
+    const app = createApp();
+    const response = await request(app).post('/v1/lesson-plans/generate').send({});
+
+    expect(response.status).toBe(502);
+    expect(response.body.error).toBe('Generation failed');
+  });
+
+  it('refines lesson and includes conversation metadata', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          lesson_plan: { title: 'Fractions', sections: [{ heading: 'Refinement Update', content: 'Teacher requested update' }] },
+          notes: ['Refinement appended'],
+          conversation_id: 'conv-1',
+          refinement_count: 2
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          pedagogical_scorecard: { sequencing: 9 },
+          suggestions: ['Keep progression explicit.']
+        })
+      );
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const app = createApp();
+    const response = await request(app).post('/v1/lesson-plans/refine').send({
+      lesson_plan: { title: 'Fractions', sections: [] },
+      refinement_input: 'Add collaborative activity',
+      conversation_id: 'conv-1'
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.conversation_id).toBe('conv-1');
+    expect(response.body.refinement_count).toBe(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('proxies conversation history', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse({
+          history: [{ refinement_input: 'Add recap', created_at: '2026-05-29 10:00:00' }]
+        })
+      )
+    );
+
+    const app = createApp();
+    const response = await request(app).get('/v1/conversations/conv-1');
+
+    expect(response.status).toBe(200);
+    expect(response.body.history).toHaveLength(1);
+  });
+
+  it('proxies voice transcription', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse({
+          session_id: 'session-1',
+          language: 'en',
+          normalized_text: 'Please include recap'
+        })
+      )
+    );
+
+    const app = createApp();
+    const response = await request(app).post('/v1/voice/transcribe').send({
+      session_id: 'session-1',
+      language: 'en',
+      transcript: 'Please include recap'
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.normalized_text).toBe('Please include recap');
+  });
+});
