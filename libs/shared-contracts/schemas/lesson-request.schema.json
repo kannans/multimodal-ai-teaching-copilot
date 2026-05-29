@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LessonRequest",
+  "type": "object",
+  "required": ["subject", "grade_level", "topic", "duration_minutes", "learning_objectives"],
+  "properties": {
+    "subject": { "type": "string" },
+    "grade_level": { "type": "string" },
+    "topic": { "type": "string" },
+    "duration_minutes": { "type": "integer", "minimum": 1 },
+    "learning_objectives": { "type": "array", "items": { "type": "string" } },
+    "language": { "type": "string" }
+  }
+}

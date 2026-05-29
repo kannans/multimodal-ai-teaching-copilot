@@ -1,0 +1,3 @@
+model: llama3-8b-instruct
+provider: self-hosted
+endpoint: http://localhost:9001/v1

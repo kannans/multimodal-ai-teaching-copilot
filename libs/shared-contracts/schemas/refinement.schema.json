@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RefinementRequest",
+  "type": "object",
+  "required": ["lesson_plan", "refinement_input"],
+  "properties": {
+    "lesson_plan": { "type": "object" },
+    "refinement_input": { "type": "string" }
+  }
+}

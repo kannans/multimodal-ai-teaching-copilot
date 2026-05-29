@@ -1,0 +1,59 @@
+openapi: 3.0.3
+info:
+  title: Standalone Teaching Copilot API
+  version: 0.1.0
+paths:
+  /v1/lesson-plans/generate:
+    post:
+      summary: Generate lesson plan and review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateResult'
+components:
+  schemas:
+    LessonRequest:
+      type: object
+      required: [subject, grade_level, topic, duration_minutes, learning_objectives]
+      properties:
+        subject:
+          type: string
+        grade_level:
+          type: string
+        topic:
+          type: string
+        duration_minutes:
+          type: integer
+          minimum: 1
+        learning_objectives:
+          type: array
+          items: { type: string }
+        language:
+          type: string
+          default: en
+    GenerateResult:
+      type: object
+      properties:
+        lesson_plan:
+          type: object
+        pedagogical_scorecard:
+          type: object
+        suggestions:
+          type: array
+          items: { type: string }
+        citations:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              source: { type: string }
