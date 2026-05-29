@@ -1,2 +1,5 @@
+from src.ingest.curriculum_loader import load_curriculum_documents
+
+
 def load_rubrics(path: str) -> list[dict]:
-    return [{"source": path, "text": "Objective clarity rubric"}]
+    return load_curriculum_documents(path)

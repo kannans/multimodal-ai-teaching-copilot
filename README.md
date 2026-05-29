@@ -15,9 +15,10 @@ This repository contains a standalone dissertation project for a multimodal AI t
 - libs/shared-contracts: OpenAPI and JSON schemas
 
 ## Quick start
-1. Start Python services.
-2. Start API gateway.
-3. Start teacher dashboard.
-4. Run e2e smoke check: `scripts/smoke_e2e.sh` (requires `jq` and running services).
+1. Build local RAG index: `make rag-index`
+2. Start Python services.
+3. Start API gateway.
+4. Start teacher dashboard.
+5. Run e2e smoke check: `scripts/smoke_e2e.sh` (requires `jq` and running services).
 
 See service-level READMEs and docs for details.

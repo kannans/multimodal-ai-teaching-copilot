@@ -1,0 +1,345 @@
+[
+  {
+    "id": "viva_transcript.md-0",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 0,
+    "text": "## Slide 1 — Title Slide Good morning / Good afternoon, respected examiners. My name is Kannan S, student pursuing M.Tech in Artificial Intelligence and Machine Learning at BITS Pilani WILP. I work at PowerSchool India, an education technology company, which directly inspired the problem I have chosen for my dissertation. Today I will present the outline of my dissertation — Multimodal AI Teaching Copilot for Lesson Plan Generation, Intelligent Pedagogical Review, and Voice-Based Teaching Assistant. --- ## Slide 2 — Agenda I will cover four sections today as required by the outline viva format. First, the objectives and scope of my project. Second, the methodology I am adopting. Third, the progress made and key findings so far. And finally, the future work planned to complete the dissertation. --- ## Slide 3 — Background and Problem Statement Let me start with why this problem is important. A typical school teacher spends significant time before class planning their lesson — aligning topics to the curriculum, designing activities, writing learning outcomes, and building assessments. This is all done manually, and"
+  },
+  {
+    "id": "viva_transcript.md-1",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 1,
+    "text": "the quality varies widely depending on the teacher's experience, the time available, and the resources they have access to. While EdTech platforms exist, they focus on administration, content management, and learning workflows. They do not provide integrated AI support for lesson generation or instructional quality review. Generic AI tools like ChatGPT can help, but they lack curriculum grounding and structured pedagogical evaluation. With recent advances in Large Language Models, Retrieval-Augmented Generation, and Speech AI, there is now a real opportunity to build an intelligent teaching assistant — a copilot for educators. --- ## Slide 4 — Objectives My dissertation has eight clearly defined objectives. First — I will study how Generative AI, NLP, Speech Processing, and RAG are currently being used in education. Second — I will design a copilot that accepts both text and voice as input from teachers. Third — I will build a lesson plan generation module. A teacher gives inputs like the subject, grade level, topic, how long the class is, and what learning outcomes they want. The system generates a full structured lesson plan. Fourth"
+  },
+  {
+    "id": "viva_transcript.md-2",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 2,
+    "text": "— I will implement a Retrieval-Augmented Generation layer. This means the system will pull from curriculum references, lesson templates, and pedagogical rubrics before generating — making the output much more relevant and grounded than a generic AI response. Fifth and sixth — I will design a review engine that evaluates any lesson plan on seven pedagogical dimensions: objective clarity, curriculum alignment, Bloom's taxonomy coverage, learner engagement, assessment readiness, inclusiveness, and sequencing effectiveness. Seventh — teachers can then refine the generated plan through a natural conversation — either typing or speaking their changes. And eighth — I will evaluate everything using measurable metrics including generation quality, speech recognition accuracy, response time, usability score, and reduction in lesson preparation time. --- ## Slide 5 — Scope of Work The scope of this dissertation is to build a working prototype — not a full production system, but a functional prototype that demonstrates all the core capabilities. A teacher can interact with the system in three ways — by typing, by speaking, or by uploading a reference document. The system processes this using NLP,"
+  },
+  {
+    "id": "viva_transcript.md-3",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 3,
+    "text": "retrieves relevant curriculum information through RAG, and generates a structured lesson plan using an LLM. Every lesson plan is then reviewed by the pedagogical engine, which produces a scorecard and improvement suggestions. The teacher sees all of this on a web-based dashboard. The prototype will be evaluated on six parameters — how relevant the generated plans are, how good the pedagogical quality is, how accurate the speech recognition is, how fast the system responds, how usable it is via a standard usability score, and how much time it saves compared to manual planning. This work is being carried out at PowerSchool India in Bengaluru, which is directly relevant because PowerSchool is an education technology company. --- ## Slide 6 — Broad Area and Technical Domains The broad area of my dissertation is Artificial Intelligence and Machine Learning applied to Education Technology. I am working across seven technical domains. NLP helps the system understand what the teacher is asking for — extracting the subject, grade, topic, and objectives from natural language. LLMs do the heavy lifting of generating the actual lesson"
+  },
+  {
+    "id": "viva_transcript.md-4",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 4,
+    "text": "plan in a structured format. RAG makes the LLM output more reliable by retrieving relevant curriculum documents and pedagogical guidelines before generating. Speech Processing handles voice input — converting spoken teacher requests into text the system can process. Conversational AI manages the back-and-forth — when a teacher says \"add more group activities\" or \"make it suitable for struggling learners\", the system understands and updates the plan. The pedagogical review component scores the plan on a defined rubric. And throughout all of this, the design principle is that the teacher remains in control — the AI is a copilot, not a replacement. --- ## Slide 7 — System Architecture This is the high-level workflow of the system, as described in my outline document. It starts with the teacher providing input — text, voice, or an uploaded document. The NLP layer processes this input to understand what the teacher wants. Then the RAG layer retrieves the relevant curriculum references and pedagogical rubrics. The LLM uses all of this to generate a structured lesson plan. The pedagogical review engine then automatically evaluates the"
+  },
+  {
+    "id": "viva_transcript.md-5",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 5,
+    "text": "plan and produces a scorecard with scores across the seven dimensions I mentioned. The teacher sees the lesson plan, the scorecard, and improvement suggestions on the dashboard. They can then ask for changes through text or voice, and the cycle continues. This workflow ensures every output is grounded, reviewed, and refinable. --- ## Slide 8 — Key Technologies Here is a summary of the technologies powering each component. Lesson generation is driven by an LLM combined with RAG. The RAG layer specifically uses curriculum references, lesson templates, and pedagogical rubrics — this is what separates my system from a plain ChatGPT prompt. Pedagogical review uses NLP-based scoring against a defined rubric covering the seven instructional quality dimensions. Voice input uses Automatic Speech Recognition to convert spoken requests to text. Conversational refinement uses a dialogue management layer on top of the LLM, so the teacher can have a natural conversation to modify the plan. The frontend is a web-based dashboard. And evaluation uses a combination of automated text quality metrics, usability scores, and time-saving measurements. --- ## Slide 8A — Pedagogical"
+  },
+  {
+    "id": "viva_transcript.md-6",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 6,
+    "text": "Review: 7 Dimensions The review engine takes any lesson plan — whether AI-generated or manually written by the teacher — and scores it on these seven dimensions. Each one gets evaluated and the result is a full scorecard with improvement suggestions shown on the dashboard. This makes the review objective and transparent, not just a vague AI opinion. --- ## Slide 9 — Progress Completed In terms of progress, I have completed the foundation work for this dissertation. I have clearly defined the problem and finalized the research area. I have designed the full system architecture with three core modules. I have selected and validated the technology stack, identified the curriculum sources that will feed the RAG pipeline, and designed the seven-dimension rubric for pedagogical review. I have also defined exactly how I will evaluate the final system — the metrics are all planned out. My supervisor has reviewed and approved the outline, confirming that the scope is appropriate for an M.Tech dissertation and that the prototype can be completed within this semester. --- ## Slide 10 — Key Design"
+  },
+  {
+    "id": "viva_transcript.md-7",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 7,
+    "text": "Decisions Made Beyond just completing tasks, I have made some important design decisions that shape how the system works. I chose to combine LLM with RAG rather than using a plain AI prompt — because grounding the output in actual curriculum materials makes a real difference in the quality and relevance of the generated lesson plans. I chose a seven-dimension rubric so that the pedagogical review is objective and measurable — not just a vague suggestion from the AI. I designed the system around the teacher staying in control — the AI assists, it does not decide. This is an important principle in Human-AI interaction design. I included voice input because teachers should not have to fill out forms — they should be able to speak naturally and get results. And I chose a web-based prototype because it is practical, demonstrable, and achievable within this semester. --- ## Slide 11 — Future Work Now let me talk about what is planned ahead. I have organized the remaining work into three phases. In Phase 1, I will build the actual system."
+  },
+  {
+    "id": "viva_transcript.md-8",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 8,
+    "text": "This includes developing the lesson plan generation module using LLM and RAG, building the pedagogical review engine with the seven-dimension scoring rubric, implementing the voice interface for speech input and conversational refinement, and finally bringing all three together into a working web-based prototype dashboard. In Phase 2, I will test and evaluate the prototype. I will check how relevant and accurate the generated lesson plans are, how well the speech recognition performs, how fast the system responds, and how usable it is through a standard usability questionnaire. I will also collect feedback from teachers and compare the time taken with my system versus doing the same task manually. In Phase 3, I will write up the complete dissertation — documenting the design, development, evaluation results, and conclusions — and submit it as per the BITS Pilani WILP deadline. All three phases are planned to be completed within this semester. --- ## Closing Statement That brings me to the end of my presentation. To summarize — I am building a Multimodal AI Teaching Copilot that helps teachers generate curriculum-aligned lesson plans,"
+  },
+  {
+    "id": "viva_transcript.md-9",
+    "source": "../../docs/viva_transcript.md",
+    "source_name": "viva_transcript.md",
+    "chunk_index": 9,
+    "text": "evaluates them intelligently across seven pedagogical dimensions, and supports voice-based interaction. The system design is grounded in a thorough problem analysis, the architecture is finalized, and I have a clear plan to build, test, and evaluate the prototype. Thank you. I am happy to take your questions."
+  },
+  {
+    "id": "reference.txt-0",
+    "source": "../../docs/reference.txt",
+    "source_name": "reference.txt",
+    "chunk_index": 0,
+    "text": "Sample outline already submitted. https://www.studocu.com/in/document/birla-institute-of-technology-and-science-pilani/bits-wilp-m-tech-data-science-engineering/sample-outline-report-for-reference/54713724 https://www.studocu.com/in/document/birla-institute-of-technology-and-science-pilani/bits-wilp-m-tech-data-science-engineering/2019-ht12067-lecture-notes/54713731"
+  },
+  {
+    "id": "actualabstract.md-0",
+    "source": "../../docs/actualabstract.md",
+    "source_name": "actualabstract.md",
+    "chunk_index": 0,
+    "text": "1 BITS Pilani – Dissertation Abstract (Version 4 Multimodal Premium) M.Tech (Artificial Intelligence and Machine Learning) Student Name: Kannan S Employing Organization: PowerSchool Research Area: Artificial Intelligence / Machine Learning / Natural Language Processing / Speech Processing / Generative AI in Education Dissertation Title: Multimodal AI Teaching Copilot for Lesson Plan Generation, Intelligent Pedagogical Review, and Voice-Based Teacher Assistance Abstract The growing digital transformation of education has created a strong need for intelligent systems that improve instructional planning, reduce administrative effort, and enhance teaching effectiveness. However, lesson plan creation, pedagogical review, and teacher support processes are still largely manual, time-consuming, and inconsistent across institutions. Existing solutions often lack integrated support for multimodal interaction and intelligent instructional quality improvement. This dissertation proposes the development of a Multimodal AI Teaching Copilot that assists educators through automated lesson plan generation, intelligent pedagogical review, and voice-based teacher interaction. The proposed system will integrate Natural Language Processing (NLP), Speech Processing, Conversational AI, Large Language Models (LLMs), and Retrieval-Augmented Generation (RAG) techniques to support modern teaching workflows. The platform will enable teachers to generate curriculum-aligned lesson"
+  },
+  {
+    "id": "actualabstract.md-1",
+    "source": "../../docs/actualabstract.md",
+    "source_name": "actualabstract.md",
+    "chunk_index": 1,
+    "text": "plans using either text or voice input based on grade level, subject, topic, instructional duration, and learning objectives. In addition, the system will evaluate manually created or AI-generated lesson plans across key pedagogical dimensions such as objective clarity, curriculum alignment, Bloom’s taxonomy coverage, learner engagement strategies, assessment readiness, inclusiveness, and sequencing effectiveness. Using speech-enabled conversational interfaces, teachers will be able to interact naturally with the platform, request modifications, ask for recommendations, and receive intelligent feedback in real time. The system may further support multilingual teacher interaction to improve accessibility and usability. A prototype web-based solution will be developed and validated using quantitative and qualitative metrics including generation relevance, speech interaction accuracy, usability, reduction in preparation time, and user satisfaction compared with traditional manual workflows. The proposed work demonstrates how multimodal Generative AI systems can transform educational productivity, improve teaching quality, and create intelligent decision-support ecosystems for educators. Prepared for BITS Pilani WILP Dissertation Submission"
+  },
+  {
+    "id": "viva_transcript copy.md-0",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 0,
+    "text": "## Slide 1 — Title Slide Good morning / Good afternoon, respected examiners. My name is Kannan S, student pursuing M.Tech in Artificial Intelligence and Machine Learning at BITS Pilani WILP. I work at PowerSchool India, an education technology company, which directly inspired the problem I have chosen for my dissertation. Today I will present the outline of my dissertation — Multimodal AI Teaching Copilot for Lesson Plan Generation, Intelligent Pedagogical Review, and Voice-Based Teaching Assistant. --- ## Slide 2 — Agenda I will cover four sections today as required by the outline viva format. First, the objectives and scope of my project. Second, the methodology I am adopting. Third, the progress made and key findings so far. And finally, the future work planned to complete the dissertation. --- ## Slide 3 — Background and Problem Statement Let me start with why this problem is important. A typical school teacher spends significant time before class planning their lesson — aligning topics to the curriculum, designing activities, writing learning outcomes, and building assessments. This is all done manually, and"
+  },
+  {
+    "id": "viva_transcript copy.md-1",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 1,
+    "text": "the quality varies widely depending on the teacher's experience, the time available, and the resources they have access to. While EdTech platforms exist, they focus on administration, content management, and learning workflows. They do not provide integrated AI support for lesson generation or instructional quality review. Generic AI tools like ChatGPT can help, but they lack curriculum grounding and structured pedagogical evaluation. With recent advances in Large Language Models, Retrieval-Augmented Generation, and Speech AI, there is now a real opportunity to build an intelligent teaching assistant — a copilot for educators. --- ## Slide 4 — Objectives My dissertation has eight clearly defined objectives. First — I will study how Generative AI, NLP, Speech Processing, and RAG are currently being used in education. Second — I will design a copilot that accepts both text and voice as input from teachers. Third — I will build a lesson plan generation module. A teacher gives inputs like the subject, grade level, topic, how long the class is, and what learning outcomes they want. The system generates a full structured lesson plan. Fourth"
+  },
+  {
+    "id": "viva_transcript copy.md-2",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 2,
+    "text": "— I will implement a Retrieval-Augmented Generation layer. This means the system will pull from curriculum references, lesson templates, and pedagogical rubrics before generating — making the output much more relevant and grounded than a generic AI response. Fifth and sixth — I will design a review engine that evaluates any lesson plan on seven pedagogical dimensions: objective clarity, curriculum alignment, Bloom's taxonomy coverage, learner engagement, assessment readiness, inclusiveness, and sequencing effectiveness. Seventh — teachers can then refine the generated plan through a natural conversation — either typing or speaking their changes. And eighth — I will evaluate everything using measurable metrics including generation quality, speech recognition accuracy, response time, usability score, and reduction in lesson preparation time. --- ## Slide 5 — Scope of Work The scope of this dissertation is to build a working prototype — not a full production system, but a functional prototype that demonstrates all the core capabilities. A teacher can interact with the system in three ways — by typing, by speaking, or by uploading a reference document. The system processes this using NLP,"
+  },
+  {
+    "id": "viva_transcript copy.md-3",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 3,
+    "text": "retrieves relevant curriculum information through RAG, and generates a structured lesson plan using an LLM. Every lesson plan is then reviewed by the pedagogical engine, which produces a scorecard and improvement suggestions. The teacher sees all of this on a web-based dashboard. The prototype will be evaluated on six parameters — how relevant the generated plans are, how good the pedagogical quality is, how accurate the speech recognition is, how fast the system responds, how usable it is via a standard usability score, and how much time it saves compared to manual planning. This work is being carried out at PowerSchool India in Bengaluru, which is directly relevant because PowerSchool is an education technology company. --- ## Slide 6 — Broad Area and Technical Domains The broad area of my dissertation is Artificial Intelligence and Machine Learning applied to Education Technology. I am working across seven technical domains. NLP helps the system understand what the teacher is asking for — extracting the subject, grade, topic, and objectives from natural language. LLMs do the heavy lifting of generating the actual lesson"
+  },
+  {
+    "id": "viva_transcript copy.md-4",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 4,
+    "text": "plan in a structured format. RAG makes the LLM output more reliable by retrieving relevant curriculum documents and pedagogical guidelines before generating. Speech Processing handles voice input — converting spoken teacher requests into text the system can process. Conversational AI manages the back-and-forth — when a teacher says \"add more group activities\" or \"make it suitable for struggling learners\", the system understands and updates the plan. The pedagogical review component scores the plan on a defined rubric. And throughout all of this, the design principle is that the teacher remains in control — the AI is a copilot, not a replacement. --- ## Slide 7 — System Architecture This is the high-level workflow of the system, as described in my outline document. It starts with the teacher providing input — text, voice, or an uploaded document. The NLP layer processes this input to understand what the teacher wants. Then the RAG layer retrieves the relevant curriculum references and pedagogical rubrics. The LLM uses all of this to generate a structured lesson plan. The pedagogical review engine then automatically evaluates the"
+  },
+  {
+    "id": "viva_transcript copy.md-5",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 5,
+    "text": "plan and produces a scorecard with scores across the seven dimensions I mentioned. The teacher sees the lesson plan, the scorecard, and improvement suggestions on the dashboard. They can then ask for changes through text or voice, and the cycle continues. This workflow ensures every output is grounded, reviewed, and refinable. --- ## Slide 8 — Key Technologies Here is a summary of the technologies powering each component. Lesson generation is driven by an LLM combined with RAG. The RAG layer specifically uses curriculum references, lesson templates, and pedagogical rubrics — this is what separates my system from a plain ChatGPT prompt. Pedagogical review uses NLP-based scoring against a defined rubric covering the seven instructional quality dimensions. Voice input uses Automatic Speech Recognition to convert spoken requests to text. Conversational refinement uses a dialogue management layer on top of the LLM, so the teacher can have a natural conversation to modify the plan. The frontend is a web-based dashboard. And evaluation uses a combination of automated text quality metrics, usability scores, and time-saving measurements. --- ## Slide 8A — Pedagogical"
+  },
+  {
+    "id": "viva_transcript copy.md-6",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 6,
+    "text": "Review: 7 Dimensions The review engine takes any lesson plan — whether AI-generated or manually written by the teacher — and scores it on these seven dimensions. Each one gets evaluated and the result is a full scorecard with improvement suggestions shown on the dashboard. This makes the review objective and transparent, not just a vague AI opinion. --- ## Slide 9 — Progress Completed In terms of progress, I have completed the foundation work for this dissertation. I have clearly defined the problem and finalized the research area. I have designed the full system architecture with three core modules. I have selected and validated the technology stack, identified the curriculum sources that will feed the RAG pipeline, and designed the seven-dimension rubric for pedagogical review. I have also defined exactly how I will evaluate the final system — the metrics are all planned out. My supervisor has reviewed and approved the outline, confirming that the scope is appropriate for an M.Tech dissertation and that the prototype can be completed within this semester. --- ## Slide 10 — Key Design"
+  },
+  {
+    "id": "viva_transcript copy.md-7",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 7,
+    "text": "Decisions Made Beyond just completing tasks, I have made some important design decisions that shape how the system works. I chose to combine LLM with RAG rather than using a plain AI prompt — because grounding the output in actual curriculum materials makes a real difference in the quality and relevance of the generated lesson plans. I chose a seven-dimension rubric so that the pedagogical review is objective and measurable — not just a vague suggestion from the AI. I designed the system around the teacher staying in control — the AI assists, it does not decide. This is an important principle in Human-AI interaction design. I included voice input because teachers should not have to fill out forms — they should be able to speak naturally and get results. And I chose a web-based prototype because it is practical, demonstrable, and achievable within this semester. --- ## Slide 11 — Future Work Now let me talk about what is planned ahead. I have organized the remaining work into three phases. In Phase 1, I will build the actual system."
+  },
+  {
+    "id": "viva_transcript copy.md-8",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 8,
+    "text": "This includes developing the lesson plan generation module using LLM and RAG, building the pedagogical review engine with the seven-dimension scoring rubric, implementing the voice interface for speech input and conversational refinement, and finally bringing all three together into a working web-based prototype dashboard. In Phase 2, I will test and evaluate the prototype. I will check how relevant and accurate the generated lesson plans are, how well the speech recognition performs, how fast the system responds, and how usable it is through a standard usability questionnaire. I will also collect feedback from teachers and compare the time taken with my system versus doing the same task manually. In Phase 3, I will write up the complete dissertation — documenting the design, development, evaluation results, and conclusions — and submit it as per the BITS Pilani WILP deadline. All three phases are planned to be completed within this semester. --- ## Closing Statement That brings me to the end of my presentation. To summarize — I am building a Multimodal AI Teaching Copilot that helps teachers generate curriculum-aligned lesson plans,"
+  },
+  {
+    "id": "viva_transcript copy.md-9",
+    "source": "../../docs/viva_transcript copy.md",
+    "source_name": "viva_transcript copy.md",
+    "chunk_index": 9,
+    "text": "evaluates them intelligently across seven pedagogical dimensions, and supports voice-based interaction. The system design is grounded in a thorough problem analysis, the architecture is finalized, and I have a clear plan to build, test, and evaluate the prototype. Thank you. I am happy to take your questions."
+  },
+  {
+    "id": "new_viva_ts.md-0",
+    "source": "../../docs/new_viva_ts.md",
+    "source_name": "new_viva_ts.md",
+    "chunk_index": 0,
+    "text": "Slide 1 — Title Slide Good morning, respected examiners. My name is Kannan S. I am pursuing M.Tech in Artificial Intelligence and Machine Learning at BITS Pilani WILP, and I work at PowerSchool India, which is an education technology company. My work there gave me a direct understanding of the challenges teachers face every day, and that is what inspired this dissertation. Today I will present the outline of my work titled — Multimodal AI Teaching Copilot for Lesson Plan Generation, Intelligent Pedagogical Review, and Voice-Based Teaching Assistant. Slide 2 — Agenda === My presentation is structured around four sections — Objectives and Scope, Methodology, Progress and Key Findings, and Future Work. I will walk through each one briefly. Slide 3 — Problem Statement The core problem I am addressing is this — teachers today still prepare lesson plans manually, which is time-consuming and leads to inconsistent quality across institutions. While EdTech platforms exist, they focus mostly on administration and content management. They do not offer intelligent support for lesson generation or quality review. Generic AI tools"
+  },
+  {
+    "id": "new_viva_ts.md-1",
+    "source": "../../docs/new_viva_ts.md",
+    "source_name": "new_viva_ts.md",
+    "chunk_index": 1,
+    "text": "can produce content, but they lack curriculum grounding and structured evaluation. That gap is exactly what this dissertation is designed to fill. Slide 4 — Objectives My dissertation has eight objectives. I will study how Generative AI, NLP, and RAG are being applied in education today. I will design a copilot that accepts both text and voice from teachers and generates structured, curriculum-aligned lesson plans using LLMs and RAG. I will build a review engine that evaluates lesson plans on seven dimensions — objective clarity, curriculum alignment, Bloom's taxonomy, learner engagement, assessment readiness, inclusiveness, and sequencing. I will also support conversational refinement, where teachers can modify the plan naturally. Finally, I will evaluate the entire system on generation quality, speech accuracy, usability, and time saved. Slide 5 — Scope The scope is a working web-based prototype. Teachers can provide input through text, voice, or an uploaded document. The system processes the request using NLP, retrieves curriculum references through RAG, and generates the lesson plan using an LLM. Every plan is automatically reviewed and the scorecard is shown on the dashboard."
+  },
+  {
+    "id": "new_viva_ts.md-2",
+    "source": "../../docs/new_viva_ts.md",
+    "source_name": "new_viva_ts.md",
+    "chunk_index": 2,
+    "text": "The prototype is being developed at PowerSchool India, Bengaluru, and will be evaluated on six parameters including generation relevance, usability, and reduction in preparation time. Slide 6 — Technical Domains My dissertation sits at the intersection of seven technical domains. NLP handles teacher input understanding. LLMs generate the lesson plans. RAG grounds the outputs in actual curriculum data. Speech Processing enables voice interaction. Conversational AI handles back-and-forth refinement. The Pedagogical Review component scores lesson quality. And Human-AI Interaction design ensures the teacher always stays in control — the AI is a copilot, not a replacement. Slide 7 — System Architecture The workflow is straightforward. The teacher provides input, NLP extracts the intent, RAG retrieves relevant references, and the LLM generates the lesson plan. The review engine then scores it across the seven dimensions and the teacher sees the plan, scorecard, and suggestions on the dashboard. If they want changes, they speak or type their request and the cycle continues. Every output is grounded, reviewed, and refinable. Slide 8 — Key Technologies Lesson generation uses an LLM combined with RAG —"
+  },
+  {
+    "id": "new_viva_ts.md-3",
+    "source": "../../docs/new_viva_ts.md",
+    "source_name": "new_viva_ts.md",
+    "chunk_index": 3,
+    "text": "this is what makes it curriculum-specific rather than generic. Review uses NLP-based rubric scoring. Voice input uses Automatic Speech Recognition. Conversational refinement uses a dialogue management layer on top of the LLM. The frontend is a web dashboard, and evaluation uses BLEU, ROUGE, SUS usability scores, and time-saving measurements. Slide 8A — 7 Dimensions The review engine evaluates any lesson plan — AI-generated or manually written — on all seven dimensions and produces a scorecard with specific improvement suggestions. This is what makes the review structured, transparent, and meaningful rather than just a generic AI comment. Slide 9 — Progress In terms of progress, the foundation work is fully complete. The problem is defined, the architecture is finalized, the technology stack is selected, curriculum data sources for RAG are identified, the rubric is designed, and the evaluation metrics are set. My supervisor has reviewed and approved the outline, confirming it is appropriate for an M.Tech dissertation and achievable within this semester. Slide 10 — Design Decisions I want to highlight a few key design decisions. I chose LLM with RAG"
+  },
+  {
+    "id": "new_viva_ts.md-4",
+    "source": "../../docs/new_viva_ts.md",
+    "source_name": "new_viva_ts.md",
+    "chunk_index": 4,
+    "text": "over plain prompting because curriculum-grounded output is significantly better in quality. I chose a seven-dimension rubric to make review objective rather than opinion-based. I designed the system so the teacher stays in control at every step. I included voice input because speaking is more natural than form-filling for most teachers. And I chose a web prototype as the most practical and deliverable option within this semester. Slide 11 — Future Work The remaining work is organized into three phases. In Phase 1, I will build the full system — the generation module, the review engine, the voice interface, and the integrated dashboard. In Phase 2, I will run evaluation — testing generation quality, speech accuracy, usability, and teacher satisfaction. In Phase 3, I will document all findings and submit the dissertation. All three phases are planned to complete within this semester. Closing Statement That brings me to the end of my outline presentation. I am building a Multimodal AI Teaching Copilot that generates curriculum-aligned lesson plans, reviews them intelligently, and supports voice-based teacher interaction. The design is ready, and I"
+  },
+  {
+    "id": "new_viva_ts.md-5",
+    "source": "../../docs/new_viva_ts.md",
+    "source_name": "new_viva_ts.md",
+    "chunk_index": 5,
+    "text": "have a clear plan to build, test, and deliver the prototype. Thank you — I am happy to take your questions."
+  },
+  {
+    "id": "qa.txt-0",
+    "source": "../../docs/qa.txt",
+    "source_name": "qa.txt",
+    "chunk_index": 0,
+    "text": "Multimodal AI Teaching Copilot — Viva Q&A ========================================== QUICK REFERENCE — QUESTIONS LIST --------------------------------- Q1. What is the main objective of your project? Q2. What problem are you trying to solve? Q3. Why did you choose LLM + RAG instead of only using an LLM? Q4. What are the main modules in your system architecture? Q5. What are the seven dimensions used in the pedagogical review engine? Q6. What is the role of NLP in your project? Q7. What is the role of the voice module? Q8. How will you evaluate your prototype? Q9. How is your system different from generic AI chat tools like ChatGPT? Q10. Why is your system called a \"copilot\" and not a replacement for teachers? Q11. What inputs does your system accept? Q12. What is the output of your system? Q13. Why did you choose a web-based dashboard? Q14. What are BLEU and ROUGE used for in your project? Q15. What is Bloom's Taxonomy in your project? Q16. What is ASR? Q17. What is the role of the pedagogical review engine? Q18. What is curriculum"
+  },
+  {
+    "id": "qa.txt-1",
+    "source": "../../docs/qa.txt",
+    "source_name": "qa.txt",
+    "chunk_index": 1,
+    "text": "grounding? Q19. What is conversational refinement? Q20. What is the main benefit of your project? Q21. What is your future work? ========================================== FULL Q&A WITH ANSWERS ========================================== Q1. What is the main objective of your project? The main objective is to develop a Multimodal AI Teaching Copilot that helps teachers generate structured lesson plans, review them pedagogically, and refine them through text or voice commands. It uses LLMs, RAG, NLP, Speech Processing, and Conversational AI to reduce manual lesson planning effort while keeping the teacher in control. --- Q2. What problem are you trying to solve? Teachers currently prepare lesson plans manually by aligning curriculum goals, defining learning outcomes, designing activities, and adding assessments. The quality of lesson plans varies depending on teacher experience, preparation time, and available resources. Existing EdTech tools mostly support administration or content management, but they do not provide integrated AI support for lesson generation and review. --- Q3. Why did you choose LLM + RAG instead of only using an LLM? A plain LLM can generate content, but it may not always be curriculum-grounded or"
+  },
+  {
+    "id": "qa.txt-2",
+    "source": "../../docs/qa.txt",
+    "source_name": "qa.txt",
+    "chunk_index": 2,
+    "text": "reliable. RAG (Retrieval-Augmented Generation) retrieves relevant curriculum references, lesson templates, and pedagogical rubrics before generation. This makes the output more aligned, explainable, and suitable for educational use. --- Q4. What are the main modules in your system architecture? The system has the following main modules: 1. Teacher Input Module — Accepts text, voice, or uploaded reference material 2. NLP Processing Module — Extracts intent and key details (subject, grade, topic, duration, objectives) 3. RAG Knowledge Layer — Retrieves curriculum references and rubrics 4. LLM Generation Module — Creates the structured lesson plan 5. Pedagogical Review Engine — Evaluates the plan using seven dimensions 6. Dashboard — Displays lesson plan, scorecard, and suggestions 7. Conversational Refinement — Allows teachers to improve the plan through text or voice --- Q5. What are the seven dimensions used in the pedagogical review engine? 1. Objective Clarity — Whether learning goals are clearly stated 2. Curriculum Alignment — Whether the plan matches syllabus standards 3. Bloom's Taxonomy — Whether different thinking levels are covered 4. Learner Engagement — Whether the lesson actively involves students 5."
+  },
+  {
+    "id": "qa.txt-3",
+    "source": "../../docs/qa.txt",
+    "source_name": "qa.txt",
+    "chunk_index": 3,
+    "text": "Assessment Readiness — Whether assessment is included to test learning 6. Inclusiveness — Whether diverse learners are supported 7. Sequencing — Whether the lesson follows a logical step-by-step flow --- Q6. What is the role of NLP in your project? NLP is used to understand teacher inputs. For example, when a teacher says or types \"Create a 45-minute lesson plan for Grade 6 fractions,\" NLP extracts key information such as grade, subject, topic, duration, and intent. This extracted information is then passed to the RAG and LLM modules. --- Q7. What is the role of the voice module? The voice module allows teachers to interact naturally using speech. It uses Automatic Speech Recognition (ASR / Speech-to-Text) to convert spoken lesson requests and refinement commands into text. This reduces friction because teachers may find it faster to speak than to type. --- Q8. How will you evaluate your prototype? The prototype will be evaluated using the following metrics: - Generation Relevance — How relevant the lesson plan is to the input - Pedagogical Quality — Quality based on the seven review"
+  },
+  {
+    "id": "qa.txt-4",
+    "source": "../../docs/qa.txt",
+    "source_name": "qa.txt",
+    "chunk_index": 4,
+    "text": "dimensions - Speech Accuracy — How accurately voice input is converted to text - Response Time — How fast the system generates output - Usability — Measured using SUS (System Usability Scale) - Time Saved — Comparison between manual and AI-assisted lesson planning --- Q9. How is your system different from generic AI chat tools like ChatGPT? Generic AI chat tools can generate lesson plans, but they are not grounded in curriculum references, lesson templates, or pedagogical rubrics. This system adds a RAG knowledge layer and a pedagogical review engine — so it does not just generate content; it also evaluates lesson plan quality and provides improvement suggestions. --- Q10. Why is your system called a \"copilot\" and not a replacement for teachers? It is called a copilot because the teacher remains the final decision-maker. The AI supports the teacher by generating lesson plans, reviewing quality, and suggesting improvements, but it does not replace the teacher's judgment, classroom experience, or understanding of students. The system is designed for human-AI collaboration. --- Q11. What inputs does your system accept? - Text"
+  },
+  {
+    "id": "qa.txt-5",
+    "source": "../../docs/qa.txt",
+    "source_name": "qa.txt",
+    "chunk_index": 5,
+    "text": "input - Voice commands - Uploaded reference material --- Q12. What is the output of your system? - A structured lesson plan - A pedagogical review scorecard - Improvement suggestions --- Q13. Why did you choose a web-based dashboard? Because it is easy for teachers to access, test, demonstrate, and use for viewing lesson plans and review scores. --- Q14. What are BLEU and ROUGE used for in your project? BLEU and ROUGE are used to measure the quality and relevance of the generated lesson plan text compared with reference content. BLEU: Used mainly in machine translation (like English → Tamil). Measures how much the generated text overlaps with a reference translation using n-gram precision. Higher BLEU = closer to reference text BLEU checks how many matching phrases/word sequences appear. Measures how much of the reference summary is captured by the generated summary. ROUGE: Recall-Oriented Understudy for Gisting Evaluation Used mostly for text summarization. Higher ROUGE = summary captured more important content --- Q15. What is Bloom's Taxonomy in your project? Bloom's Taxonomy checks whether the lesson plan covers different"
+  },
+  {
+    "id": "qa.txt-6",
+    "source": "../../docs/qa.txt",
+    "source_name": "qa.txt",
+    "chunk_index": 6,
+    "text": "cognitive thinking levels — such as understanding, applying, analysing, and creating. Level Examples in Lesson Plan Remember define, list, recall, identify Understand explain, describe, summarise, classify Apply solve, use, demonstrate, calculate Analyse compare, differentiate, examine, break down Evaluate justify, critique, assess, argue Create design, build, compose, plan --- Q16. What is ASR? ASR stands for Automatic Speech Recognition. It converts teacher voice input into text. --- Q17. What is the role of the pedagogical review engine? It evaluates the lesson plan using 7 dimensions and produces a scorecard with improvement suggestions. --- Q18. What is curriculum grounding? Curriculum grounding means generating lesson plans based on approved syllabi, references, templates, and rubrics. --- Q19. What is conversational refinement? It allows the teacher to improve the lesson plan through follow-up text or voice commands. --- Q20. What is the main benefit of your project? It saves teachers' preparation time and improves lesson plan quality through AI support. --- Q21. What is your future work? The future work is divided into three phases: Phase 1 — Build: Develop the lesson plan generation module,"
+  },
+  {
+    "id": "qa.txt-7",
+    "source": "../../docs/qa.txt",
+    "source_name": "qa.txt",
+    "chunk_index": 7,
+    "text": "pedagogical review engine, voice interface, and web dashboard. Phase 2 — Test: Evaluate generation quality, speech accuracy, response time, usability, and time saved. Phase 3 — Document: Record findings, include evaluation results, complete the dissertation, and submit according to the BITS Pilani WILP timeline."
+  },
+  {
+    "id": "backup-restore.md-0",
+    "source": "../../docs/operations/backup-restore.md",
+    "source_name": "backup-restore.md",
+    "chunk_index": 0,
+    "text": "# Backup and Restore - Backup curated data and model configs daily - Keep deployment manifests versioned in git"
+  },
+  {
+    "id": "runbook.md-0",
+    "source": "../../docs/operations/runbook.md",
+    "source_name": "runbook.md",
+    "chunk_index": 0,
+    "text": "# Runbook Start services in order: orchestrator, review-engine, voice-runtime, api-gateway, teacher-dashboard. Run smoke validation after startup: - `scripts/smoke_e2e.sh`"
+  },
+  {
+    "id": "incident-response.md-0",
+    "source": "../../docs/operations/incident-response.md",
+    "source_name": "incident-response.md",
+    "chunk_index": 0,
+    "text": "# Incident Response - Identify failing service via health endpoints - Restart service - Inspect logs and capture timeline"
+  },
+  {
+    "id": "sequence-flows.md-0",
+    "source": "../../docs/architecture/sequence-flows.md",
+    "source_name": "sequence-flows.md",
+    "chunk_index": 0,
+    "text": "# Sequence Flows 1. User submits lesson request. 2. Gateway calls orchestrator generate endpoint. 3. Gateway calls review endpoint. 4. Gateway returns lesson plan + scorecard + suggestions + citations."
+  },
+  {
+    "id": "system-context.md-0",
+    "source": "../../docs/architecture/system-context.md",
+    "source_name": "system-context.md",
+    "chunk_index": 0,
+    "text": "# System Context Teacher Dashboard -> API Gateway -> Orchestrator -> Review Engine -> Voice Runtime Data and model services are standalone and enterprise-decoupled."
+  },
+  {
+    "id": "container-view.md-0",
+    "source": "../../docs/architecture/container-view.md",
+    "source_name": "container-view.md",
+    "chunk_index": 0,
+    "text": "# Container View - teacher-dashboard (React) - api-gateway (Node + Express) - lesson-orchestrator (FastAPI) - review-engine (FastAPI) - voice-runtime (FastAPI)"
+  },
+  {
+    "id": "threat-model.md-0",
+    "source": "../../docs/architecture/threat-model.md",
+    "source_name": "threat-model.md",
+    "chunk_index": 0,
+    "text": "# Threat Model - Prompt injection in user text - Data leakage through logs - Unauthorized API access Mitigations: auth, content filters, redaction, scoped logging."
+  },
+  {
+    "id": "methodology.md-0",
+    "source": "../../docs/dissertation/methodology.md",
+    "source_name": "methodology.md",
+    "chunk_index": 0,
+    "text": "# Methodology Build, evaluate, and document a multimodal AI teaching copilot using quantitative and qualitative metrics."
+  },
+  {
+    "id": "results-template.md-0",
+    "source": "../../docs/dissertation/results-template.md",
+    "source_name": "results-template.md",
+    "chunk_index": 0,
+    "text": "# Results Template - Generation relevance: - Pedagogical quality: - ASR accuracy: - Latency: - SUS score: - Time saved:"
+  },
+  {
+    "id": "experiment-design.md-0",
+    "source": "../../docs/dissertation/experiment-design.md",
+    "source_name": "experiment-design.md",
+    "chunk_index": 0,
+    "text": "# Experiment Design Track BLEU, ROUGE, WER, CER, SUS, latency, and time-saved against manual baseline."
+  },
+  {
+    "id": "viva-demo-script.md-0",
+    "source": "../../docs/dissertation/viva-demo-script.md",
+    "source_name": "viva-demo-script.md",
+    "chunk_index": 0,
+    "text": "# Viva Demo Script 1. Enter lesson request 2. Generate lesson and show scorecard 3. Perform refinement 4. Demonstrate voice transcript path"
+  },
+  {
+    "id": "compliance-boundary.md-0",
+    "source": "../../docs/dissertation/compliance-boundary.md",
+    "source_name": "compliance-boundary.md",
+    "chunk_index": 0,
+    "text": "# Compliance Boundary This project is developed as a standalone repository with no source-code reuse from enterprise internal repositories. Integration is intentionally deferred and only planned through public adapter contracts."
+  }
+]
