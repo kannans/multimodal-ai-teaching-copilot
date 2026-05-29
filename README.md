@@ -18,5 +18,6 @@ This repository contains a standalone dissertation project for a multimodal AI t
 1. Start Python services.
 2. Start API gateway.
 3. Start teacher dashboard.
+4. Run e2e smoke check: `scripts/smoke_e2e.sh` (requires `jq` and running services).
 
 See service-level READMEs and docs for details.
