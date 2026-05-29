@@ -1,33 +1,264 @@
 # Standalone Multimodal AI Teaching Copilot
 
-This repository contains a standalone dissertation project for a multimodal AI teaching copilot.
+A production-style, standalone dissertation project for a multimodal AI teaching copilot that supports lesson plan generation, pedagogical review, voice-assisted interaction, and iterative teacher refinement.
 
-## Non-negotiable boundary
-- No source code is copied from enterprise internal repositories.
-- Integration with enterprise systems is deferred to adapter contracts.
+This project is designed to be academically defensible (clear artifacts and metrics) and engineering-grade (clean service boundaries, contracts, tests, and CI foundations).
 
-## Components
-- apps/teacher-dashboard: React UI for lesson requests, scorecard, and refinement
-- apps/api-gateway: Node.js API gateway for frontend traffic
-- services/lesson-orchestrator: Python service for lesson generation flow
-- services/review-engine: Python rubric scoring service
-- services/voice-runtime: Python voice session service
-- libs/shared-contracts: OpenAPI and JSON schemas
+## 1. Project Goals
 
-## Workflow Coverage
-- Input modes: text, voice transcript, and document text context
-- NLP preprocessing layer: intent/context/constraints extraction
-- Retrieval-augmented knowledge layer: local indexed corpus with citations
-- LLM orchestration layer: lesson plan generation with retrieved context
-- Teaching resource generation module: quiz/activity/worksheet outputs
-- Pedagogical review engine: scorecard + suggestions
-- Feedback loop: refinement history with persistent conversation state
+- Generate curriculum-grounded lesson plans from teacher input.
+- Evaluate generated plans using pedagogical dimensions.
+- Support voice-to-text and conversational refinement loops.
+- Generate supplementary teaching resources (quiz/activity/worksheet).
+- Keep full implementation standalone with no enterprise code reuse.
 
-## Quick start
-1. Build local RAG index: `make rag-index`
-2. Start Python services.
-3. Start API gateway.
-4. Start teacher dashboard.
-5. Run e2e smoke check: `scripts/smoke_e2e.sh` (requires `jq` and running services).
+## 2. Architecture Overview
 
-See service-level READMEs and docs for details.
+The current implementation follows the workflow in your dissertation architecture:
+
+1. Teacher input (text, voice transcript, reference text)
+2. NLP pre-processing (intent/context/constraints)
+3. Retrieval-augmented context lookup
+4. Lesson plan generation (LLM orchestration layer abstraction)
+5. Pedagogical review scoring and suggestions
+6. Feedback/recommendation display
+7. Teacher refinement loop with persistent conversation history
+8. Teaching resource generation from lesson plan
+
+## 3. Non-Negotiable Boundary
+
+- No source code is copied from internal enterprise repositories.
+- This repository is fully standalone.
+- Future integration is adapter/API-based only.
+
+## 4. Repository Structure
+
+Top-level modules:
+
+- `apps/teacher-dashboard`: React UI (teacher workflow)
+- `apps/api-gateway`: Node/Express gateway (single entrypoint)
+- `services/lesson-orchestrator`: core orchestration API (generate/refine/preprocess/resources)
+- `services/review-engine`: pedagogical scoring service
+- `services/voice-runtime`: voice/STT session service
+- `services/rag-indexer`: local corpus ingestion and index build pipeline
+- `libs/shared-contracts`: OpenAPI + JSON schema contracts
+- `libs/shared-evals`: evaluation metric helpers
+- `docs`: architecture, operations, dissertation artifacts
+- `artifacts`: benchmark outputs and runtime evidence
+
+## 5. Technology Stack
+
+- Frontend: React + TypeScript + Vite
+- Gateway: Node.js + Express + TypeScript
+- Services: Python + FastAPI
+- Data (local runtime): SQLite (conversation history), JSON index artifact (RAG)
+- Testing: Vitest + Supertest (gateway), Python compile checks
+
+## 6. Prerequisites
+
+Install on macOS/Linux:
+
+- Node.js 20+
+- npm 10+
+- Python 3.9+
+- `pip`
+- `jq` (for smoke script)
+
+Optional but recommended:
+
+- `make`
+- virtual environment for Python services
+
+## 7. Installation
+
+From project root:
+
+```bash
+npm install
+```
+
+Install Python service dependencies (one-time):
+
+```bash
+cd services/lesson-orchestrator && python3 -m pip install fastapi uvicorn pydantic
+cd ../review-engine && python3 -m pip install fastapi uvicorn pydantic
+cd ../voice-runtime && python3 -m pip install fastapi uvicorn pydantic
+cd ../../
+```
+
+## 8. Environment Configuration
+
+Copy and adjust environment values as needed:
+
+```bash
+cp .env.example .env
+```
+
+Important variables:
+
+- `API_GATEWAY_PORT` (default `8080`)
+- `ORCHESTRATOR_URL` (default `http://localhost:8001`)
+- `REVIEW_ENGINE_URL` (default `http://localhost:8002`)
+- `VOICE_RUNTIME_URL` (default `http://localhost:8003`)
+- `ORCHESTRATOR_DB_PATH` (default `data/orchestrator.db`)
+- `RAG_INDEX_PATH` (default `data/processed/rag_index.json`)
+- `VITE_API_BASE_URL` (default `http://localhost:8080`)
+
+## 9. Build Local RAG Index
+
+Before running services, build retrieval index from local documents:
+
+```bash
+make rag-index
+```
+
+Expected output includes loaded document count and indexed chunk count.
+
+## 10. Run the Application
+
+Open separate terminals and start services in this order:
+
+### Terminal 1: Lesson Orchestrator
+
+```bash
+cd services/lesson-orchestrator
+ORCHESTRATOR_DB_PATH=../../data/orchestrator.db \
+RAG_INDEX_PATH=../../data/processed/rag_index.json \
+python3 -m uvicorn src.app:app --host 0.0.0.0 --port 8001
+```
+
+### Terminal 2: Review Engine
+
+```bash
+cd services/review-engine
+python3 -m uvicorn src.app:app --host 0.0.0.0 --port 8002
+```
+
+### Terminal 3: Voice Runtime
+
+```bash
+cd services/voice-runtime
+python3 -m uvicorn src.app:app --host 0.0.0.0 --port 8003
+```
+
+### Terminal 4: API Gateway
+
+```bash
+npm --workspace apps/api-gateway run dev
+```
+
+### Terminal 5: Teacher Dashboard
+
+```bash
+npm --workspace apps/teacher-dashboard run dev
+```
+
+Open dashboard URL shown by Vite (typically `http://localhost:5173`).
+
+## 11. Validation and Testing
+
+### Unit/Route tests
+
+```bash
+npm --workspace apps/api-gateway run test
+```
+
+### Full build
+
+```bash
+npm run build
+```
+
+### Python syntax checks
+
+```bash
+find services libs -name '*.py' -print0 | xargs -0 python3 -m py_compile
+```
+
+### End-to-end smoke
+
+```bash
+BASE_URL=http://localhost:8080 ./scripts/smoke_e2e.sh
+```
+
+## 12. Runtime Evidence Artifacts
+
+Live validation outputs are stored under:
+
+- `artifacts/benchmark-results/`
+
+Example:
+
+- `artifacts/benchmark-results/smoke-live-*.txt`
+
+These are suitable for dissertation appendix evidence.
+
+## 13. API Surface (Current)
+
+Gateway endpoints:
+
+- `GET /health`
+- `POST /v1/lesson-plans/generate`
+- `POST /v1/lesson-plans/refine`
+- `GET /v1/conversations/:conversationId`
+- `POST /v1/voice/transcribe`
+- `POST /v1/workflow/preprocess`
+- `POST /v1/teaching-resources/generate`
+
+Contract source:
+
+- `libs/shared-contracts/openapi/copilot-api.yaml`
+
+## 14. Troubleshooting
+
+### Issue: `ModuleNotFoundError: No module named 'src'`
+
+Cause: service started from wrong directory.
+
+Fix: always `cd` into service directory before running uvicorn.
+
+### Issue: Python type error with `str | None`
+
+Cause: Python 3.9 does not support PEP 604 union syntax.
+
+Fix: use `Optional[str]` in models (already fixed in current codebase).
+
+### Issue: smoke script fails
+
+Checklist:
+
+1. Ensure all 4 services are running.
+2. Ensure `jq` is installed.
+3. Ensure RAG index exists (`make rag-index`).
+
+## 15. Development Workflow
+
+For each feature slice:
+
+1. Implement small vertical increment.
+2. Run tests/build/smoke.
+3. Capture evidence artifact when relevant.
+4. Commit with detailed message containing:
+	- Context
+	- Changes
+	- Validation
+	- Notes
+
+## 16. Current Maturity and Next Steps
+
+Current status:
+
+- Core workflow modules implemented and wired.
+- Local RAG ingestion/index retrieval active.
+- Conversation persistence enabled.
+- Route tests and smoke validation active.
+
+Planned next steps:
+
+1. Add richer evaluation reports (latency/time-saved summaries).
+2. Harden deployment scripts toward real AWS environment workflows.
+3. Expand multilingual voice quality evaluation and fallback policies.
+
+## 17. Disclaimer
+
+This project is intended for academic and prototype engineering use. It is not yet a hardened production release.
