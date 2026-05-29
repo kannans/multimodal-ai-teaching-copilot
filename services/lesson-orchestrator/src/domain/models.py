@@ -31,6 +31,20 @@ class GenerateResponse(BaseModel):
     citations: list[Citation]
 
 
+class PreprocessRequest(BaseModel):
+    input_mode: str = Field(pattern="^(text|voice|document)$")
+    text_input: str = ""
+    voice_transcript: str = ""
+    reference_material_text: str = ""
+    constraints: list[str] = Field(default_factory=list)
+
+
+class PreprocessResponse(BaseModel):
+    intent: str
+    context: str
+    constraints: list[str]
+
+
 class RefineRequest(BaseModel):
     lesson_plan: LessonPlan
     refinement_input: str
@@ -42,3 +56,12 @@ class RefineResponse(BaseModel):
     notes: list[str]
     conversation_id: str
     refinement_count: int
+
+
+class ResourceGenerationRequest(BaseModel):
+    lesson_plan: LessonPlan
+    resource_types: list[str] = Field(default_factory=list)
+
+
+class ResourceGenerationResponse(BaseModel):
+    resources: list[dict[str, str]]

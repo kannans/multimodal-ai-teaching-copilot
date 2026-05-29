@@ -1,9 +1,11 @@
 import { FormEvent, useState } from 'react';
 import {
   fetchConversationHistory,
+  generateTeachingResources,
   generateLessonPlan,
   GenerateResponse,
   LessonRequest,
+  preprocessWorkflow,
   refineLessonPlan,
   transcribeVoice
 } from '../services/api-client/copilotApi';
@@ -31,6 +33,9 @@ export default function App() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [refinementCount, setRefinementCount] = useState(0);
   const [history, setHistory] = useState<Array<{ refinement_input: string; created_at: string }>>([]);
+  const [workflowSummary, setWorkflowSummary] = useState<string>('');
+  const [resourceLoading, setResourceLoading] = useState(false);
+  const [resources, setResources] = useState<Array<{ type: string; content: string }>>([]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -38,6 +43,13 @@ export default function App() {
     setError(null);
 
     try {
+      const workflow = await preprocessWorkflow({
+        input_mode: 'text',
+        text_input: `${request.subject} ${request.topic} Grade ${request.grade_level}`,
+        constraints: [`Duration ${request.duration_minutes} minutes`]
+      });
+      setWorkflowSummary(`${workflow.intent} | ${workflow.constraints.join('; ')}`);
+
       const response = await generateLessonPlan(request);
       setResult(response);
     } catch (err) {
@@ -105,10 +117,33 @@ export default function App() {
     }
   }
 
+  async function onGenerateResources(event: FormEvent) {
+    event.preventDefault();
+    if (!result) {
+      return;
+    }
+
+    setResourceLoading(true);
+    setError(null);
+
+    try {
+      const payload = await generateTeachingResources({
+        lesson_plan: result.lesson_plan,
+        resource_types: ['quiz', 'activity', 'worksheet']
+      });
+      setResources(payload.resources);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setResourceLoading(false);
+    }
+  }
+
   return (
     <main className="app">
       <h1>Multimodal AI Teaching Copilot</h1>
       <p>Standalone dissertation prototype with lesson generation and pedagogical review.</p>
+      {workflowSummary ? <p><strong>Workflow:</strong> {workflowSummary}</p> : null}
 
       <form className="card" onSubmit={onSubmit}>
         <div className="grid">
@@ -227,6 +262,22 @@ export default function App() {
             <button disabled={refineLoading} type="submit">
               {refineLoading ? 'Refining...' : 'Apply Refinement'}
             </button>
+          </form>
+
+          <form className="card subcard" onSubmit={onGenerateResources}>
+            <h3>Teaching Resource Generation</h3>
+            <button disabled={resourceLoading} type="submit">
+              {resourceLoading ? 'Generating resources...' : 'Generate Teaching Resources'}
+            </button>
+            {resources.length ? (
+              <ul>
+                {resources.map((item, index) => (
+                  <li key={`${item.type}-${index}`}>
+                    <strong>{item.type}:</strong> {item.content}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </form>
         </section>
       ) : null}

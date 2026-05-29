@@ -39,6 +39,16 @@ export interface VoiceTranscriptionResponse {
   normalized_text: string;
 }
 
+export interface WorkflowPreprocessResponse {
+  intent: string;
+  context: string;
+  constraints: string[];
+}
+
+export interface ResourceGenerationResponse {
+  resources: Array<{ type: string; content: string }>;
+}
+
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 export async function generateLessonPlan(payload: LessonRequest): Promise<GenerateResponse> {
@@ -98,6 +108,45 @@ export async function transcribeVoice(payload: {
   if (!response.ok) {
     const text = await response.text();
     throw new Error(`Voice transcription failed: ${text}`);
+  }
+
+  return response.json();
+}
+
+export async function preprocessWorkflow(payload: {
+  input_mode: 'text' | 'voice' | 'document';
+  text_input?: string;
+  voice_transcript?: string;
+  reference_material_text?: string;
+  constraints?: string[];
+}): Promise<WorkflowPreprocessResponse> {
+  const response = await fetch(`${baseUrl}/v1/workflow/preprocess`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Workflow preprocess failed: ${text}`);
+  }
+
+  return response.json();
+}
+
+export async function generateTeachingResources(payload: {
+  lesson_plan: GenerateResponse['lesson_plan'];
+  resource_types?: string[];
+}): Promise<ResourceGenerationResponse> {
+  const response = await fetch(`${baseUrl}/v1/teaching-resources/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Teaching resource generation failed: ${text}`);
   }
 
   return response.json();

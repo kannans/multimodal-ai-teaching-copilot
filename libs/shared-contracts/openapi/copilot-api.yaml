@@ -51,6 +51,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VoiceTranscriptionResult'
+  /v1/workflow/preprocess:
+    post:
+      summary: Extract intent, context, and constraints from multimodal teacher input
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreprocessRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreprocessResult'
+  /v1/teaching-resources/generate:
+    post:
+      summary: Generate teaching resources from lesson plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceGenerationRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceGenerationResult'
 components:
   schemas:
     LessonRequest:
@@ -129,3 +161,48 @@ components:
           type: string
         normalized_text:
           type: string
+    PreprocessRequest:
+      type: object
+      required: [input_mode]
+      properties:
+        input_mode:
+          type: string
+          enum: [text, voice, document]
+        text_input:
+          type: string
+        voice_transcript:
+          type: string
+        reference_material_text:
+          type: string
+        constraints:
+          type: array
+          items: { type: string }
+    PreprocessResult:
+      type: object
+      properties:
+        intent:
+          type: string
+        context:
+          type: string
+        constraints:
+          type: array
+          items: { type: string }
+    ResourceGenerationRequest:
+      type: object
+      required: [lesson_plan]
+      properties:
+        lesson_plan:
+          type: object
+        resource_types:
+          type: array
+          items: { type: string }
+    ResourceGenerationResult:
+      type: object
+      properties:
+        resources:
+          type: array
+          items:
+            type: object
+            properties:
+              type: { type: string }
+              content: { type: string }

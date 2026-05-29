@@ -1,8 +1,19 @@
 from fastapi import FastAPI
 
 from src.adapters.storage.session_store import get_refinement_history, init_db
-from src.domain.models import GenerateResponse, LessonRequest, RefineRequest, RefineResponse
+from src.domain.models import (
+    GenerateResponse,
+    LessonRequest,
+    PreprocessRequest,
+    PreprocessResponse,
+    RefineRequest,
+    RefineResponse,
+    ResourceGenerationRequest,
+    ResourceGenerationResponse,
+)
 from src.workflows.generate_lesson import generate_lesson
+from src.workflows.generate_resources import generate_teaching_resources
+from src.workflows.preprocess_input import preprocess_teacher_input
 from src.workflows.refine_lesson import refine_lesson
 
 app = FastAPI(title="lesson-orchestrator", version="0.1.0")
@@ -23,9 +34,19 @@ def generate(request: LessonRequest) -> GenerateResponse:
     return generate_lesson(request)
 
 
+@app.post("/v1/preprocess", response_model=PreprocessResponse)
+def preprocess(request: PreprocessRequest) -> PreprocessResponse:
+    return preprocess_teacher_input(request)
+
+
 @app.post("/v1/refine", response_model=RefineResponse)
 def refine(request: RefineRequest) -> RefineResponse:
     return refine_lesson(request)
+
+
+@app.post("/v1/generate-resources", response_model=ResourceGenerationResponse)
+def generate_resources(request: ResourceGenerationRequest) -> ResourceGenerationResponse:
+    return generate_teaching_resources(request)
 
 
 @app.get("/v1/conversations/{conversation_id}")

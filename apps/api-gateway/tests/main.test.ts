@@ -148,4 +148,49 @@ describe('api-gateway routes', () => {
     expect(response.status).toBe(200);
     expect(response.body.normalized_text).toBe('Please include recap');
   });
+
+  it('proxies workflow preprocess', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse({
+          intent: 'Generate lesson from text',
+          context: 'Math Fractions',
+          constraints: ['Duration 45 minutes']
+        })
+      )
+    );
+
+    const app = createApp();
+    const response = await request(app).post('/v1/workflow/preprocess').send({
+      input_mode: 'text',
+      text_input: 'Math Fractions Grade 6'
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.intent).toContain('Generate');
+  });
+
+  it('proxies teaching resource generation', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse({
+          resources: [
+            { type: 'quiz', content: 'Quiz content' },
+            { type: 'activity', content: 'Activity content' }
+          ]
+        })
+      )
+    );
+
+    const app = createApp();
+    const response = await request(app).post('/v1/teaching-resources/generate').send({
+      lesson_plan: { title: 'Fractions', sections: [] },
+      resource_types: ['quiz', 'activity']
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.resources).toHaveLength(2);
+  });
 });

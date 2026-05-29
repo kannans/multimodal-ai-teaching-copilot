@@ -63,6 +63,27 @@ export function createApp(config?: Partial<GatewayConfig>) {
     }
   });
 
+  app.post('/v1/workflow/preprocess', async (req: Request, res: Response) => {
+    try {
+      const preprocessRes = await fetch(`${orchestratorUrl}/v1/preprocess`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body)
+      });
+
+      if (!preprocessRes.ok) {
+        const text = await preprocessRes.text();
+        return res.status(502).json({ error: 'Preprocess failed', details: text });
+      }
+
+      const payload = await preprocessRes.json();
+      res.json(payload);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Gateway error', details: message });
+    }
+  });
+
   app.post('/v1/lesson-plans/refine', async (req: Request, res: Response) => {
     try {
       const refineRes = await fetch(`${orchestratorUrl}/v1/refine`, {
@@ -135,6 +156,27 @@ export function createApp(config?: Partial<GatewayConfig>) {
       }
 
       const payload = await sttRes.json();
+      res.json(payload);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Gateway error', details: message });
+    }
+  });
+
+  app.post('/v1/teaching-resources/generate', async (req: Request, res: Response) => {
+    try {
+      const resourcesRes = await fetch(`${orchestratorUrl}/v1/generate-resources`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body)
+      });
+
+      if (!resourcesRes.ok) {
+        const text = await resourcesRes.text();
+        return res.status(502).json({ error: 'Resource generation failed', details: text });
+      }
+
+      const payload = await resourcesRes.json();
       res.json(payload);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';

@@ -14,6 +14,15 @@ This repository contains a standalone dissertation project for a multimodal AI t
 - services/voice-runtime: Python voice session service
 - libs/shared-contracts: OpenAPI and JSON schemas
 
+## Workflow Coverage
+- Input modes: text, voice transcript, and document text context
+- NLP preprocessing layer: intent/context/constraints extraction
+- Retrieval-augmented knowledge layer: local indexed corpus with citations
+- LLM orchestration layer: lesson plan generation with retrieved context
+- Teaching resource generation module: quiz/activity/worksheet outputs
+- Pedagogical review engine: scorecard + suggestions
+- Feedback loop: refinement history with persistent conversation state
+
 ## Quick start
 1. Build local RAG index: `make rag-index`
 2. Start Python services.
