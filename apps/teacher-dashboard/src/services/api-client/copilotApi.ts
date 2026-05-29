@@ -23,8 +23,14 @@ export interface RefineResponse {
     sections: Array<{ heading: string; content: string }>;
   };
   notes: string[];
+  conversation_id: string;
+  refinement_count: number;
   pedagogical_scorecard: Record<string, number>;
   suggestions: string[];
+}
+
+export interface ConversationHistoryResponse {
+  history: Array<{ refinement_input: string; created_at: string }>;
 }
 
 export interface VoiceTranscriptionResponse {
@@ -53,6 +59,7 @@ export async function generateLessonPlan(payload: LessonRequest): Promise<Genera
 export async function refineLessonPlan(payload: {
   lesson_plan: GenerateResponse['lesson_plan'];
   refinement_input: string;
+  conversation_id?: string;
 }): Promise<RefineResponse> {
   const response = await fetch(`${baseUrl}/v1/lesson-plans/refine`, {
     method: 'POST',
@@ -65,6 +72,15 @@ export async function refineLessonPlan(payload: {
     throw new Error(`Refine failed: ${text}`);
   }
 
+  return response.json();
+}
+
+export async function fetchConversationHistory(conversationId: string): Promise<ConversationHistoryResponse> {
+  const response = await fetch(`${baseUrl}/v1/conversations/${conversationId}`);
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Conversation history failed: ${text}`);
+  }
   return response.json();
 }
 

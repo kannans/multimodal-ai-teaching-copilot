@@ -33,8 +33,11 @@ class GenerateResponse(BaseModel):
 class RefineRequest(BaseModel):
     lesson_plan: LessonPlan
     refinement_input: str
+    conversation_id: str | None = None
 
 
 class RefineResponse(BaseModel):
     lesson_plan: LessonPlan
     notes: list[str]
+    conversation_id: str
+    refinement_count: int

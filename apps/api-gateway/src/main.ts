@@ -86,9 +86,28 @@ app.post('/v1/lesson-plans/refine', async (req: Request, res: Response) => {
     res.json({
       lesson_plan: refined.lesson_plan,
       notes: refined.notes,
+      conversation_id: refined.conversation_id,
+      refinement_count: refined.refinement_count,
       pedagogical_scorecard: review.pedagogical_scorecard,
       suggestions: review.suggestions
     });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    res.status(500).json({ error: 'Gateway error', details: message });
+  }
+});
+
+app.get('/v1/conversations/:conversationId', async (req: Request, res: Response) => {
+  try {
+    const response = await fetch(`${orchestratorUrl}/v1/conversations/${req.params.conversationId}`);
+
+    if (!response.ok) {
+      const text = await response.text();
+      return res.status(502).json({ error: 'Conversation history failed', details: text });
+    }
+
+    const payload = await response.json();
+    res.json(payload);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     res.status(500).json({ error: 'Gateway error', details: message });

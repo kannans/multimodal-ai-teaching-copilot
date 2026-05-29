@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import {
+  fetchConversationHistory,
   generateLessonPlan,
   GenerateResponse,
   LessonRequest,
@@ -27,6 +28,9 @@ export default function App() {
   const [refinementInput, setRefinementInput] = useState('Add one collaborative classroom activity.');
   const [voiceDraft, setVoiceDraft] = useState('Please make this lesson more interactive.');
   const [voiceSessionId] = useState('session-001');
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [refinementCount, setRefinementCount] = useState(0);
+  const [history, setHistory] = useState<Array<{ refinement_input: string; created_at: string }>>([]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -55,8 +59,12 @@ export default function App() {
     try {
       const refined = await refineLessonPlan({
         lesson_plan: result.lesson_plan,
-        refinement_input: refinementInput
+        refinement_input: refinementInput,
+        conversation_id: conversationId || undefined
       });
+
+      setConversationId(refined.conversation_id);
+      setRefinementCount(refined.refinement_count);
 
       setResult({
         lesson_plan: refined.lesson_plan,
@@ -64,6 +72,9 @@ export default function App() {
         suggestions: refined.suggestions,
         citations: result.citations
       });
+
+      const historyPayload = await fetchConversationHistory(refined.conversation_id);
+      setHistory(historyPayload.history);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
@@ -193,6 +204,19 @@ export default function App() {
               </li>
             ))}
           </ul>
+
+          <h3>Refinement Session</h3>
+          <p>Conversation ID: {conversationId || 'Not started yet'}</p>
+          <p>Refinement count: {refinementCount}</p>
+          {history.length ? (
+            <ul>
+              {history.map((item, index) => (
+                <li key={`${item.created_at}-${index}`}>
+                  {item.created_at}: {item.refinement_input}
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
           <form className="card subcard" onSubmit={onRefineSubmit}>
             <h3>Refine Lesson</h3>
