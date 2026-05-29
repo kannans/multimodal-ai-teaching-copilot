@@ -1,0 +1,16 @@
+timestamp=20260529-172450
+git_sha=7ed4480
+
+[health checks]
+orchestrator={"ok":true}
+review_engine={"ok":true}
+voice_runtime={"ok":true}
+api_gateway={"ok":true,"service":"api-gateway"}
+
+[smoke script output]
+
+[1/3] Generate lesson plan...
+[2/3] Refine lesson plan...
+[3/3] Voice transcription...
+
+Smoke e2e checks passed.

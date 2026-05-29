@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from typing import Optional
 
 
 class LessonRequest(BaseModel):
@@ -33,7 +34,7 @@ class GenerateResponse(BaseModel):
 class RefineRequest(BaseModel):
     lesson_plan: LessonPlan
     refinement_input: str
-    conversation_id: str | None = None
+    conversation_id: Optional[str] = None
 
 
 class RefineResponse(BaseModel):
