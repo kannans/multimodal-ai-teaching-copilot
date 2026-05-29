@@ -262,3 +262,36 @@ Planned next steps:
 ## 17. Disclaimer
 
 This project is intended for academic and prototype engineering use. It is not yet a hardened production release.
+
+## 18. Action Items
+
+### Immediate (This Week)
+
+1. Run the full application locally and capture one fresh live smoke artifact in `artifacts/benchmark-results/`.
+2. Validate all gateway endpoints manually from one API client collection and save request/response evidence.
+3. Add one baseline evaluation report file with current metrics and placeholders for future comparison.
+4. Confirm all startup commands in this README on a clean terminal session.
+
+### Short-Term (Next 1-2 Weeks)
+
+1. Improve RAG retrieval quality by tuning chunk size and top-k selection.
+2. Add richer pedagogical review outputs with per-dimension rationale text.
+3. Add request/response logging with safe redaction for troubleshooting.
+4. Extend route tests to include negative and malformed payload cases.
+5. Add one scripted benchmark runner for repeated timing and stability checks.
+
+### Medium-Term (Before Final Submission)
+
+1. Generate final evaluation tables for relevance, response time, and usability.
+2. Create final architecture and sequence diagrams aligned with implemented endpoints.
+3. Produce a demo walkthrough script mapped to viva question flow.
+4. Add deployment readiness notes for AWS environment handoff.
+5. Finalize dissertation appendix artifact bundle under `artifacts/`.
+
+### Final Submission Checklist
+
+1. All tests pass and build succeeds from a clean workspace.
+2. Latest smoke artifact is present and reviewed.
+3. OpenAPI contract reflects implemented gateway surface.
+4. README and docs are consistent with current behavior.
+5. Commit history is clean with detailed commit descriptions.
