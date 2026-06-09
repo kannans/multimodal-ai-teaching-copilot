@@ -51,7 +51,7 @@ flowchart TB
         A5["Generate Teaching Resources"]
     end
 
-    subgraph GW["API Gateway :8080"]
+    subgraph GW["API Gateway :8000"]
         G1["POST /v1/workflow/preprocess"]
         G2["POST /v1/lesson-plans/generate"]
         G3["POST /v1/voice/transcribe"]
@@ -174,13 +174,17 @@ cp .env.example .env
 
 Important variables:
 
-- `API_GATEWAY_PORT` (default `8080`)
+- `API_GATEWAY_PORT` (default `8000`)
 - `ORCHESTRATOR_URL` (default `http://localhost:8001`)
 - `REVIEW_ENGINE_URL` (default `http://localhost:8002`)
 - `VOICE_RUNTIME_URL` (default `http://localhost:8003`)
 - `ORCHESTRATOR_DB_PATH` (default `data/orchestrator.db`)
 - `RAG_INDEX_PATH` (default `data/processed/rag_index.json`)
-- `VITE_API_BASE_URL` (default `http://localhost:8080`)
+- `VITE_API_BASE_URL` (default `http://localhost:8000`)
+- `LLM_PROVIDER` (`local` or `ollama`, default `local`)
+- `LLM_ENDPOINT` (default `http://localhost:11434/v1`)
+- `LLM_MODEL` (default `llama3.2`)
+- `LLM_TIMEOUT_SECONDS` (default `60`)
 
 ## 9. Build Local RAG Index
 
@@ -194,9 +198,31 @@ Expected output includes loaded document count and indexed chunk count.
 
 ## 10. Run the Application
 
-Open separate terminals and start services in this order:
+### One command (recommended)
 
-### Terminal 1: Lesson Orchestrator
+```bash
+make start      # start all 5 services in background
+make status     # health checks
+make verify     # health + smoke e2e
+make stop       # stop everything
+```
+
+Or use the script directly:
+
+```bash
+./scripts/dev.sh start
+./scripts/dev.sh verify
+./scripts/dev.sh stop
+```
+
+Logs are written to `.dev/logs/`. Dashboard: `http://localhost:5173`, Gateway: `http://localhost:8000`.
+
+### Manual startup (separate terminals)
+
+<details>
+<summary>Click to expand manual startup steps</summary>
+
+#### Terminal 1: Lesson Orchestrator
 
 ```bash
 cd services/lesson-orchestrator
@@ -205,33 +231,59 @@ RAG_INDEX_PATH=../../data/processed/rag_index.json \
 python3 -m uvicorn src.app:app --host 0.0.0.0 --port 8001
 ```
 
-### Terminal 2: Review Engine
+#### Terminal 2: Review Engine
 
 ```bash
 cd services/review-engine
 python3 -m uvicorn src.app:app --host 0.0.0.0 --port 8002
 ```
 
-### Terminal 3: Voice Runtime
+#### Terminal 3: Voice Runtime
 
 ```bash
 cd services/voice-runtime
 python3 -m uvicorn src.app:app --host 0.0.0.0 --port 8003
 ```
 
-### Terminal 4: API Gateway
+#### Terminal 4: API Gateway
 
 ```bash
 npm --workspace apps/api-gateway run dev
 ```
 
-### Terminal 5: Teacher Dashboard
+#### Terminal 5: Teacher Dashboard
 
 ```bash
 npm --workspace apps/teacher-dashboard run dev
 ```
 
 Open dashboard URL shown by Vite (typically `http://localhost:5173`).
+
+</details>
+
+### Optional: Ollama LLM
+
+For real local inference instead of template generation:
+
+```bash
+ollama serve
+ollama pull llama3.2
+```
+
+Set in `.env`:
+
+```bash
+LLM_PROVIDER=ollama
+LLM_MODEL=llama3.2
+```
+
+Restart the lesson orchestrator. If Ollama is unavailable, the system falls back to local templates automatically.
+
+Or use Docker Compose with the bundled Ollama service:
+
+```bash
+docker compose up ollama orchestrator review-engine voice-runtime
+```
 
 ## 11. Validation and Testing
 
@@ -256,7 +308,20 @@ find services libs -name '*.py' -print0 | xargs -0 python3 -m py_compile
 ### End-to-end smoke
 
 ```bash
-BASE_URL=http://localhost:8080 ./scripts/smoke_e2e.sh
+BASE_URL=http://localhost:8000 ./scripts/smoke_e2e.sh
+```
+
+### Benchmark suite
+
+```bash
+pip install -r requirements-eval.txt
+make benchmark
+```
+
+### Capture API evidence
+
+```bash
+./scripts/capture_api_evidence.sh
 ```
 
 ## 12. Runtime Evidence Artifacts
@@ -330,12 +395,17 @@ Current status:
 - Local RAG ingestion/index retrieval active.
 - Conversation persistence enabled.
 - Route tests and smoke validation active.
+- Ollama LLM adapter with local fallback (`LLM_PROVIDER=ollama|local`).
+- Seven-dimension pedagogical review wired to dimension modules.
+- Automated benchmark runner (`make benchmark`) for latency, BLEU/ROUGE, relevance, and rubric consistency.
+- Dissertation docs expanded (methodology, experiment design, ethics, viva script).
+- SUS and time-saved protocols prepared for optional human pilot.
 
 Planned next steps:
 
-1. Add richer evaluation reports (latency/time-saved summaries).
+1. Run human SUS/time-saved pilot when participants are available.
 2. Harden deployment scripts toward real AWS environment workflows.
-3. Expand multilingual voice quality evaluation and fallback policies.
+3. Expand multilingual voice quality evaluation and real ASR/TTS integration.
 
 ## 17. Disclaimer
 
@@ -343,43 +413,30 @@ This project is intended for academic and prototype engineering use. It is not y
 
 ## 18. Action Items
 
-### Immediate (This Week)
+### Completed (Must-Have Submission)
 
-1. Run the full application locally and capture one fresh live smoke artifact in `artifacts/benchmark-results/`.
-2. Validate all gateway endpoints manually from one API client collection and save request/response evidence.
-3. Add one baseline evaluation report file with current metrics and placeholders for future comparison.
-4. Confirm all startup commands in this README on a clean terminal session.
-5. Add a manual lesson-plan review input path so the pedagogical engine can score both AI-generated and teacher-authored plans.
-6. Add document-upload simulation fixtures and validate that document-derived context changes generation output.
+1. [x] Ollama LLM adapter with env-based provider selection and local fallback.
+2. [x] Pedagogical review wired to seven dimension modules with targeted suggestions.
+3. [x] Benchmark runner (`scripts/run_benchmark.sh`, `make benchmark`) for latency, BLEU/ROUGE, relevance, rubric consistency.
+4. [x] API evidence capture script (`scripts/capture_api_evidence.sh`).
+5. [x] Dissertation docs: methodology, experiment design, ethics, viva demo script.
+6. [x] SUS instrument, time-saved protocol, CSV template, and `scripts/score_sus.py`.
 
-### Short-Term (Next 1-2 Weeks)
+### Remaining Before Final Submission
 
-1. Improve RAG retrieval quality by tuning chunk size and top-k selection.
-2. Add richer pedagogical review outputs with per-dimension rationale text.
-3. Add request/response logging with safe redaction for troubleshooting.
-4. Extend route tests to include negative and malformed payload cases.
-5. Add one scripted benchmark runner for repeated timing and stability checks.
-6. Implement multilingual voice validation runs (minimum: English + 1 additional language) and record ASR error observations.
-7. Add BLEU and ROUGE scoring script runs against curated reference lesson plans and save results in `artifacts/benchmark-results/`.
-8. Add rubric consistency checks for all 7 pedagogical dimensions across multiple topics/grades.
-
-### Medium-Term (Before Final Submission)
-
-1. Generate final evaluation tables for relevance, response time, and usability.
-2. Create final architecture and sequence diagrams aligned with implemented endpoints.
-3. Produce a demo walkthrough script mapped to viva question flow.
-4. Add deployment readiness notes for AWS environment handoff.
-5. Finalize dissertation appendix artifact bundle under `artifacts/`.
-6. Run SUS usability survey and compute final SUS scores with participant count and assumptions documented.
-7. Run time-saved study (manual vs AI-assisted workflow) and include reproducible measurement method.
-8. Add ethics/data-handling note for teacher inputs, transcripts, and retention policy in dissertation appendix.
+1. [ ] Run fresh smoke artifact and benchmark baseline with all services up.
+2. [ ] Run SUS pilot and record scores in `docs/dissertation/results-template.md`.
+3. [ ] Run time-saved pilot and record results.
+4. [ ] Add manual lesson-plan review input path in dashboard (optional enhancement).
+5. [ ] Add document-upload simulation fixtures in UI workflow.
+6. [ ] Capture dashboard screenshots in `artifacts/screenshots/`.
 
 ### Final Submission Checklist
 
 1. All tests pass and build succeeds from a clean workspace.
-2. Latest smoke artifact is present and reviewed.
+2. Latest smoke and baseline benchmark artifacts present in `artifacts/benchmark-results/`.
 3. OpenAPI contract reflects implemented gateway surface.
 4. README and docs are consistent with current behavior.
 5. Commit history is clean with detailed commit descriptions.
-6. Final evaluation pack includes: relevance, pedagogical quality, speech accuracy, response time, SUS, and time-saved.
-7. Viva demo script includes text input, voice input, document-grounded generation, review scorecard, and refinement loop.
+6. Final evaluation pack includes automated metrics; SUS/time-saved filled when pilot completes.
+7. Viva demo script covers text input, voice path, scorecard, and refinement loop.

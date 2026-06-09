@@ -16,7 +16,7 @@ flowchart TB
         A5["Generate Teaching Resources"]
     end
 
-    subgraph GW["API Gateway :8080"]
+    subgraph GW["API Gateway :8000"]
         G1["POST /v1/workflow/preprocess"]
         G2["POST /v1/lesson-plans/generate"]
         G3["POST /v1/voice/transcribe"]
@@ -92,7 +92,7 @@ flowchart TB
     end
 
     subgraph Gateway["Gateway Tier"]
-        AG["API Gateway<br/>Node.js + Express<br/>:8080"]
+        AG["API Gateway<br/>Node.js + Express<br/>:8000"]
     end
 
     subgraph Services["Service Tier (FastAPI)"]

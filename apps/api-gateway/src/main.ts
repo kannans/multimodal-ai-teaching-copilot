@@ -189,7 +189,7 @@ export function createApp(config?: Partial<GatewayConfig>) {
 
 export function startServer() {
   const app = createApp();
-  const port = Number(process.env.API_GATEWAY_PORT || 8080);
+  const port = Number(process.env.API_GATEWAY_PORT || 8000);
   app.listen(port, () => {
     console.log(`api-gateway listening on ${port}`);
   });

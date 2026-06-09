@@ -49,7 +49,7 @@ export interface ResourceGenerationResponse {
   resources: Array<{ type: string; content: string }>;
 }
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 export async function generateLessonPlan(payload: LessonRequest): Promise<GenerateResponse> {
   const response = await fetch(`${baseUrl}/v1/lesson-plans/generate`, {
