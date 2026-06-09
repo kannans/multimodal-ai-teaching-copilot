@@ -10,15 +10,17 @@ All dashboard actions go through the API Gateway. The diagram below connects eve
 flowchart TB
     subgraph UI["Teacher Dashboard :5173"]
         A1["Generate Lesson Plan"]
-        A2["Voice Transcribe"]
-        A3["Refine Lesson"]
-        A4["View Conversation History"]
-        A5["Generate Teaching Resources"]
+        A2["Review Existing Plan"]
+        A3["Voice Transcribe"]
+        A4["Refine Lesson"]
+        A5["View Conversation History"]
+        A6["Generate Teaching Resources"]
     end
 
     subgraph GW["API Gateway :8000"]
         G1["POST /v1/workflow/preprocess"]
         G2["POST /v1/lesson-plans/generate"]
+        G7["POST /v1/lesson-plans/review"]
         G3["POST /v1/voice/transcribe"]
         G4["POST /v1/lesson-plans/refine"]
         G5["GET /v1/conversations/:id"]
@@ -51,19 +53,22 @@ flowchart TB
     G2 -->|"3. score plan"| R1
     O2 --> RAG
 
-    A2 -->|"voice draft"| G3 --> V1
+    A2 -->|"teacher-authored plan"| G7 --> R1
 
-    A3 -->|"refinement request"| G4 --> O3
+    A3 -->|"voice draft"| G3 --> V1
+
+    A4 -->|"refinement request"| G4 --> O3
     G4 -->|"re-score plan"| R1
     O3 --> DB
 
-    A4 -->|"load session"| G5 --> O4 --> DB
+    A5 -->|"load session"| G5 --> O4 --> DB
 
-    A5 -->|"quiz / activity / worksheet"| G6 --> O5
+    A6 -->|"quiz / activity / worksheet"| G6 --> O5
     O5 --> RAG
 
     R1 -.->|"scorecard + suggestions"| G2
     R1 -.->|"scorecard + suggestions"| G4
+    R1 -.->|"scorecard + suggestions"| G7
     V1 -.->|"normalized transcript"| G3
     O1 -.->|"intent + constraints"| G1
     O2 -.->|"lesson_plan + citations"| G2
@@ -77,11 +82,12 @@ flowchart TB
 | Step | Dashboard action | Gateway | Services touched | Data used |
 | --- | --- | --- | --- | --- |
 | 1 | Generate Lesson Plan (submit form) | `POST /v1/workflow/preprocess` | Lesson Orchestrator | — |
-| 2 | Generate Lesson Plan (continued) | `POST /v1/lesson-plans/generate` | Lesson Orchestrator → Review Engine | RAG Index |
-| 3 | Voice Transcribe | `POST /v1/voice/transcribe` | Voice Runtime | — |
-| 4 | Apply Refinement | `POST /v1/lesson-plans/refine` | Lesson Orchestrator → Review Engine | SQLite |
-| 5 | View Conversation History | `GET /v1/conversations/:id` | Lesson Orchestrator | SQLite |
-| 6 | Generate Teaching Resources | `POST /v1/teaching-resources/generate` | Lesson Orchestrator | RAG Index |
+| 2 | Generate Lesson Plan (continued) | `POST /v1/lesson-plans/generate` | Lesson Orchestrator → Review Engine | RAG Index + optional reference material |
+| 3 | Review Existing Plan | `POST /v1/lesson-plans/review` | Review Engine | — |
+| 4 | Voice Transcribe | `POST /v1/voice/transcribe` | Voice Runtime | — |
+| 5 | Apply Refinement | `POST /v1/lesson-plans/refine` | Lesson Orchestrator → Review Engine | SQLite |
+| 6 | View Conversation History | `GET /v1/conversations/:id` | Lesson Orchestrator | SQLite |
+| 7 | Generate Teaching Resources | `POST /v1/teaching-resources/generate` | Lesson Orchestrator | RAG Index |
 
 ## Runtime Topology
 
