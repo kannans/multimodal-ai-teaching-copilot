@@ -1,6 +1,17 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from src.dimensions import (
+    assessment_readiness,
+    blooms_taxonomy,
+    curriculum_alignment,
+    inclusiveness,
+    learner_engagement,
+    objective_clarity,
+    sequencing,
+)
+from src.scoring.suggestions import build_suggestions
+
 
 class LessonPlanSection(BaseModel):
     heading: str
@@ -24,6 +35,18 @@ class ReviewResponse(BaseModel):
 app = FastAPI(title="review-engine", version="0.1.0")
 
 
+def score_lesson_plan(lesson_plan: LessonPlan) -> dict[str, int]:
+    return {
+        "objective_clarity": objective_clarity.score(lesson_plan),
+        "curriculum_alignment": curriculum_alignment.score(lesson_plan),
+        "blooms_taxonomy": blooms_taxonomy.score(lesson_plan),
+        "learner_engagement": learner_engagement.score(lesson_plan),
+        "assessment_readiness": assessment_readiness.score(lesson_plan),
+        "inclusiveness": inclusiveness.score(lesson_plan),
+        "sequencing": sequencing.score(lesson_plan),
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, bool]:
     return {"ok": True}
@@ -31,21 +54,8 @@ def health() -> dict[str, bool]:
 
 @app.post("/v1/review", response_model=ReviewResponse)
 def review(request: ReviewRequest) -> ReviewResponse:
-    section_count = len(request.lesson_plan.sections)
-    base = min(10, max(6, section_count + 5))
-
+    scorecard = score_lesson_plan(request.lesson_plan)
     return ReviewResponse(
-        pedagogical_scorecard={
-            "objective_clarity": base,
-            "curriculum_alignment": base - 1,
-            "blooms_taxonomy": base - 1,
-            "learner_engagement": base,
-            "assessment_readiness": base - 1,
-            "inclusiveness": base - 2,
-            "sequencing": base,
-        },
-        suggestions=[
-            "Add one differentiated activity for mixed ability learners.",
-            "Include one formative checkpoint before closure.",
-        ],
+        pedagogical_scorecard=scorecard,
+        suggestions=build_suggestions(scorecard),
     )
