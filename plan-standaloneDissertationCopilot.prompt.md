@@ -1,9 +1,9 @@
-## Plan: Standalone Dissertation Copilot (No Chalk Code Exposure)
+## Plan: Standalone Dissertation Copilot (No Enterprise Code Exposure)
 
-Build a fully standalone project in chalk-copilot-agent with independent architecture, data, CI/CD, and deployment. Do not copy, import, or expose any chalk-api/chalk-web source code. Future enterprise integration is adapter-only and post-MVP.
+Build a fully standalone project with independent architecture, data, CI/CD, and deployment. Do not copy, import, or expose any proprietary enterprise repository source code. Future integration is adapter-only and post-MVP.
 
 **Exact Standalone Folder Tree**
-chalk-copilot-agent/
+multimodal-ai-teaching-copilot-agent/
   README.md
   LICENSE
   .gitignore
@@ -282,7 +282,7 @@ Specify adapter contracts for future enterprise integration only through externa
 
 **Decisions**
 - Non-negotiable: no enterprise code exposure or copying.
-- Build location: chalk-copilot-agent only.
+- Build location: this repository only.
 - Stack: AWS + self-hosted Llama/Mistral + multilingual voice v1.
 - Timeline: 4-week accelerated roadmap.
 

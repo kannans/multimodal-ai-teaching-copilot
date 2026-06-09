@@ -1,16 +1,18 @@
 # Standalone Multimodal AI Teaching Copilot
 
-A production-style, standalone dissertation project for a multimodal AI teaching copilot that supports lesson plan generation, pedagogical review, voice-assisted interaction, and iterative teacher refinement.
+A production-style multimodal teaching copilot: standards-grounded generation, pedagogical review of any plan, voice-assisted refinement, and teaching resource creation.
 
-This project is designed to be academically defensible (clear artifacts and metrics) and engineering-grade (clean service boundaries, contracts, tests, and CI foundations).
+Designed as a standalone dissertation and product prototype with clean API boundaries for future platform integration via adapters. See [docs/product/product-integration-roadmap.md](docs/product/product-integration-roadmap.md).
+
+This project is academically defensible (clear artifacts and metrics) and engineering-grade (clean service boundaries, contracts, tests, and CI foundations).
 
 ## 1. Project Goals
 
-- Generate curriculum-grounded lesson plans from teacher input.
-- Evaluate generated plans using pedagogical dimensions.
+- Generate curriculum-grounded lesson plans from teacher input and reference materials.
+- Review AI-generated or teacher-authored plans using pedagogical dimensions.
 - Support voice-to-text and conversational refinement loops.
 - Generate supplementary teaching resources (quiz/activity/worksheet).
-- Keep full implementation standalone with no enterprise code reuse.
+- Integrate with external platforms via adapter/API contracts without enterprise code reuse.
 
 ## 2. Architecture Overview
 
@@ -342,6 +344,7 @@ Gateway endpoints:
 
 - `GET /health`
 - `POST /v1/lesson-plans/generate`
+- `POST /v1/lesson-plans/review`
 - `POST /v1/lesson-plans/refine`
 - `GET /v1/conversations/:conversationId`
 - `POST /v1/voice/transcribe`
@@ -420,16 +423,16 @@ This project is intended for academic and prototype engineering use. It is not y
 3. [x] Benchmark runner (`scripts/run_benchmark.sh`, `make benchmark`) for latency, BLEU/ROUGE, relevance, rubric consistency.
 4. [x] API evidence capture script (`scripts/capture_api_evidence.sh`).
 5. [x] Dissertation docs: methodology, experiment design, ethics, viva demo script.
-6. [x] SUS instrument, time-saved protocol, CSV template, and `scripts/score_sus.py`.
+6. [x] Teacher plan review path in dashboard and gateway (`POST /v1/lesson-plans/review`).
+7. [x] Reference material paste/upload for standards-grounded generation.
 
 ### Remaining Before Final Submission
 
 1. [ ] Run fresh smoke artifact and benchmark baseline with all services up.
 2. [ ] Run SUS pilot and record scores in `docs/dissertation/results-template.md`.
 3. [ ] Run time-saved pilot and record results.
-4. [ ] Add manual lesson-plan review input path in dashboard (optional enhancement).
-5. [ ] Add document-upload simulation fixtures in UI workflow.
-6. [ ] Capture dashboard screenshots in `artifacts/screenshots/`.
+4. [ ] Capture dashboard screenshots in `artifacts/screenshots/`.
+5. [ ] Platform embed pilot: SSO adapter + plan import via public API (see product roadmap).
 
 ### Final Submission Checklist
 
