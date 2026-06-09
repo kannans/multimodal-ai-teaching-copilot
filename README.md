@@ -14,7 +14,15 @@ This project is designed to be academically defensible (clear artifacts and metr
 
 ## 2. Architecture Overview
 
-The current implementation follows the workflow in your dissertation architecture:
+### 2.1 Lesson Plan Generator Workflow
+
+The dissertation-level functional architecture is captured in the diagram below. It shows multimodal teacher input, RAG-backed generation, pedagogical review, and the teacher refinement loop.
+
+![Lesson Plan Generator Architecture](docs/lesson_plan_generator.png)
+
+Source file: [docs/lesson_plan_generator.png](docs/lesson_plan_generator.png)
+
+The current implementation follows this workflow:
 
 1. Teacher input (text, voice transcript, reference text)
 2. NLP pre-processing (intent/context/constraints)
@@ -24,6 +32,76 @@ The current implementation follows the workflow in your dissertation architectur
 6. Feedback/recommendation display
 7. Teacher refinement loop with persistent conversation history
 8. Teaching resource generation from lesson plan
+
+### 2.2 Application Servers Flow
+
+At runtime, the standalone system is split into a React dashboard, a Node.js API gateway, and three Python FastAPI services. The gateway is the single HTTP entrypoint for the UI.
+
+#### Connected flow from Teacher Dashboard
+
+Every dashboard action routes through the gateway to one or more backend services:
+
+```mermaid
+flowchart TB
+    subgraph UI["Teacher Dashboard :5173"]
+        A1["Generate Lesson Plan"]
+        A2["Voice Transcribe"]
+        A3["Refine Lesson"]
+        A4["View Conversation History"]
+        A5["Generate Teaching Resources"]
+    end
+
+    subgraph GW["API Gateway :8080"]
+        G1["POST /v1/workflow/preprocess"]
+        G2["POST /v1/lesson-plans/generate"]
+        G3["POST /v1/voice/transcribe"]
+        G4["POST /v1/lesson-plans/refine"]
+        G5["GET /v1/conversations/:id"]
+        G6["POST /v1/teaching-resources/generate"]
+    end
+
+    subgraph LO["Lesson Orchestrator :8001"]
+        O1["POST /v1/preprocess"]
+        O2["POST /v1/generate"]
+        O3["POST /v1/refine"]
+        O4["GET /v1/conversations/:id"]
+        O5["POST /v1/generate-resources"]
+    end
+
+    subgraph RE["Review Engine :8002"]
+        R1["POST /v1/review"]
+    end
+
+    subgraph VR["Voice Runtime :8003"]
+        V1["POST /v1/stt"]
+    end
+
+    subgraph Data["Local Data"]
+        RAG["RAG Index"]
+        DB["SQLite Store"]
+    end
+
+    A1 -->|"1. preprocess"| G1 --> O1
+    A1 -->|"2. generate"| G2 --> O2 --> RAG
+    G2 -->|"3. review"| R1
+
+    A2 --> G3 --> V1
+    A3 --> G4 --> O3 --> DB
+    G4 --> R1
+
+    A4 --> G5 --> O4 --> DB
+    A5 --> G6 --> O5 --> RAG
+```
+
+| Dashboard action | Gateway route | Downstream services | Data |
+| --- | --- | --- | --- |
+| Generate lesson plan | `POST /v1/workflow/preprocess` then `POST /v1/lesson-plans/generate` | Orchestrator → Review Engine | RAG Index |
+| Voice transcribe | `POST /v1/voice/transcribe` | Voice Runtime | — |
+| Refine lesson plan | `POST /v1/lesson-plans/refine` | Orchestrator → Review Engine | SQLite |
+| Conversation history | `GET /v1/conversations/:id` | Orchestrator | SQLite |
+| Teaching resources | `POST /v1/teaching-resources/generate` | Orchestrator | RAG Index |
+
+Full topology, sequence diagrams, and route map: [docs/architecture/app-servers-flow.md](docs/architecture/app-servers-flow.md)
 
 ## 3. Non-Negotiable Boundary
 
