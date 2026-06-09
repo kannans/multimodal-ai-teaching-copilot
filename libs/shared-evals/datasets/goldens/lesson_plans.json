@@ -1,0 +1,162 @@
+[
+  {
+    "id": "golden-001",
+    "request": {
+      "subject": "Mathematics",
+      "grade_level": "6",
+      "topic": "Fractions",
+      "duration_minutes": 45,
+      "learning_objectives": ["Understand fractions as parts of a whole", "Compare and order simple fractions"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Fractions Lesson Plan - Grade 6",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will identify fractions as parts of a whole and compare simple fractions using visual models."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Display fraction circles and ask students to name shaded parts. Quick check for numerator and denominator vocabulary."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Model equivalent fractions with number lines and area models. Guided practice comparing 1/2, 2/4, and 3/6."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Exit ticket: shade fractions, compare two values, and explain one misconception in writing."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-002",
+    "request": {
+      "subject": "Science",
+      "grade_level": "7",
+      "topic": "Photosynthesis",
+      "duration_minutes": 50,
+      "learning_objectives": ["Explain how plants convert light energy", "Identify inputs and outputs of photosynthesis"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Photosynthesis Lesson Plan - Grade 7",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will explain photosynthesis and identify sunlight, water, and carbon dioxide as inputs."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Ask students what plants need to grow. Record ideas on the board."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Use a diagram to teach chloroplast function, light-dependent reactions, and glucose production."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Label a photosynthesis diagram and write a short paragraph describing the process."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-003",
+    "request": {
+      "subject": "English",
+      "grade_level": "8",
+      "topic": "Persuasive Writing",
+      "duration_minutes": 45,
+      "learning_objectives": ["Write a persuasive paragraph with a clear claim", "Support claims with evidence"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Persuasive Writing Lesson Plan - Grade 8",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will compose a persuasive paragraph with a claim, reasons, and supporting evidence."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Analyze a short advertisement and identify claim and evidence."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Mini-lesson on thesis statements, counterarguments, and transitions. Collaborative outline activity."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Draft one persuasive paragraph and peer-review using a rubric."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-004",
+    "request": {
+      "subject": "History",
+      "grade_level": "9",
+      "topic": "Industrial Revolution",
+      "duration_minutes": 55,
+      "learning_objectives": ["Describe causes of industrialization", "Analyze social impacts on workers"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Industrial Revolution Lesson Plan - Grade 9",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will describe causes of industrialization and evaluate social impacts on urban workers."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Compare pre-industrial and industrial workplace images."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Structured note-taking on steam power, factory systems, and labor conditions with source excerpts."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Short response: identify one economic cause and one social effect with evidence."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-005",
+    "request": {
+      "subject": "Mathematics",
+      "grade_level": "5",
+      "topic": "Decimals",
+      "duration_minutes": 40,
+      "learning_objectives": ["Read and write decimals to hundredths", "Compare decimal values"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Decimals Lesson Plan - Grade 5",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will read, write, and compare decimals to the hundredths place."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Number talk using base-ten blocks and place value charts."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Guided practice converting fractions to decimals and ordering values on a number line."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Worksheet with compare/order tasks and one word problem."
+        }
+      ]
+    }
+  }
+]
