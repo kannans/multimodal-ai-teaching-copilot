@@ -271,6 +271,8 @@ This project is intended for academic and prototype engineering use. It is not y
 2. Validate all gateway endpoints manually from one API client collection and save request/response evidence.
 3. Add one baseline evaluation report file with current metrics and placeholders for future comparison.
 4. Confirm all startup commands in this README on a clean terminal session.
+5. Add a manual lesson-plan review input path so the pedagogical engine can score both AI-generated and teacher-authored plans.
+6. Add document-upload simulation fixtures and validate that document-derived context changes generation output.
 
 ### Short-Term (Next 1-2 Weeks)
 
@@ -279,6 +281,9 @@ This project is intended for academic and prototype engineering use. It is not y
 3. Add request/response logging with safe redaction for troubleshooting.
 4. Extend route tests to include negative and malformed payload cases.
 5. Add one scripted benchmark runner for repeated timing and stability checks.
+6. Implement multilingual voice validation runs (minimum: English + 1 additional language) and record ASR error observations.
+7. Add BLEU and ROUGE scoring script runs against curated reference lesson plans and save results in `artifacts/benchmark-results/`.
+8. Add rubric consistency checks for all 7 pedagogical dimensions across multiple topics/grades.
 
 ### Medium-Term (Before Final Submission)
 
@@ -287,6 +292,9 @@ This project is intended for academic and prototype engineering use. It is not y
 3. Produce a demo walkthrough script mapped to viva question flow.
 4. Add deployment readiness notes for AWS environment handoff.
 5. Finalize dissertation appendix artifact bundle under `artifacts/`.
+6. Run SUS usability survey and compute final SUS scores with participant count and assumptions documented.
+7. Run time-saved study (manual vs AI-assisted workflow) and include reproducible measurement method.
+8. Add ethics/data-handling note for teacher inputs, transcripts, and retention policy in dissertation appendix.
 
 ### Final Submission Checklist
 
@@ -295,3 +303,5 @@ This project is intended for academic and prototype engineering use. It is not y
 3. OpenAPI contract reflects implemented gateway surface.
 4. README and docs are consistent with current behavior.
 5. Commit history is clean with detailed commit descriptions.
+6. Final evaluation pack includes: relevance, pedagogical quality, speech accuracy, response time, SUS, and time-saved.
+7. Viva demo script includes text input, voice input, document-grounded generation, review scorecard, and refinement loop.
