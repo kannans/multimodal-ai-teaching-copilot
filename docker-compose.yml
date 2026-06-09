@@ -1,11 +1,26 @@
 version: "3.9"
 services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
   orchestrator:
     build:
       context: ./services/lesson-orchestrator
       dockerfile: Dockerfile
     ports:
       - "8001:8001"
+    environment:
+      LLM_PROVIDER: ollama
+      LLM_ENDPOINT: http://ollama:11434/v1
+      LLM_MODEL: llama3.2
+      RAG_INDEX_PATH: /app/data/processed/rag_index.json
+      ORCHESTRATOR_DB_PATH: /app/data/orchestrator.db
+    depends_on:
+      - ollama
   review-engine:
     build:
       context: ./services/review-engine
@@ -18,3 +33,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8003:8003"
+
+volumes:
+  ollama_data:

@@ -1,4 +1,4 @@
-from src.adapters.llm.local_llm import generate_plan
+from src.adapters.llm.selector import generate_plan
 from src.adapters.retrieval.local_retrieval import retrieve_context
 from src.domain.models import GenerateResponse, LessonRequest
 

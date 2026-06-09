@@ -1,7 +1,8 @@
 from uuid import uuid4
 
+from src.adapters.llm.selector import refine_plan
 from src.adapters.storage.session_store import append_refinement_turn, get_refinement_history
-from src.domain.models import LessonPlanSection, RefineRequest, RefineResponse
+from src.domain.models import RefineRequest, RefineResponse
 
 
 def refine_lesson(request: RefineRequest) -> RefineResponse:
@@ -10,13 +11,7 @@ def refine_lesson(request: RefineRequest) -> RefineResponse:
     append_refinement_turn(conversation_id, normalized_input)
     history = get_refinement_history(conversation_id)
 
-    updated_plan = request.lesson_plan.model_copy(deep=True)
-    updated_plan.sections.append(
-        LessonPlanSection(
-            heading="Refinement Update",
-            content=f"Teacher requested: {normalized_input}",
-        )
-    )
+    updated_plan = refine_plan(request.lesson_plan, normalized_input)
 
     return RefineResponse(
         lesson_plan=updated_plan,
