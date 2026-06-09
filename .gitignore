@@ -3,6 +3,7 @@ dist/
 coverage/
 .env
 .venv/
+.dev/
 __pycache__/
 *.pyc
 .DS_Store

@@ -1,12 +1,26 @@
-.PHONY: dev dashboard gateway orchestrator review voice rag-index
+.PHONY: dev start stop status verify dashboard gateway orchestrator review voice rag-index benchmark
 
 dev:
-	@echo "Start each service in a separate shell:"
-	@echo "make orchestrator"
-	@echo "make review"
-	@echo "make voice"
-	@echo "make gateway"
-	@echo "make dashboard"
+	@echo "Use one command to manage all services:"
+	@echo "  make start    # start everything"
+	@echo "  make stop     # stop everything"
+	@echo "  make status   # health checks"
+	@echo "  make verify   # health + smoke e2e"
+
+start:
+	./scripts/dev.sh start
+
+stop:
+	./scripts/dev.sh stop
+
+restart:
+	./scripts/dev.sh restart
+
+status:
+	./scripts/dev.sh status
+
+verify:
+	./scripts/dev.sh verify
 
 dashboard:
 	cd apps/teacher-dashboard && npm run dev
@@ -25,3 +39,6 @@ voice:
 
 rag-index:
 	cd services/rag-indexer && python3 -m src.cli.run_ingest --curriculum-path ../../docs --output ../../data/processed/rag_index.json
+
+benchmark:
+	BASE_URL=$${BASE_URL:-http://localhost:8000} ./scripts/run_benchmark.sh
