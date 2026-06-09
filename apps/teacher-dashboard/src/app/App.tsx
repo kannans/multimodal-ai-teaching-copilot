@@ -1,12 +1,14 @@
-import { FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useState } from 'react';
 import {
   fetchConversationHistory,
   generateTeachingResources,
   generateLessonPlan,
   GenerateResponse,
+  LessonPlan,
   LessonRequest,
   preprocessWorkflow,
   refineLessonPlan,
+  reviewLessonPlan,
   transcribeVoice
 } from '../services/api-client/copilotApi';
 import '../styles/app.css';
@@ -17,13 +19,68 @@ const defaultRequest: LessonRequest = {
   topic: 'Fractions',
   duration_minutes: 45,
   learning_objectives: ['Understand fractions', 'Solve simple fraction problems'],
-  language: 'en'
+  language: 'en',
+  reference_material_text: ''
 };
+
+function parseLessonPlanMarkdown(title: string, raw: string): LessonPlan {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { title, sections: [] };
+  }
+
+  const parts = trimmed.split(/^##\s+/m).filter(Boolean);
+  if (parts.length <= 1 && !trimmed.includes('##')) {
+    return {
+      title,
+      sections: [{ heading: 'Lesson Content', content: trimmed }]
+    };
+  }
+
+  return {
+    title,
+    sections: parts.map((part) => {
+      const lines = part.split('\n');
+      const heading = lines[0]?.trim() || 'Section';
+      const content = lines.slice(1).join('\n').trim();
+      return { heading, content };
+    })
+  };
+}
+
+function ScorecardPanel({
+  scorecard,
+  suggestions
+}: {
+  scorecard: Record<string, number>;
+  suggestions: string[];
+}) {
+  return (
+    <>
+      <h3>Pedagogical Scorecard</h3>
+      <div className="grid">
+        {Object.entries(scorecard).map(([dimension, score]) => (
+          <div className="score" key={dimension}>
+            <strong>{dimension.replace(/_/g, ' ')}</strong>
+            <div>{score}/10</div>
+          </div>
+        ))}
+      </div>
+      <h3>Suggestions</h3>
+      <ul>
+        {suggestions.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 export default function App() {
   const [request, setRequest] = useState<LessonRequest>(defaultRequest);
   const [loading, setLoading] = useState(false);
   const [refineLoading, setRefineLoading] = useState(false);
+  const [reviewLoading, setReviewLoading] = useState(false);
   const [voiceLoading, setVoiceLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GenerateResponse | null>(null);
@@ -36,6 +93,25 @@ export default function App() {
   const [workflowSummary, setWorkflowSummary] = useState<string>('');
   const [resourceLoading, setResourceLoading] = useState(false);
   const [resources, setResources] = useState<Array<{ type: string; content: string }>>([]);
+  const [reviewTitle, setReviewTitle] = useState('Grade 6 Fractions — Teacher Draft');
+  const [reviewDraft, setReviewDraft] = useState(
+    '## Learning Objectives\nStudents will compare fractions using visual models.\n\n## Core Teaching\nGuided practice with fraction strips.\n\n## Assessment\nExit ticket with three aligned questions.'
+  );
+  const [reviewResult, setReviewResult] = useState<{
+    lesson_plan: LessonPlan;
+    pedagogical_scorecard: Record<string, number>;
+    suggestions: string[];
+  } | null>(null);
+
+  async function onReferenceFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    const text = await file.text();
+    setRequest({ ...request, reference_material_text: text });
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -43,19 +119,38 @@ export default function App() {
     setError(null);
 
     try {
+      const inputMode = request.reference_material_text?.trim() ? 'document' : 'text';
       const workflow = await preprocessWorkflow({
-        input_mode: 'text',
+        input_mode: inputMode,
         text_input: `${request.subject} ${request.topic} Grade ${request.grade_level}`,
+        reference_material_text: request.reference_material_text || '',
         constraints: [`Duration ${request.duration_minutes} minutes`]
       });
       setWorkflowSummary(`${workflow.intent} | ${workflow.constraints.join('; ')}`);
 
       const response = await generateLessonPlan(request);
       setResult(response);
+      setReviewResult(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function onReviewSubmit(event: FormEvent) {
+    event.preventDefault();
+    setReviewLoading(true);
+    setError(null);
+
+    try {
+      const lessonPlan = parseLessonPlanMarkdown(reviewTitle, reviewDraft);
+      const response = await reviewLessonPlan({ lesson_plan: lessonPlan });
+      setReviewResult(response);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setReviewLoading(false);
     }
   }
 
@@ -142,10 +237,15 @@ export default function App() {
   return (
     <main className="app">
       <h1>Multimodal AI Teaching Copilot</h1>
-      <p>Standalone dissertation prototype with lesson generation and pedagogical review.</p>
+      <p>
+        Standards-grounded lesson generation, teacher plan review, and multimodal refinement for
+        dissertation and standalone product evaluation.
+      </p>
       {workflowSummary ? <p><strong>Workflow:</strong> {workflowSummary}</p> : null}
+      {error ? <p className="error">{error}</p> : null}
 
       <form className="card" onSubmit={onSubmit}>
+        <h2>Generate Lesson Plan</h2>
         <div className="grid">
           <label>
             Subject
@@ -186,14 +286,52 @@ export default function App() {
           />
         </label>
 
+        <label>
+          Reference material (standards, pacing guide, textbook excerpt)
+          <textarea
+            rows={4}
+            value={request.reference_material_text || ''}
+            onChange={(e) => setRequest({ ...request, reference_material_text: e.target.value })}
+            placeholder="Paste district standards or unit guidance to ground generation."
+          />
+        </label>
+
+        <label>
+          Upload reference file (.md or .txt)
+          <input accept=".md,.txt,text/plain,text/markdown" type="file" onChange={onReferenceFileChange} />
+        </label>
+
         <button disabled={loading} type="submit">
           {loading ? 'Generating...' : 'Generate Lesson Plan'}
         </button>
-        {error ? <p>{error}</p> : null}
+      </form>
+
+      <form className="card" onSubmit={onReviewSubmit}>
+        <h2>Review Existing Plan</h2>
+        <p>Score any teacher-authored lesson plan without generating a new one.</p>
+        <label>
+          Plan title
+          <input value={reviewTitle} onChange={(e) => setReviewTitle(e.target.value)} />
+        </label>
+        <label>
+          Plan content (use ## headings for sections)
+          <textarea rows={8} value={reviewDraft} onChange={(e) => setReviewDraft(e.target.value)} />
+        </label>
+        <button disabled={reviewLoading} type="submit">
+          {reviewLoading ? 'Reviewing...' : 'Review Lesson Plan'}
+        </button>
+        {reviewResult ? (
+          <div className="subcard">
+            <ScorecardPanel
+              scorecard={reviewResult.pedagogical_scorecard}
+              suggestions={reviewResult.suggestions}
+            />
+          </div>
+        ) : null}
       </form>
 
       <form className="card" onSubmit={onVoiceTranscribe}>
-        <h2>Voice Input Simulator</h2>
+        <h2>Voice Input</h2>
         <p>Enter a spoken request draft and transcribe it to refinement text.</p>
         <label>
           Spoken draft
@@ -214,22 +352,7 @@ export default function App() {
             </article>
           ))}
 
-          <h3>Pedagogical Scorecard</h3>
-          <div className="grid">
-            {Object.entries(result.pedagogical_scorecard).map(([dimension, score]) => (
-              <div className="score" key={dimension}>
-                <strong>{dimension}</strong>
-                <div>{score}/10</div>
-              </div>
-            ))}
-          </div>
-
-          <h3>Suggestions</h3>
-          <ul>
-            {result.suggestions.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          <ScorecardPanel scorecard={result.pedagogical_scorecard} suggestions={result.suggestions} />
 
           <h3>Citations</h3>
           <ul>

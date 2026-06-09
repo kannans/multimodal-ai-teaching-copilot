@@ -5,6 +5,18 @@ export interface LessonRequest {
   duration_minutes: number;
   learning_objectives: string[];
   language?: string;
+  reference_material_text?: string;
+}
+
+export interface LessonPlan {
+  title: string;
+  sections: Array<{ heading: string; content: string }>;
+}
+
+export interface ReviewResponse {
+  lesson_plan: LessonPlan;
+  pedagogical_scorecard: Record<string, number>;
+  suggestions: string[];
 }
 
 export interface GenerateResponse {
@@ -50,6 +62,21 @@ export interface ResourceGenerationResponse {
 }
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+
+export async function reviewLessonPlan(payload: { lesson_plan: LessonPlan }): Promise<ReviewResponse> {
+  const response = await fetch(`${baseUrl}/v1/lesson-plans/review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Review failed: ${text}`);
+  }
+
+  return response.json();
+}
 
 export async function generateLessonPlan(payload: LessonRequest): Promise<GenerateResponse> {
   const response = await fetch(`${baseUrl}/v1/lesson-plans/generate`, {

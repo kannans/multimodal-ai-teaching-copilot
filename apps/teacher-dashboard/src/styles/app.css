@@ -65,3 +65,8 @@ button:disabled {
   margin-top: 16px;
   background: #f8fbff;
 }
+
+.error {
+  color: #9b2226;
+  font-weight: 600;
+}
