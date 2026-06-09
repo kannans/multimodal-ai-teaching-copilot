@@ -1,0 +1,51 @@
+{
+  "lesson_plan": {
+    "title": "Fractions Lesson Plan - Grade 6",
+    "sections": [
+      {
+        "heading": "Learning Objectives",
+        "content": "Understand fractions, Solve simple fraction problems"
+      },
+      {
+        "heading": "Warm-up",
+        "content": "5-minute retrieval practice in Mathematics; quick misconception check."
+      },
+      {
+        "heading": "Core Teaching",
+        "content": "Teach Fractions with concrete examples and guided practice for 25 minutes. Assessment Readiness — Whether assessment is included to test learning 6. Inclusiveness — Whether diverse learners are supported 7. Sequencing — Whether the lesson follows a logical step-by-step flow --- Q6. What is the role of NLP in your project? NLP is used to understand teacher inputs. For example, when a teacher says or types \"Create a 45-minute lesson plan for Grade 6 fractions,\" NLP extracts key information such as grade, subject, topic, duration, and intent. This extracted information is then passed to the RAG and LLM modules. --- Q7. What is the role of the voice module? The voice module allows teachers to interact naturally using speech. It uses Automatic Speech Recognition (ASR / Speech-to-Text) to convert spoken lesson requests and refinement commands into text. This reduces friction because teachers may find it faster to speak than to type. --- Q8. How will you evaluate your prototype? The prototype will be evaluated using the following metrics: - Generation Relevance — How relevant the lesson plan is to the input - Pedagogical Quality — Quality based on the seven review"
+      },
+      {
+        "heading": "Assessment",
+        "content": "Run an exit ticket with three objective-linked questions."
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "qa.txt-3",
+      "source": "qa.txt"
+    },
+    {
+      "id": "viva_transcript.md-3",
+      "source": "viva_transcript.md"
+    },
+    {
+      "id": "viva_transcript copy.md-3",
+      "source": "viva_transcript copy.md"
+    }
+  ],
+  "pedagogical_scorecard": {
+    "objective_clarity": 5,
+    "curriculum_alignment": 8,
+    "blooms_taxonomy": 8,
+    "learner_engagement": 5,
+    "assessment_readiness": 6,
+    "inclusiveness": 6,
+    "sequencing": 10
+  },
+  "suggestions": [
+    "State measurable learning objectives using action verbs at the start of the plan.",
+    "Add at least one collaborative or hands-on activity to increase student participation.",
+    "Add a formative checkpoint and an exit ticket linked to each objective."
+  ]
+}

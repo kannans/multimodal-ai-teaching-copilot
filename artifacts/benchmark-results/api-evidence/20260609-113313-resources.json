@@ -1,0 +1,16 @@
+{
+  "resources": [
+    {
+      "type": "quiz",
+      "content": "Quiz set for 'Fractions Lesson Plan - Grade 6': 1) Define the core concept. 2) Solve one applied problem. 3) Reflect on a misconception."
+    },
+    {
+      "type": "activity",
+      "content": "Classroom activity: Pair students and create a mini-poster covering sections: Learning Objectives Warm-up Core Teaching Assessment."
+    },
+    {
+      "type": "worksheet",
+      "content": "Worksheet: three objective-linked problems with one extension challenge."
+    }
+  ]
+}

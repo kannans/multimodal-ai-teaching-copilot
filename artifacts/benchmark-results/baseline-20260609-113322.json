@@ -1,0 +1,237 @@
+{
+  "timestamp": "2026-06-09T11:33:23.743863+00:00",
+  "git_sha": "2b368bc",
+  "base_url": "http://127.0.0.1:8080",
+  "latency": {
+    "generate_ms": {
+      "samples": 20,
+      "p50": 5.51,
+      "p95": 6.48,
+      "mean": 6.07
+    },
+    "refine_ms": {
+      "samples": 10,
+      "p50": 5.4,
+      "p95": 6.16,
+      "mean": 5.5
+    }
+  },
+  "generation": {
+    "cases": [
+      {
+        "id": "golden-001",
+        "topic": "Fractions",
+        "grade_level": "6",
+        "bleu": 0.0642,
+        "rouge_l": 0.2039,
+        "relevance": 1.0
+      },
+      {
+        "id": "golden-002",
+        "topic": "Photosynthesis",
+        "grade_level": "7",
+        "bleu": 0.0435,
+        "rouge_l": 0.1384,
+        "relevance": 1.0
+      },
+      {
+        "id": "golden-003",
+        "topic": "Persuasive Writing",
+        "grade_level": "8",
+        "bleu": 0.0579,
+        "rouge_l": 0.1818,
+        "relevance": 1.0
+      },
+      {
+        "id": "golden-004",
+        "topic": "Industrial Revolution",
+        "grade_level": "9",
+        "bleu": 0.0518,
+        "rouge_l": 0.1812,
+        "relevance": 1.0
+      },
+      {
+        "id": "golden-005",
+        "topic": "Decimals",
+        "grade_level": "5",
+        "bleu": 0.0443,
+        "rouge_l": 0.1625,
+        "relevance": 1.0
+      }
+    ],
+    "summary": {
+      "bleu_mean": 0.0523,
+      "rouge_l_mean": 0.1736,
+      "relevance_mean": 1.0
+    }
+  },
+  "rubric": {
+    "cases": [
+      {
+        "subject": "Mathematics",
+        "grade_level": "6",
+        "topic": "Fractions",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 8,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 6,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      },
+      {
+        "subject": "Science",
+        "grade_level": "7",
+        "topic": "Photosynthesis",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 8,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 6,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      },
+      {
+        "subject": "English",
+        "grade_level": "8",
+        "topic": "Persuasive Writing",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 9,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      },
+      {
+        "subject": "History",
+        "grade_level": "9",
+        "topic": "Industrial Revolution",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 9,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      },
+      {
+        "subject": "Mathematics",
+        "grade_level": "5",
+        "topic": "Decimals",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 9,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      },
+      {
+        "subject": "Geography",
+        "grade_level": "6",
+        "topic": "Climate Zones",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 9,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      },
+      {
+        "subject": "Biology",
+        "grade_level": "8",
+        "topic": "Cell Structure",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 9,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      },
+      {
+        "subject": "Physics",
+        "grade_level": "9",
+        "topic": "Motion and Forces",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 9,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 7.14
+      },
+      {
+        "subject": "Civics",
+        "grade_level": "7",
+        "topic": "Democracy",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 8,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 6,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      },
+      {
+        "subject": "Art",
+        "grade_level": "6",
+        "topic": "Color Theory",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 9,
+          "blooms_taxonomy": 9,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 7.0
+      }
+    ],
+    "summary": {
+      "cases_run": 10,
+      "all_dimensions_present": true,
+      "average_score_mean": 7.01
+    }
+  }
+}
