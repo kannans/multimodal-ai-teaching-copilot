@@ -9,6 +9,7 @@
     "topic": { "type": "string" },
     "duration_minutes": { "type": "integer", "minimum": 1 },
     "learning_objectives": { "type": "array", "items": { "type": "string" } },
-    "language": { "type": "string" }
+    "language": { "type": "string" },
+    "reference_material_text": { "type": "string" }
   }
 }

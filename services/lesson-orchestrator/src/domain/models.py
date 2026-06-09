@@ -9,6 +9,7 @@ class LessonRequest(BaseModel):
     duration_minutes: int = Field(gt=0)
     learning_objectives: list[str]
     language: str = "en"
+    reference_material_text: str = ""
 
 
 class LessonPlanSection(BaseModel):
