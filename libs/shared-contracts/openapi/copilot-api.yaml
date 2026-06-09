@@ -19,6 +19,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GenerateResult'
+  /v1/lesson-plans/review:
+    post:
+      summary: Review an existing teacher or AI-authored lesson plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResult'
   /v1/lesson-plans/refine:
     post:
       summary: Refine lesson plan and re-score pedagogical quality
@@ -104,6 +120,25 @@ components:
         language:
           type: string
           default: en
+        reference_material_text:
+          type: string
+          default: ""
+    ReviewRequest:
+      type: object
+      required: [lesson_plan]
+      properties:
+        lesson_plan:
+          type: object
+    ReviewResult:
+      type: object
+      properties:
+        lesson_plan:
+          type: object
+        pedagogical_scorecard:
+          type: object
+        suggestions:
+          type: array
+          items: { type: string }
     GenerateResult:
       type: object
       properties:

@@ -171,6 +171,30 @@ describe('api-gateway routes', () => {
     expect(response.body.intent).toContain('Generate');
   });
 
+  it('reviews an existing lesson plan', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse({
+          pedagogical_scorecard: { objective_clarity: 7, sequencing: 8 },
+          suggestions: ['Add one formative checkpoint.']
+        })
+      )
+    );
+
+    const app = createApp();
+    const response = await request(app).post('/v1/lesson-plans/review').send({
+      lesson_plan: {
+        title: 'Teacher Draft',
+        sections: [{ heading: 'Objectives', content: 'Students will analyze fractions.' }]
+      }
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.lesson_plan.title).toBe('Teacher Draft');
+    expect(response.body.pedagogical_scorecard.objective_clarity).toBe(7);
+  });
+
   it('proxies teaching resource generation', async () => {
     vi.stubGlobal(
       'fetch',

@@ -84,6 +84,31 @@ export function createApp(config?: Partial<GatewayConfig>) {
     }
   });
 
+  app.post('/v1/lesson-plans/review', async (req: Request, res: Response) => {
+    try {
+      const reviewRes = await fetch(`${reviewEngineUrl}/v1/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body)
+      });
+
+      if (!reviewRes.ok) {
+        const text = await reviewRes.text();
+        return res.status(502).json({ error: 'Review failed', details: text });
+      }
+
+      const review = await reviewRes.json();
+      res.json({
+        lesson_plan: req.body.lesson_plan,
+        pedagogical_scorecard: review.pedagogical_scorecard,
+        suggestions: review.suggestions
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Gateway error', details: message });
+    }
+  });
+
   app.post('/v1/lesson-plans/refine', async (req: Request, res: Response) => {
     try {
       const refineRes = await fetch(`${orchestratorUrl}/v1/refine`, {

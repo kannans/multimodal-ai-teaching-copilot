@@ -32,6 +32,8 @@ capture generate POST /v1/lesson-plans/generate '{"subject":"Mathematics","grade
 GENERATED_PLAN="$OUT_DIR/${STAMP}-generate.json"
 LESSON_PLAN="$(jq '.lesson_plan' "$GENERATED_PLAN")"
 
+capture review POST /v1/lesson-plans/review "$(jq -n --argjson plan "$LESSON_PLAN" '{lesson_plan:$plan}')"
+
 capture refine POST /v1/lesson-plans/refine "$(jq -n --argjson plan "$LESSON_PLAN" --arg input "Add one peer-learning activity" '{lesson_plan:$plan, refinement_input:$input}')"
 capture voice POST /v1/voice/transcribe '{"session_id":"evidence-session","language":"en","transcript":"Please include a recap activity"}'
 capture resources POST /v1/teaching-resources/generate "$(jq -n --argjson plan "$LESSON_PLAN" '{lesson_plan:$plan, resource_types:["quiz","activity","worksheet"]}')"
