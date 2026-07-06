@@ -102,6 +102,7 @@ export default function App() {
     pedagogical_scorecard: Record<string, number>;
     suggestions: string[];
   } | null>(null);
+  const [activeTab, setActiveTab] = useState<'generate' | 'review' | 'voice'>('generate');
 
   async function onReferenceFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -244,6 +245,38 @@ export default function App() {
       {workflowSummary ? <p><strong>Workflow:</strong> {workflowSummary}</p> : null}
       {error ? <p className="error">{error}</p> : null}
 
+      <nav className="tabs" role="tablist" aria-label="Copilot workspace">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'generate'}
+          className={`tab ${activeTab === 'generate' ? 'active' : ''}`}
+          onClick={() => setActiveTab('generate')}
+        >
+          Generate Lesson Plan
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'review'}
+          className={`tab ${activeTab === 'review' ? 'active' : ''}`}
+          onClick={() => setActiveTab('review')}
+        >
+          Review Existing Plan
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'voice'}
+          className={`tab ${activeTab === 'voice' ? 'active' : ''}`}
+          onClick={() => setActiveTab('voice')}
+        >
+          Voice Input
+        </button>
+      </nav>
+
+      {activeTab === 'generate' ? (
+      <>
       <form className="card" onSubmit={onSubmit}>
         <h2>Generate Lesson Plan</h2>
         <div className="grid">
@@ -306,44 +339,8 @@ export default function App() {
         </button>
       </form>
 
-      <form className="card" onSubmit={onReviewSubmit}>
-        <h2>Review Existing Plan</h2>
-        <p>Score any teacher-authored lesson plan without generating a new one.</p>
-        <label>
-          Plan title
-          <input value={reviewTitle} onChange={(e) => setReviewTitle(e.target.value)} />
-        </label>
-        <label>
-          Plan content (use ## headings for sections)
-          <textarea rows={8} value={reviewDraft} onChange={(e) => setReviewDraft(e.target.value)} />
-        </label>
-        <button disabled={reviewLoading} type="submit">
-          {reviewLoading ? 'Reviewing...' : 'Review Lesson Plan'}
-        </button>
-        {reviewResult ? (
-          <div className="subcard">
-            <ScorecardPanel
-              scorecard={reviewResult.pedagogical_scorecard}
-              suggestions={reviewResult.suggestions}
-            />
-          </div>
-        ) : null}
-      </form>
-
-      <form className="card" onSubmit={onVoiceTranscribe}>
-        <h2>Voice Input</h2>
-        <p>Enter a spoken request draft and transcribe it to refinement text.</p>
-        <label>
-          Spoken draft
-          <textarea rows={2} value={voiceDraft} onChange={(e) => setVoiceDraft(e.target.value)} />
-        </label>
-        <button disabled={voiceLoading} type="submit">
-          {voiceLoading ? 'Transcribing...' : 'Transcribe to Refinement'}
-        </button>
-      </form>
-
       {result ? (
-        <section className="card">
+        <section className="card" id="lesson-output">
           <h2>{result.lesson_plan.title}</h2>
           {result.lesson_plan.sections.map((section) => (
             <article key={section.heading}>
@@ -403,6 +400,53 @@ export default function App() {
             ) : null}
           </form>
         </section>
+      ) : (
+        <p className="empty-hint">Fill in the lesson details above and generate a plan to see the lesson, pedagogical scorecard, citations, and refinement tools here.</p>
+      )}
+      </>
+      ) : null}
+
+      {activeTab === 'review' ? (
+      <form className="card" onSubmit={onReviewSubmit}>
+        <h2>Review Existing Plan</h2>
+        <p>Score any teacher-authored lesson plan without generating a new one.</p>
+        <label>
+          Plan title
+          <input value={reviewTitle} onChange={(e) => setReviewTitle(e.target.value)} />
+        </label>
+        <label>
+          Plan content (use ## headings for sections)
+          <textarea rows={8} value={reviewDraft} onChange={(e) => setReviewDraft(e.target.value)} />
+        </label>
+        <button disabled={reviewLoading} type="submit">
+          {reviewLoading ? 'Reviewing...' : 'Review Lesson Plan'}
+        </button>
+        {reviewResult ? (
+          <div className="subcard" id="review-output">
+            <ScorecardPanel
+              scorecard={reviewResult.pedagogical_scorecard}
+              suggestions={reviewResult.suggestions}
+            />
+          </div>
+        ) : null}
+      </form>
+      ) : null}
+
+      {activeTab === 'voice' ? (
+      <form className="card" onSubmit={onVoiceTranscribe}>
+        <h2>Voice Input</h2>
+        <p>Enter a spoken request draft and transcribe it to refinement text. The transcript is sent to the Refine Lesson box on the Generate tab.</p>
+        <label>
+          Spoken draft
+          <textarea rows={2} value={voiceDraft} onChange={(e) => setVoiceDraft(e.target.value)} />
+        </label>
+        <button disabled={voiceLoading} type="submit">
+          {voiceLoading ? 'Transcribing...' : 'Transcribe to Refinement'}
+        </button>
+        {refinementInput ? (
+          <p className="empty-hint">Latest transcript ready for refinement: “{refinementInput}”</p>
+        ) : null}
+      </form>
       ) : null}
     </main>
   );

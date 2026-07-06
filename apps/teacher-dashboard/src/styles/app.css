@@ -30,6 +30,45 @@ h1 {
   margin-bottom: 16px;
 }
 
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 20px;
+  border-bottom: 2px solid #dbe4f0;
+}
+
+.tab {
+  width: auto;
+  background: transparent;
+  color: #51607a;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 10px 18px;
+  margin-bottom: -2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: #005f73;
+}
+
+.tab.active {
+  color: #005f73;
+  border-bottom-color: #005f73;
+}
+
+.empty-hint {
+  color: #51607a;
+  background: #f8fbff;
+  border: 1px dashed #becce0;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 0;
+}
+
 .grid {
   display: grid;
   gap: 12px;
