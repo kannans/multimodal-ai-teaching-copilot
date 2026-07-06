@@ -25,6 +25,16 @@ const defaultRequest: LessonRequest = {
   reference_material_text: ''
 };
 
+function lessonPlanToMarkdown(plan: LessonPlan): string {
+  const body = plan.sections.map((section) => `## ${section.heading}\n\n${section.content}`).join('\n\n');
+  return `# ${plan.title}\n\n${body}\n`;
+}
+
+function lessonPlanToSpeech(plan: LessonPlan): string {
+  const body = plan.sections.map((section) => `${section.heading}. ${section.content}`).join(' ');
+  return `${plan.title}. ${body}`;
+}
+
 function parseLessonPlanMarkdown(title: string, raw: string): LessonPlan {
   const trimmed = raw.trim();
   if (!trimmed) {
@@ -158,6 +168,37 @@ export default function App() {
   const [audioResult, setAudioResult] = useState<AudioTranscriptionResponse | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const [speaking, setSpeaking] = useState(false);
+
+  function speakLessonPlan(plan: LessonPlan) {
+    if (!('speechSynthesis' in window)) {
+      setError('Text-to-speech is not supported in this browser.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(lessonPlanToSpeech(plan));
+    utterance.rate = 1.0;
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function stopSpeaking() {
+    window.speechSynthesis.cancel();
+    setSpeaking(false);
+  }
+
+  function downloadLessonPlan(plan: LessonPlan) {
+    const markdown = lessonPlanToMarkdown(plan);
+    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${plan.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'lesson-plan'}.md`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
 
   function blobToBase64(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -470,7 +511,23 @@ export default function App() {
 
       {result ? (
         <section className="card" id="lesson-output">
-          <h2>{result.lesson_plan.title}</h2>
+          <div className="lesson-header">
+            <h2>{result.lesson_plan.title}</h2>
+            <div className="lesson-actions">
+              {speaking ? (
+                <button type="button" className="ghost" onClick={stopSpeaking}>
+                  Stop Reading
+                </button>
+              ) : (
+                <button type="button" className="ghost" onClick={() => speakLessonPlan(result.lesson_plan)}>
+                  Read Aloud
+                </button>
+              )}
+              <button type="button" className="ghost" onClick={() => downloadLessonPlan(result.lesson_plan)}>
+                Export .md
+              </button>
+            </div>
+          </div>
           {result.lesson_plan.sections.map((section) => (
             <article key={section.heading}>
               <h3>{section.heading}</h3>

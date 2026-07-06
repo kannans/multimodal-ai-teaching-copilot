@@ -159,3 +159,30 @@ button:disabled {
   color: #51607a;
   font-weight: 400;
 }
+
+.lesson-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lesson-actions {
+  display: flex;
+  gap: 8px;
+}
+
+button.ghost {
+  width: auto;
+  background: transparent;
+  color: #005f73;
+  border: 1px solid #005f73;
+  padding: 6px 14px;
+  font-size: 0.85em;
+}
+
+button.ghost:hover {
+  background: #005f73;
+  color: #fff;
+}

@@ -160,11 +160,15 @@ npm install
 Install Python service dependencies (one-time):
 
 ```bash
-cd services/lesson-orchestrator && python3 -m pip install fastapi uvicorn pydantic
+cd services/lesson-orchestrator && python3 -m pip install fastapi uvicorn pydantic fastembed
 cd ../review-engine && python3 -m pip install fastapi uvicorn pydantic
-cd ../voice-runtime && python3 -m pip install fastapi uvicorn pydantic
+cd ../voice-runtime && python3 -m pip install fastapi uvicorn pydantic faster-whisper
 cd ../../
 ```
+
+`fastembed` (dense retrieval) and `faster-whisper` (speech-to-text) download small
+models on first use. Both features degrade gracefully if the packages are absent:
+retrieval falls back to BM25, and only the typed-transcript voice path remains.
 
 ## 8. Environment Configuration
 
@@ -313,6 +317,28 @@ find services libs -name '*.py' -print0 | xargs -0 python3 -m py_compile
 BASE_URL=http://localhost:8000 ./scripts/smoke_e2e.sh
 ```
 
+### Python service tests
+
+```bash
+make test-python
+```
+
+### Retrieval comparison (keyword vs BM25 vs dense vs hybrid)
+
+```bash
+make eval-retrieval
+```
+
+Writes Hit-Rate@3 and MRR per retriever to `artifacts/benchmark-results/retrieval-comparison.json`.
+
+### Speech-to-text WER
+
+Add `(audio, .txt)` reference pairs under `data/eval/stt/`, then:
+
+```bash
+make eval-stt
+```
+
 ### Benchmark suite
 
 ```bash
@@ -347,7 +373,8 @@ Gateway endpoints:
 - `POST /v1/lesson-plans/review`
 - `POST /v1/lesson-plans/refine`
 - `GET /v1/conversations/:conversationId`
-- `POST /v1/voice/transcribe`
+- `POST /v1/voice/transcribe` (normalize typed transcript)
+- `POST /v1/voice/transcribe-audio` (Whisper speech-to-text from recorded audio)
 - `POST /v1/workflow/preprocess`
 - `POST /v1/teaching-resources/generate`
 
@@ -373,7 +400,7 @@ Fix: use `Optional[str]` in models (already fixed in current codebase).
 
 Checklist:
 
-1. Ensure all 4 services are running.
+1. Ensure all 5 services are running (`make status`).
 2. Ensure `jq` is installed.
 3. Ensure RAG index exists (`make rag-index`).
 
@@ -395,20 +422,22 @@ For each feature slice:
 Current status:
 
 - Core workflow modules implemented and wired.
-- Local RAG ingestion/index retrieval active.
+- Real speech-to-text via faster-whisper (`/v1/voice/transcribe-audio`) with in-browser microphone recording; typed-transcript path retained as fallback.
+- Hybrid RAG retrieval: Okapi BM25 + dense embeddings (`bge-small-en-v1.5`) fused with Reciprocal Rank Fusion; degrades to BM25 when `fastembed` is unavailable.
 - Conversation persistence enabled.
-- Route tests and smoke validation active.
+- Route tests (gateway) and Python test suites (`make test-python`) for retrieval, review dimensions, and the LLM judge.
 - Ollama LLM adapter with local fallback (`LLM_PROVIDER=ollama|local`).
-- Seven-dimension pedagogical review wired to dimension modules.
-- Automated benchmark runner (`make benchmark`) for latency, BLEU/ROUGE, relevance, and rubric consistency.
+- Seven-dimension heuristic pedagogical review plus an optional LLM-as-judge scorer surfaced side-by-side in the dashboard.
+- Dashboard UX: per-dimension score deltas after refinement, text-to-speech read-aloud, and Markdown export of the lesson plan.
+- Evaluation harnesses: retrieval comparison (`make eval-retrieval`), speech WER (`make eval-stt`), and the generation benchmark (`make benchmark`).
 - Dissertation docs expanded (methodology, experiment design, ethics, viva script).
 - SUS and time-saved protocols prepared for optional human pilot.
 
 Planned next steps:
 
 1. Run human SUS/time-saved pilot when participants are available.
-2. Harden deployment scripts toward real AWS environment workflows.
-3. Expand multilingual voice quality evaluation and real ASR/TTS integration.
+2. Record a real teacher-voice STT sample set and report WER against the synthesized baseline.
+3. Run the LLM-as-judge vs. heuristic agreement study across the golden lesson-plan set with Ollama enabled.
 
 ## 17. Disclaimer
 
