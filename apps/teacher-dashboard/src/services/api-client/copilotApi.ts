@@ -51,6 +51,15 @@ export interface VoiceTranscriptionResponse {
   normalized_text: string;
 }
 
+export interface AudioTranscriptionResponse {
+  session_id: string;
+  language: string;
+  language_probability: number;
+  normalized_text: string;
+  duration_seconds: number;
+  model: string;
+}
+
 export interface WorkflowPreprocessResponse {
   intent: string;
   context: string;
@@ -135,6 +144,26 @@ export async function transcribeVoice(payload: {
   if (!response.ok) {
     const text = await response.text();
     throw new Error(`Voice transcription failed: ${text}`);
+  }
+
+  return response.json();
+}
+
+export async function transcribeAudio(payload: {
+  session_id: string;
+  language?: string;
+  audio_base64: string;
+  mime_type: string;
+}): Promise<AudioTranscriptionResponse> {
+  const response = await fetch(`${baseUrl}/v1/voice/transcribe-audio`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Audio transcription failed: ${text}`);
   }
 
   return response.json();

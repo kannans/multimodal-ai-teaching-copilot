@@ -1,0 +1,26 @@
+{
+  "timestamp_utc": "2026-07-06T06:36:45.952458+00:00",
+  "model": "base",
+  "samples": 2,
+  "mean_wer": 0.0,
+  "results": [
+    {
+      "audio": "sample-01.wav",
+      "reference": "Add a collaborative group activity for comparing fractions with visual models",
+      "hypothesis": "add a collaborative group activity for comparing fractions with visual models.",
+      "language": "en",
+      "audio_seconds": 4.3,
+      "latency_ms": 2960.4,
+      "wer": 0.0
+    },
+    {
+      "audio": "sample-02.wav",
+      "reference": "Make the warm up shorter and include an exit ticket assessment",
+      "hypothesis": "Make the warm-up shorter and include an exit ticket assessment.",
+      "language": "en",
+      "audio_seconds": 3.63,
+      "latency_ms": 522.5,
+      "wer": 0.0
+    }
+  ]
+}

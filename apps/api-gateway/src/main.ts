@@ -13,7 +13,8 @@ interface GatewayConfig {
 export function createApp(config?: Partial<GatewayConfig>) {
   const app = express();
   app.use(cors());
-  app.use(express.json());
+  // 25mb allows base64-encoded voice recordings of a few minutes
+  app.use(express.json({ limit: '25mb' }));
 
   const orchestratorUrl = config?.orchestratorUrl || process.env.ORCHESTRATOR_URL || 'http://localhost:8001';
   const reviewEngineUrl = config?.reviewEngineUrl || process.env.REVIEW_ENGINE_URL || 'http://localhost:8002';
@@ -178,6 +179,27 @@ export function createApp(config?: Partial<GatewayConfig>) {
       if (!sttRes.ok) {
         const text = await sttRes.text();
         return res.status(502).json({ error: 'Voice transcription failed', details: text });
+      }
+
+      const payload = await sttRes.json();
+      res.json(payload);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Gateway error', details: message });
+    }
+  });
+
+  app.post('/v1/voice/transcribe-audio', async (req: Request, res: Response) => {
+    try {
+      const sttRes = await fetch(`${voiceRuntimeUrl}/v1/stt-audio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body)
+      });
+
+      if (!sttRes.ok) {
+        const text = await sttRes.text();
+        return res.status(502).json({ error: 'Audio transcription failed', details: text });
       }
 
       const payload = await sttRes.json();

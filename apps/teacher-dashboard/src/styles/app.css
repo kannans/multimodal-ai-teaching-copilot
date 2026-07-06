@@ -109,3 +109,29 @@ button:disabled {
   color: #9b2226;
   font-weight: 600;
 }
+
+.recorder-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.recorder-controls button {
+  width: auto;
+  padding: 10px 24px;
+}
+
+.recorder-controls button.recording {
+  background: #9b2226;
+}
+
+.recording-indicator {
+  color: #9b2226;
+  font-weight: 600;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}

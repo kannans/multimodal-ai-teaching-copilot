@@ -149,6 +149,50 @@ describe('api-gateway routes', () => {
     expect(response.body.normalized_text).toBe('Please include recap');
   });
 
+  it('proxies audio transcription', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse({
+          session_id: 'session-1',
+          language: 'en',
+          language_probability: 0.98,
+          normalized_text: 'Add a collaborative activity',
+          duration_seconds: 3.2,
+          model: 'base'
+        })
+      )
+    );
+
+    const app = createApp();
+    const response = await request(app).post('/v1/voice/transcribe-audio').send({
+      session_id: 'session-1',
+      audio_base64: 'aGVsbG8=',
+      mime_type: 'audio/webm'
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.normalized_text).toBe('Add a collaborative activity');
+    expect(response.body.language).toBe('en');
+  });
+
+  it('returns 502 when audio transcription upstream fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(jsonResponse({ detail: 'faster-whisper is not installed' }, 503))
+    );
+
+    const app = createApp();
+    const response = await request(app).post('/v1/voice/transcribe-audio').send({
+      session_id: 'session-1',
+      audio_base64: 'aGVsbG8=',
+      mime_type: 'audio/webm'
+    });
+
+    expect(response.status).toBe(502);
+    expect(response.body.error).toBe('Audio transcription failed');
+  });
+
   it('proxies workflow preprocess', async () => {
     vi.stubGlobal(
       'fetch',

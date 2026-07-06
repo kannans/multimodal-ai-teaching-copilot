@@ -67,6 +67,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VoiceTranscriptionResult'
+  /v1/voice/transcribe-audio:
+    post:
+      summary: Transcribe recorded audio to text with Whisper speech-to-text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AudioTranscriptionRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioTranscriptionResult'
   /v1/workflow/preprocess:
     post:
       summary: Extract intent, context, and constraints from multimodal teacher input
@@ -195,6 +211,36 @@ components:
         language:
           type: string
         normalized_text:
+          type: string
+    AudioTranscriptionRequest:
+      type: object
+      required: [session_id, audio_base64]
+      properties:
+        session_id:
+          type: string
+        language:
+          type: string
+          description: Optional language hint; auto-detected when omitted
+        audio_base64:
+          type: string
+          description: Base64-encoded audio (webm/wav/mp3/ogg)
+        mime_type:
+          type: string
+          default: audio/webm
+    AudioTranscriptionResult:
+      type: object
+      properties:
+        session_id:
+          type: string
+        language:
+          type: string
+        language_probability:
+          type: number
+        normalized_text:
+          type: string
+        duration_seconds:
+          type: number
+        model:
           type: string
     PreprocessRequest:
       type: object

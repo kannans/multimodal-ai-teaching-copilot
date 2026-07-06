@@ -1,5 +1,6 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useRef, useState } from 'react';
 import {
+  AudioTranscriptionResponse,
   fetchConversationHistory,
   generateTeachingResources,
   generateLessonPlan,
@@ -9,6 +10,7 @@ import {
   preprocessWorkflow,
   refineLessonPlan,
   reviewLessonPlan,
+  transcribeAudio,
   transcribeVoice
 } from '../services/api-client/copilotApi';
 import '../styles/app.css';
@@ -103,6 +105,80 @@ export default function App() {
     suggestions: string[];
   } | null>(null);
   const [activeTab, setActiveTab] = useState<'generate' | 'review' | 'voice'>('generate');
+  const [recording, setRecording] = useState(false);
+  const [audioTranscribing, setAudioTranscribing] = useState(false);
+  const [audioResult, setAudioResult] = useState<AudioTranscriptionResponse | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+
+  function blobToBase64(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const dataUrl = reader.result as string;
+        resolve(dataUrl.substring(dataUrl.indexOf(',') + 1));
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function startRecording() {
+    setError(null);
+    setAudioResult(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      audioChunksRef.current = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        if (blob.size === 0) {
+          setError('No audio captured. Try recording again.');
+          return;
+        }
+
+        setAudioTranscribing(true);
+        try {
+          const audioBase64 = await blobToBase64(blob);
+          const transcription = await transcribeAudio({
+            session_id: voiceSessionId,
+            audio_base64: audioBase64,
+            mime_type: blob.type
+          });
+          setAudioResult(transcription);
+          if (transcription.normalized_text) {
+            setRefinementInput(transcription.normalized_text);
+            setVoiceDraft(transcription.normalized_text);
+          }
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Unknown error');
+        } finally {
+          setAudioTranscribing(false);
+        }
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch (err) {
+      setError(err instanceof Error ? `Microphone access failed: ${err.message}` : 'Microphone access failed');
+    }
+  }
+
+  function stopRecording() {
+    mediaRecorderRef.current?.stop();
+    mediaRecorderRef.current = null;
+    setRecording(false);
+  }
 
   async function onReferenceFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -433,9 +509,40 @@ export default function App() {
       ) : null}
 
       {activeTab === 'voice' ? (
+      <>
+      <div className="card">
+        <h2>Record Voice Request</h2>
+        <p>
+          Record a spoken lesson request or refinement with your microphone. Audio is transcribed by
+          the on-device Whisper model and sent to the Refine Lesson box on the Generate tab.
+        </p>
+        <div className="recorder-controls">
+          {!recording ? (
+            <button type="button" disabled={audioTranscribing} onClick={startRecording}>
+              {audioTranscribing ? 'Transcribing audio...' : 'Start Recording'}
+            </button>
+          ) : (
+            <button type="button" className="recording" onClick={stopRecording}>
+              Stop Recording
+            </button>
+          )}
+          {recording ? <span className="recording-indicator">Recording... speak now</span> : null}
+        </div>
+        {audioResult ? (
+          <div className="subcard">
+            <h3>Transcription</h3>
+            <p>“{audioResult.normalized_text}”</p>
+            <p className="empty-hint">
+              Language: {audioResult.language} ({Math.round(audioResult.language_probability * 100)}% confidence)
+              {' · '}Audio length: {audioResult.duration_seconds}s{' · '}Model: whisper-{audioResult.model}
+            </p>
+          </div>
+        ) : null}
+      </div>
+
       <form className="card" onSubmit={onVoiceTranscribe}>
-        <h2>Voice Input</h2>
-        <p>Enter a spoken request draft and transcribe it to refinement text. The transcript is sent to the Refine Lesson box on the Generate tab.</p>
+        <h2>Typed Voice Draft (fallback)</h2>
+        <p>No microphone? Type the spoken request and send it to the Refine Lesson box instead.</p>
         <label>
           Spoken draft
           <textarea rows={2} value={voiceDraft} onChange={(e) => setVoiceDraft(e.target.value)} />
@@ -447,6 +554,7 @@ export default function App() {
           <p className="empty-hint">Latest transcript ready for refinement: “{refinementInput}”</p>
         ) : null}
       </form>
+      </>
       ) : null}
     </main>
   );
