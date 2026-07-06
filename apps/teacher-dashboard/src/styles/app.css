@@ -135,3 +135,27 @@ button:disabled {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
 }
+
+.delta {
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.delta-up {
+  color: #007f5f;
+}
+
+.delta-down {
+  color: #9b2226;
+}
+
+.llm-score {
+  border-left-color: #6a4c93;
+}
+
+.score-reason {
+  margin: 4px 0 0;
+  font-size: 0.82em;
+  color: #51607a;
+  font-weight: 400;
+}

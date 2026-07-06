@@ -56,7 +56,10 @@ export function createApp(config?: Partial<GatewayConfig>) {
         lesson_plan: generated.lesson_plan,
         citations: generated.citations,
         pedagogical_scorecard: review.pedagogical_scorecard,
-        suggestions: review.suggestions
+        suggestions: review.suggestions,
+        llm_scorecard: review.llm_scorecard,
+        llm_reasons: review.llm_reasons,
+        llm_judge_available: review.llm_judge_available
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
@@ -102,7 +105,10 @@ export function createApp(config?: Partial<GatewayConfig>) {
       res.json({
         lesson_plan: req.body.lesson_plan,
         pedagogical_scorecard: review.pedagogical_scorecard,
-        suggestions: review.suggestions
+        suggestions: review.suggestions,
+        llm_scorecard: review.llm_scorecard,
+        llm_reasons: review.llm_reasons,
+        llm_judge_available: review.llm_judge_available
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
@@ -143,7 +149,10 @@ export function createApp(config?: Partial<GatewayConfig>) {
         conversation_id: refined.conversation_id,
         refinement_count: refined.refinement_count,
         pedagogical_scorecard: review.pedagogical_scorecard,
-        suggestions: review.suggestions
+        suggestions: review.suggestions,
+        llm_scorecard: review.llm_scorecard,
+        llm_reasons: review.llm_reasons,
+        llm_judge_available: review.llm_judge_available
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';

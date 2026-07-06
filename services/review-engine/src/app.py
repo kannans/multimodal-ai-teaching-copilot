@@ -1,3 +1,5 @@
+from typing import Optional
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -10,6 +12,7 @@ from src.dimensions import (
     objective_clarity,
     sequencing,
 )
+from src.scoring import llm_judge
 from src.scoring.suggestions import build_suggestions
 
 
@@ -25,11 +28,15 @@ class LessonPlan(BaseModel):
 
 class ReviewRequest(BaseModel):
     lesson_plan: LessonPlan
+    include_llm_judge: bool = True
 
 
 class ReviewResponse(BaseModel):
     pedagogical_scorecard: dict[str, int]
     suggestions: list[str]
+    llm_scorecard: Optional[dict[str, int]] = None
+    llm_reasons: Optional[dict[str, str]] = None
+    llm_judge_available: bool = False
 
 
 app = FastAPI(title="review-engine", version="0.1.0")
@@ -55,7 +62,15 @@ def health() -> dict[str, bool]:
 @app.post("/v1/review", response_model=ReviewResponse)
 def review(request: ReviewRequest) -> ReviewResponse:
     scorecard = score_lesson_plan(request.lesson_plan)
+
+    judged = None
+    if request.include_llm_judge:
+        judged = llm_judge.judge_plan(request.lesson_plan)
+
     return ReviewResponse(
         pedagogical_scorecard=scorecard,
         suggestions=build_suggestions(scorecard),
+        llm_scorecard=judged["scores"] if judged else None,
+        llm_reasons=judged["reasons"] if judged else None,
+        llm_judge_available=llm_judge.judge_available(),
     )

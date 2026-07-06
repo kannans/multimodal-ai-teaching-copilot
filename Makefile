@@ -1,4 +1,4 @@
-.PHONY: dev start stop status verify dashboard gateway orchestrator review voice rag-index benchmark
+.PHONY: dev start stop status verify dashboard gateway orchestrator review voice rag-index benchmark eval-retrieval eval-stt test-python
 
 dev:
 	@echo "Use one command to manage all services:"
@@ -42,3 +42,15 @@ rag-index:
 
 benchmark:
 	BASE_URL=$${BASE_URL:-http://localhost:8000} ./scripts/run_benchmark.sh
+
+eval-retrieval:
+	python3 scripts/eval_retrieval.py
+
+eval-stt:
+	python3 scripts/eval_stt_wer.py
+
+test-python:
+	cd services/rag-indexer && python3 -m pytest tests/ -q
+	cd services/lesson-orchestrator && python3 -m pytest tests/ -q
+	cd services/review-engine && python3 -m pytest tests/ -q
+	cd services/voice-runtime && python3 -m pytest tests/ -q

@@ -1,5 +1,6 @@
 import argparse
 
+from src.index.embed import embed_texts, embedding_available
 from src.index.upsert import upsert_records
 from src.ingest.curriculum_loader import load_curriculum_documents
 from src.ingest.rubric_loader import load_rubrics
@@ -36,6 +37,16 @@ if __name__ == '__main__':
     documents.extend(load_templates(args.template_path))
 
     records = build_records(documents)
+
+    if embedding_available():
+        vectors = embed_texts([record["text"] for record in records])
+        for record, vector in zip(records, vectors):
+            if vector is not None:
+                record["embedding"] = vector
+        print(f'Embedded {sum(1 for r in records if "embedding" in r)} chunks (bge-small-en-v1.5)')
+    else:
+        print('fastembed not installed; index will support BM25/keyword retrieval only')
+
     saved = upsert_records(records, args.output)
 
     print(f'Loaded {len(documents)} documents')

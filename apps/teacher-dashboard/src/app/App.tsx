@@ -52,22 +52,66 @@ function parseLessonPlanMarkdown(title: string, raw: string): LessonPlan {
 
 function ScorecardPanel({
   scorecard,
-  suggestions
+  suggestions,
+  previousScorecard,
+  llmScorecard,
+  llmReasons,
+  llmJudgeAvailable
 }: {
   scorecard: Record<string, number>;
   suggestions: string[];
+  previousScorecard?: Record<string, number> | null;
+  llmScorecard?: Record<string, number> | null;
+  llmReasons?: Record<string, string> | null;
+  llmJudgeAvailable?: boolean;
 }) {
   return (
     <>
-      <h3>Pedagogical Scorecard</h3>
+      <h3>Pedagogical Scorecard (heuristic)</h3>
       <div className="grid">
-        {Object.entries(scorecard).map(([dimension, score]) => (
-          <div className="score" key={dimension}>
-            <strong>{dimension.replace(/_/g, ' ')}</strong>
-            <div>{score}/10</div>
-          </div>
-        ))}
+        {Object.entries(scorecard).map(([dimension, score]) => {
+          const previous = previousScorecard?.[dimension];
+          const delta = previous !== undefined ? score - previous : null;
+          return (
+            <div className="score" key={dimension}>
+              <strong>{dimension.replace(/_/g, ' ')}</strong>
+              <div>
+                {score}/10
+                {delta !== null && delta !== 0 ? (
+                  <span className={`delta ${delta > 0 ? 'delta-up' : 'delta-down'}`}>
+                    {' '}
+                    {delta > 0 ? '▲' : '▼'} {Math.abs(delta)}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
       </div>
+
+      {llmJudgeAvailable && llmScorecard ? (
+        <>
+          <h3>LLM-as-Judge Scorecard</h3>
+          <p className="empty-hint">
+            Independent LLM scoring for the same dimensions, useful for comparing against the heuristic
+            rubric above.
+          </p>
+          <div className="grid">
+            {Object.entries(llmScorecard).map(([dimension, score]) => (
+              <div className="score llm-score" key={dimension}>
+                <strong>{dimension.replace(/_/g, ' ')}</strong>
+                <div>{score}/10</div>
+                {llmReasons?.[dimension] ? <p className="score-reason">{llmReasons[dimension]}</p> : null}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : llmJudgeAvailable === false ? (
+        <p className="empty-hint">
+          LLM-as-judge scoring is unavailable (set LLM_PROVIDER=ollama on review-engine to enable it).
+        </p>
+      ) : null}
+
       <h3>Suggestions</h3>
       <ul>
         {suggestions.map((item) => (
@@ -103,7 +147,11 @@ export default function App() {
     lesson_plan: LessonPlan;
     pedagogical_scorecard: Record<string, number>;
     suggestions: string[];
+    llm_scorecard?: Record<string, number> | null;
+    llm_reasons?: Record<string, string> | null;
+    llm_judge_available?: boolean;
   } | null>(null);
+  const [previousScorecard, setPreviousScorecard] = useState<Record<string, number> | null>(null);
   const [activeTab, setActiveTab] = useState<'generate' | 'review' | 'voice'>('generate');
   const [recording, setRecording] = useState(false);
   const [audioTranscribing, setAudioTranscribing] = useState(false);
@@ -208,6 +256,7 @@ export default function App() {
       const response = await generateLessonPlan(request);
       setResult(response);
       setReviewResult(null);
+      setPreviousScorecard(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
@@ -249,12 +298,16 @@ export default function App() {
 
       setConversationId(refined.conversation_id);
       setRefinementCount(refined.refinement_count);
+      setPreviousScorecard(result.pedagogical_scorecard);
 
       setResult({
         lesson_plan: refined.lesson_plan,
         pedagogical_scorecard: refined.pedagogical_scorecard,
         suggestions: refined.suggestions,
-        citations: result.citations
+        citations: result.citations,
+        llm_scorecard: refined.llm_scorecard,
+        llm_reasons: refined.llm_reasons,
+        llm_judge_available: refined.llm_judge_available
       });
 
       const historyPayload = await fetchConversationHistory(refined.conversation_id);
@@ -425,7 +478,14 @@ export default function App() {
             </article>
           ))}
 
-          <ScorecardPanel scorecard={result.pedagogical_scorecard} suggestions={result.suggestions} />
+          <ScorecardPanel
+            scorecard={result.pedagogical_scorecard}
+            suggestions={result.suggestions}
+            previousScorecard={previousScorecard}
+            llmScorecard={result.llm_scorecard}
+            llmReasons={result.llm_reasons}
+            llmJudgeAvailable={result.llm_judge_available}
+          />
 
           <h3>Citations</h3>
           <ul>
@@ -502,6 +562,9 @@ export default function App() {
             <ScorecardPanel
               scorecard={reviewResult.pedagogical_scorecard}
               suggestions={reviewResult.suggestions}
+              llmScorecard={reviewResult.llm_scorecard}
+              llmReasons={reviewResult.llm_reasons}
+              llmJudgeAvailable={reviewResult.llm_judge_available}
             />
           </div>
         ) : null}

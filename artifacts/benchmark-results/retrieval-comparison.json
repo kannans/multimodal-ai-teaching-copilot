@@ -1,0 +1,450 @@
+{
+  "timestamp_utc": "2026-07-06T06:41:09.311385+00:00",
+  "index": "data/processed/rag_index.json",
+  "records": 9,
+  "queries": 10,
+  "summary": {
+    "keyword-overlap": {
+      "hit_rate_at_3": 0.9,
+      "mrr": 0.9
+    },
+    "bm25": {
+      "hit_rate_at_3": 0.9,
+      "mrr": 0.9
+    },
+    "dense-bge-small": {
+      "hit_rate_at_3": 0.9,
+      "mrr": 0.9
+    },
+    "hybrid-rrf": {
+      "hit_rate_at_3": 0.9,
+      "mrr": 0.9
+    }
+  },
+  "details": {
+    "keyword-overlap": {
+      "hit_rate_at_3": 0.9,
+      "mrr": 0.9,
+      "queries": [
+        {
+          "query": "Mathematics fractions grade 6 curriculum standards",
+          "expected": "standards-grade6-fractions.md",
+          "got": [
+            "standards-grade6-fractions.md",
+            "pacing-guide-fractions.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "pacing guide for the fractions unit",
+          "expected": "pacing-guide-fractions.md",
+          "got": [
+            "pacing-guide-fractions.md",
+            "assessment-design-guide.md",
+            "inclusive-teaching-guidelines.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "Bloom's taxonomy action verbs for objectives",
+          "expected": "blooms-taxonomy-guide.md",
+          "got": [
+            "blooms-taxonomy-guide.md",
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "strategies to increase learner engagement and collaboration",
+          "expected": "learner-engagement-strategies.md",
+          "got": [
+            "learner-engagement-strategies.md",
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "inclusive teaching and differentiation guidelines",
+          "expected": "inclusive-teaching-guidelines.md",
+          "got": [
+            "inclusive-teaching-guidelines.md",
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "how to design formative assessment and exit tickets",
+          "expected": "assessment-design-guide.md",
+          "got": [
+            "assessment-design-guide.md",
+            "standards-grade6-fractions.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "standard lesson plan template structure",
+          "expected": "lesson-plan-template.md",
+          "got": [
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md",
+            "assessment-design-guide.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "rubric for reviewing pedagogical quality of a lesson",
+          "expected": "pedagogical-review-rubric.md",
+          "got": [
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md",
+            "pacing-guide-fractions.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "measurable learning outcomes students will be able to",
+          "expected": "blooms-taxonomy-guide.md",
+          "got": [
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": false
+        },
+        {
+          "query": "warm-up retrieval practice and misconception check",
+          "expected": "lesson-plan-template.md",
+          "got": [
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md",
+            "learner-engagement-strategies.md"
+          ],
+          "hit": true
+        }
+      ]
+    },
+    "bm25": {
+      "hit_rate_at_3": 0.9,
+      "mrr": 0.9,
+      "queries": [
+        {
+          "query": "Mathematics fractions grade 6 curriculum standards",
+          "expected": "standards-grade6-fractions.md",
+          "got": [
+            "standards-grade6-fractions.md",
+            "pacing-guide-fractions.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "pacing guide for the fractions unit",
+          "expected": "pacing-guide-fractions.md",
+          "got": [
+            "pacing-guide-fractions.md",
+            "standards-grade6-fractions.md",
+            "assessment-design-guide.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "Bloom's taxonomy action verbs for objectives",
+          "expected": "blooms-taxonomy-guide.md",
+          "got": [
+            "blooms-taxonomy-guide.md",
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "strategies to increase learner engagement and collaboration",
+          "expected": "learner-engagement-strategies.md",
+          "got": [
+            "learner-engagement-strategies.md",
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "inclusive teaching and differentiation guidelines",
+          "expected": "inclusive-teaching-guidelines.md",
+          "got": [
+            "inclusive-teaching-guidelines.md",
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "how to design formative assessment and exit tickets",
+          "expected": "assessment-design-guide.md",
+          "got": [
+            "assessment-design-guide.md",
+            "pedagogical-review-rubric.md",
+            "standards-grade6-fractions.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "standard lesson plan template structure",
+          "expected": "lesson-plan-template.md",
+          "got": [
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "rubric for reviewing pedagogical quality of a lesson",
+          "expected": "pedagogical-review-rubric.md",
+          "got": [
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "measurable learning outcomes students will be able to",
+          "expected": "blooms-taxonomy-guide.md",
+          "got": [
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": false
+        },
+        {
+          "query": "warm-up retrieval practice and misconception check",
+          "expected": "lesson-plan-template.md",
+          "got": [
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md",
+            "standards-grade6-fractions.md"
+          ],
+          "hit": true
+        }
+      ]
+    },
+    "dense-bge-small": {
+      "hit_rate_at_3": 0.9,
+      "mrr": 0.9,
+      "queries": [
+        {
+          "query": "Mathematics fractions grade 6 curriculum standards",
+          "expected": "standards-grade6-fractions.md",
+          "got": [
+            "standards-grade6-fractions.md",
+            "pacing-guide-fractions.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "pacing guide for the fractions unit",
+          "expected": "pacing-guide-fractions.md",
+          "got": [
+            "pacing-guide-fractions.md",
+            "standards-grade6-fractions.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "Bloom's taxonomy action verbs for objectives",
+          "expected": "blooms-taxonomy-guide.md",
+          "got": [
+            "blooms-taxonomy-guide.md",
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "strategies to increase learner engagement and collaboration",
+          "expected": "learner-engagement-strategies.md",
+          "got": [
+            "learner-engagement-strategies.md",
+            "lesson-plan-template.md",
+            "inclusive-teaching-guidelines.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "inclusive teaching and differentiation guidelines",
+          "expected": "inclusive-teaching-guidelines.md",
+          "got": [
+            "inclusive-teaching-guidelines.md",
+            "standards-grade6-fractions.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "how to design formative assessment and exit tickets",
+          "expected": "assessment-design-guide.md",
+          "got": [
+            "assessment-design-guide.md",
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "standard lesson plan template structure",
+          "expected": "lesson-plan-template.md",
+          "got": [
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "rubric for reviewing pedagogical quality of a lesson",
+          "expected": "pedagogical-review-rubric.md",
+          "got": [
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md",
+            "assessment-design-guide.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "measurable learning outcomes students will be able to",
+          "expected": "blooms-taxonomy-guide.md",
+          "got": [
+            "pedagogical-review-rubric.md",
+            "assessment-design-guide.md",
+            "standards-grade6-fractions.md"
+          ],
+          "hit": false
+        },
+        {
+          "query": "warm-up retrieval practice and misconception check",
+          "expected": "lesson-plan-template.md",
+          "got": [
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md",
+            "assessment-design-guide.md"
+          ],
+          "hit": true
+        }
+      ]
+    },
+    "hybrid-rrf": {
+      "hit_rate_at_3": 0.9,
+      "mrr": 0.9,
+      "queries": [
+        {
+          "query": "Mathematics fractions grade 6 curriculum standards",
+          "expected": "standards-grade6-fractions.md",
+          "got": [
+            "standards-grade6-fractions.md",
+            "pacing-guide-fractions.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "pacing guide for the fractions unit",
+          "expected": "pacing-guide-fractions.md",
+          "got": [
+            "pacing-guide-fractions.md",
+            "standards-grade6-fractions.md",
+            "assessment-design-guide.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "Bloom's taxonomy action verbs for objectives",
+          "expected": "blooms-taxonomy-guide.md",
+          "got": [
+            "blooms-taxonomy-guide.md",
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "strategies to increase learner engagement and collaboration",
+          "expected": "learner-engagement-strategies.md",
+          "got": [
+            "learner-engagement-strategies.md",
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "inclusive teaching and differentiation guidelines",
+          "expected": "inclusive-teaching-guidelines.md",
+          "got": [
+            "inclusive-teaching-guidelines.md",
+            "lesson-plan-template.md",
+            "standards-grade6-fractions.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "how to design formative assessment and exit tickets",
+          "expected": "assessment-design-guide.md",
+          "got": [
+            "assessment-design-guide.md",
+            "pedagogical-review-rubric.md",
+            "standards-grade6-fractions.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "standard lesson plan template structure",
+          "expected": "lesson-plan-template.md",
+          "got": [
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md",
+            "pedagogical-review-rubric.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "rubric for reviewing pedagogical quality of a lesson",
+          "expected": "pedagogical-review-rubric.md",
+          "got": [
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md",
+            "standards-grade6-fractions.md"
+          ],
+          "hit": true
+        },
+        {
+          "query": "measurable learning outcomes students will be able to",
+          "expected": "blooms-taxonomy-guide.md",
+          "got": [
+            "pedagogical-review-rubric.md",
+            "pedagogical-review-rubric.md",
+            "lesson-plan-template.md"
+          ],
+          "hit": false
+        },
+        {
+          "query": "warm-up retrieval practice and misconception check",
+          "expected": "lesson-plan-template.md",
+          "got": [
+            "lesson-plan-template.md",
+            "pedagogical-review-rubric.md",
+            "standards-grade6-fractions.md"
+          ],
+          "hit": true
+        }
+      ]
+    }
+  }
+}
