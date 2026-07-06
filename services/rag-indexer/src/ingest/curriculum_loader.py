@@ -16,7 +16,9 @@ def _read_documents(path: str) -> list[dict]:
         files = [
             file_path
             for file_path in base.rglob("*")
-            if file_path.is_file() and file_path.suffix.lower() in SUPPORTED_EXTENSIONS
+            if file_path.is_file()
+            and file_path.suffix.lower() in SUPPORTED_EXTENSIONS
+            and file_path.stem.lower() != "readme"
         ]
 
     documents: list[dict] = []

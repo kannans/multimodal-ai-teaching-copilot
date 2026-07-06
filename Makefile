@@ -38,7 +38,7 @@ voice:
 	cd services/voice-runtime && uvicorn src.app:app --reload --port 8003
 
 rag-index:
-	cd services/rag-indexer && python3 -m src.cli.run_ingest --curriculum-path ../../docs --output ../../data/processed/rag_index.json
+	cd services/rag-indexer && python3 -m src.cli.run_ingest --curriculum-path ../../data/curated --rubric-path ../../data/curated --template-path ../../data/curated --output ../../data/processed/rag_index.json
 
 benchmark:
 	BASE_URL=$${BASE_URL:-http://localhost:8000} ./scripts/run_benchmark.sh

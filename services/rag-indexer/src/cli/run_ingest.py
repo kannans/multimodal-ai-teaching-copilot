@@ -11,13 +11,15 @@ from src.transform.normalize import normalize_metadata
 
 
 def build_records(documents: list[dict]) -> list[dict]:
-    records: list[dict] = []
+    records: dict[str, dict] = {}
     for document in documents:
         normalized = normalize_metadata(document)
         cleaned_text = clean_text(normalized["text"])
         chunks = chunk_text(cleaned_text, chunk_size=180)
-        records.extend(attach_provenance(chunks, normalized["source"]))
-    return records
+        for record in attach_provenance(chunks, normalized["source"]):
+            # Dedupe by id so overlapping source paths are safe to index.
+            records.setdefault(record["id"], record)
+    return list(records.values())
 
 
 if __name__ == '__main__':
