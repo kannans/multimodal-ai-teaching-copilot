@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -39,11 +40,13 @@ def run_script(name: str, base_url: str, output_path: Path) -> dict:
 
 def to_markdown(report: dict) -> str:
     lines = [
-        f"# Baseline Benchmark Report",
+        f"# Benchmark Report ({report['label']})",
         "",
         f"- Timestamp (UTC): {report['timestamp']}",
         f"- Git SHA: {report['git_sha']}",
         f"- Base URL: {report['base_url']}",
+        f"- LLM provider: {report['llm_provider']}",
+        f"- LLM model: {report['llm_model']}",
         "",
         "## Latency (ms)",
         "",
@@ -71,6 +74,7 @@ def to_markdown(report: dict) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run full benchmark suite")
     parser.add_argument("--base-url", default="http://localhost:8000")
+    parser.add_argument("--label", default="baseline", help="Artifact filename prefix and report label")
     args = parser.parse_args()
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -86,13 +90,16 @@ def main() -> int:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "git_sha": git_sha(),
         "base_url": args.base_url,
+        "label": args.label,
+        "llm_provider": os.environ.get("LLM_PROVIDER", "local"),
+        "llm_model": os.environ.get("LLM_MODEL", "llama3.2"),
         "latency": latency,
         "generation": generation,
         "rubric": rubric,
     }
 
-    json_path = ARTIFACTS_DIR / f"baseline-{stamp}.json"
-    md_path = ARTIFACTS_DIR / f"baseline-{stamp}.md"
+    json_path = ARTIFACTS_DIR / f"{args.label}-{stamp}.json"
+    md_path = ARTIFACTS_DIR / f"{args.label}-{stamp}.md"
     json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     md_path.write_text(to_markdown(report) + "\n", encoding="utf-8")
 

@@ -63,6 +63,7 @@ function parseLessonPlanMarkdown(title: string, raw: string): LessonPlan {
 function ScorecardPanel({
   scorecard,
   suggestions,
+  suggestionsSource,
   previousScorecard,
   llmScorecard,
   llmReasons,
@@ -70,6 +71,7 @@ function ScorecardPanel({
 }: {
   scorecard: Record<string, number>;
   suggestions: string[];
+  suggestionsSource?: string;
   previousScorecard?: Record<string, number> | null;
   llmScorecard?: Record<string, number> | null;
   llmReasons?: Record<string, string> | null;
@@ -122,7 +124,14 @@ function ScorecardPanel({
         </p>
       ) : null}
 
-      <h3>Suggestions</h3>
+      <h3>
+        Suggestions
+        {suggestionsSource ? (
+          <span className={`source-badge ${suggestionsSource === 'llm' ? 'source-llm' : 'source-heuristic'}`}>
+            {suggestionsSource === 'llm' ? 'LLM-generated' : 'rule-based'}
+          </span>
+        ) : null}
+      </h3>
       <ul>
         {suggestions.map((item) => (
           <li key={item}>{item}</li>
@@ -157,6 +166,7 @@ export default function App() {
     lesson_plan: LessonPlan;
     pedagogical_scorecard: Record<string, number>;
     suggestions: string[];
+    suggestions_source?: string;
     llm_scorecard?: Record<string, number> | null;
     llm_reasons?: Record<string, string> | null;
     llm_judge_available?: boolean;
@@ -538,6 +548,7 @@ export default function App() {
           <ScorecardPanel
             scorecard={result.pedagogical_scorecard}
             suggestions={result.suggestions}
+            suggestionsSource={result.suggestions_source}
             previousScorecard={previousScorecard}
             llmScorecard={result.llm_scorecard}
             llmReasons={result.llm_reasons}
@@ -619,6 +630,7 @@ export default function App() {
             <ScorecardPanel
               scorecard={reviewResult.pedagogical_scorecard}
               suggestions={reviewResult.suggestions}
+              suggestionsSource={reviewResult.suggestions_source}
               llmScorecard={reviewResult.llm_scorecard}
               llmReasons={reviewResult.llm_reasons}
               llmJudgeAvailable={reviewResult.llm_judge_available}

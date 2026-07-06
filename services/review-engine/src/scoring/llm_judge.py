@@ -42,10 +42,14 @@ def _plan_text(lesson_plan) -> str:
 
 def _build_prompt(lesson_plan) -> str:
     dimension_list = ", ".join(DIMENSIONS)
-    schema = "{" + ", ".join(f'"{dim}": {{"score": 1-10, "reason": "string"}}' for dim in DIMENSIONS) + "}"
+    schema = "{" + ", ".join(
+        f'"{dim}": {{"score": 1-10, "reason": "string", "suggestion": "string"}}' for dim in DIMENSIONS
+    ) + "}"
     return (
         f"Score this lesson plan on these dimensions: {dimension_list}.\n\n"
         f"Lesson plan:\n{_plan_text(lesson_plan)}\n\n"
+        "For each dimension provide a score (1-10), a short reason, and a specific, "
+        "actionable suggestion that references this plan's actual content.\n"
         f"Return JSON exactly matching this shape:\n{schema}"
     )
 
@@ -83,6 +87,7 @@ def _parse_scorecard(raw: str) -> Optional[dict]:
 
     scores = {}
     reasons = {}
+    suggestions = {}
     for dimension in DIMENSIONS:
         entry = data.get(dimension)
         if not isinstance(entry, dict) or "score" not in entry:
@@ -93,21 +98,53 @@ def _parse_scorecard(raw: str) -> Optional[dict]:
             return None
         scores[dimension] = max(1, min(10, score))
         reasons[dimension] = str(entry.get("reason", ""))[:200]
+        suggestions[dimension] = str(entry.get("suggestion", ""))[:200]
 
-    return {"scores": scores, "reasons": reasons}
+    return {"scores": scores, "reasons": reasons, "suggestions": suggestions}
 
 
 def judge_available() -> bool:
     return llm_provider() == "ollama"
 
 
+JUDGE_MAX_ATTEMPTS = 3
+
+
 def judge_plan(lesson_plan) -> Optional[dict]:
-    """Return {"scores": {...}, "reasons": {...}} or None when unavailable/unparseable."""
+    """Return {"scores": {...}, "reasons": {...}, "suggestions": {...}} or None.
+
+    Retries a few times because LLM JSON output is non-deterministic and may be
+    malformed on a given attempt. Returns None only when the provider is
+    unavailable or every attempt fails to parse, so callers can fall back to
+    heuristic scoring/suggestions.
+    """
     if not judge_available():
         return None
 
-    raw = _chat_completion(_build_prompt(lesson_plan))
-    if raw is None:
-        return None
+    prompt = _build_prompt(lesson_plan)
+    for attempt in range(JUDGE_MAX_ATTEMPTS):
+        raw = _chat_completion(prompt)
+        if raw is not None:
+            parsed = _parse_scorecard(raw)
+            if parsed is not None:
+                return parsed
+        logger.info("LLM judge attempt %d/%d did not parse", attempt + 1, JUDGE_MAX_ATTEMPTS)
+    return None
 
-    return _parse_scorecard(raw)
+
+def build_suggestions(judged: dict, limit: int = 3) -> list[str]:
+    """Top actionable suggestions from the LLM judge, lowest-scoring dimensions first."""
+    scores = judged.get("scores", {})
+    suggestions = judged.get("suggestions", {})
+    ranked = sorted(scores.items(), key=lambda item: item[1])
+
+    result: list[str] = []
+    for dimension, score in ranked:
+        if score >= 8:
+            continue
+        text = suggestions.get(dimension, "").strip()
+        if text and text not in result:
+            result.append(text)
+        if len(result) >= limit:
+            break
+    return result

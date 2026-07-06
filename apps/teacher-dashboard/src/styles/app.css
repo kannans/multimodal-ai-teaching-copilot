@@ -186,3 +186,24 @@ button.ghost:hover {
   background: #005f73;
   color: #fff;
 }
+
+.source-badge {
+  margin-left: 10px;
+  font-size: 0.6em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 10px;
+  vertical-align: middle;
+}
+
+.source-llm {
+  background: #efe6fb;
+  color: #6a4c93;
+}
+
+.source-heuristic {
+  background: #e6f2f0;
+  color: #007f5f;
+}

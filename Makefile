@@ -1,4 +1,4 @@
-.PHONY: dev start stop status verify dashboard gateway orchestrator review voice rag-index benchmark eval-retrieval eval-stt test-python
+.PHONY: dev start stop status verify dashboard gateway orchestrator review voice rag-index benchmark eval-retrieval eval-stt eval-judge test-python
 
 dev:
 	@echo "Use one command to manage all services:"
@@ -48,6 +48,9 @@ eval-retrieval:
 
 eval-stt:
 	python3 scripts/eval_stt_wer.py
+
+eval-judge:
+	LLM_PROVIDER=ollama python3 scripts/eval_judge_agreement.py
 
 test-python:
 	cd services/rag-indexer && python3 -m pytest tests/ -q

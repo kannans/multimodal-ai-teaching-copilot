@@ -57,6 +57,7 @@ export function createApp(config?: Partial<GatewayConfig>) {
         citations: generated.citations,
         pedagogical_scorecard: review.pedagogical_scorecard,
         suggestions: review.suggestions,
+        suggestions_source: review.suggestions_source,
         llm_scorecard: review.llm_scorecard,
         llm_reasons: review.llm_reasons,
         llm_judge_available: review.llm_judge_available
@@ -106,6 +107,7 @@ export function createApp(config?: Partial<GatewayConfig>) {
         lesson_plan: req.body.lesson_plan,
         pedagogical_scorecard: review.pedagogical_scorecard,
         suggestions: review.suggestions,
+        suggestions_source: review.suggestions_source,
         llm_scorecard: review.llm_scorecard,
         llm_reasons: review.llm_reasons,
         llm_judge_available: review.llm_judge_available
@@ -150,6 +152,7 @@ export function createApp(config?: Partial<GatewayConfig>) {
         refinement_count: refined.refinement_count,
         pedagogical_scorecard: review.pedagogical_scorecard,
         suggestions: review.suggestions,
+        suggestions_source: review.suggestions_source,
         llm_scorecard: review.llm_scorecard,
         llm_reasons: review.llm_reasons,
         llm_judge_available: review.llm_judge_available

@@ -17,6 +17,7 @@ export interface ReviewResponse {
   lesson_plan: LessonPlan;
   pedagogical_scorecard: Record<string, number>;
   suggestions: string[];
+  suggestions_source?: string;
   llm_scorecard?: Record<string, number> | null;
   llm_reasons?: Record<string, string> | null;
   llm_judge_available?: boolean;
@@ -29,6 +30,7 @@ export interface GenerateResponse {
   };
   pedagogical_scorecard: Record<string, number>;
   suggestions: string[];
+  suggestions_source?: string;
   citations: Array<{ id: string; source: string }>;
   llm_scorecard?: Record<string, number> | null;
   llm_reasons?: Record<string, string> | null;
@@ -45,6 +47,7 @@ export interface RefineResponse {
   refinement_count: number;
   pedagogical_scorecard: Record<string, number>;
   suggestions: string[];
+  suggestions_source?: string;
   llm_scorecard?: Record<string, number> | null;
   llm_reasons?: Record<string, string> | null;
   llm_judge_available?: boolean;

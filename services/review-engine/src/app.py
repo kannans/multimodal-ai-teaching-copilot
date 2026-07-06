@@ -13,7 +13,7 @@ from src.dimensions import (
     sequencing,
 )
 from src.scoring import llm_judge
-from src.scoring.suggestions import build_suggestions
+from src.scoring.suggestions import build_suggestions as build_heuristic_suggestions
 
 
 class LessonPlanSection(BaseModel):
@@ -34,6 +34,7 @@ class ReviewRequest(BaseModel):
 class ReviewResponse(BaseModel):
     pedagogical_scorecard: dict[str, int]
     suggestions: list[str]
+    suggestions_source: str = "heuristic"
     llm_scorecard: Optional[dict[str, int]] = None
     llm_reasons: Optional[dict[str, str]] = None
     llm_judge_available: bool = False
@@ -67,9 +68,20 @@ def review(request: ReviewRequest) -> ReviewResponse:
     if request.include_llm_judge:
         judged = llm_judge.judge_plan(request.lesson_plan)
 
+    # Prefer plan-specific LLM suggestions; fall back to the rule-based tips
+    # when the judge is unavailable or returned nothing actionable.
+    suggestions_source = "heuristic"
+    suggestions = build_heuristic_suggestions(scorecard)
+    if judged:
+        llm_suggestions = llm_judge.build_suggestions(judged)
+        if llm_suggestions:
+            suggestions = llm_suggestions
+            suggestions_source = "llm"
+
     return ReviewResponse(
         pedagogical_scorecard=scorecard,
-        suggestions=build_suggestions(scorecard),
+        suggestions=suggestions,
+        suggestions_source=suggestions_source,
         llm_scorecard=judged["scores"] if judged else None,
         llm_reasons=judged["reasons"] if judged else None,
         llm_judge_available=llm_judge.judge_available(),
