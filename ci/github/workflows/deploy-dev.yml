@@ -1,3 +1,0 @@
-name: Deploy Dev (Template)
-trigger: manual
-notes: Use infra/scripts/plan.sh and infra/scripts/apply.sh in CI runner with AWS credentials.

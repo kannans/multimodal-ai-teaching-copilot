@@ -1,3 +1,0 @@
-name: Deploy Prod (Template)
-trigger: approval-gated
-notes: Production deployment requires approvers and change window.

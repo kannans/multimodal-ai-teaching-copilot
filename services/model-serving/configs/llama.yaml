@@ -1,3 +1,0 @@
-model: llama3.2
-provider: ollama
-endpoint: http://localhost:11434/v1

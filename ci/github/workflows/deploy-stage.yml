@@ -1,3 +1,0 @@
-name: Deploy Stage (Template)
-trigger: manual
-notes: Promote tested dev artifact to stage environment.
