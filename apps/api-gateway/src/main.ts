@@ -38,30 +38,7 @@ export function createApp(config?: Partial<GatewayConfig>) {
       }
 
       const generated = await generateRes.json();
-
-      const reviewRes = await fetch(`${reviewEngineUrl}/v1/review`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lesson_plan: generated.lesson_plan })
-      });
-
-      if (!reviewRes.ok) {
-        const text = await reviewRes.text();
-        return res.status(502).json({ error: 'Review failed', details: text });
-      }
-
-      const review = await reviewRes.json();
-
-      res.json({
-        lesson_plan: generated.lesson_plan,
-        citations: generated.citations,
-        pedagogical_scorecard: review.pedagogical_scorecard,
-        suggestions: review.suggestions,
-        suggestions_source: review.suggestions_source,
-        llm_scorecard: review.llm_scorecard,
-        llm_reasons: review.llm_reasons,
-        llm_judge_available: review.llm_judge_available
-      });
+      res.json(generated);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       res.status(500).json({ error: 'Gateway error', details: message });
@@ -132,31 +109,7 @@ export function createApp(config?: Partial<GatewayConfig>) {
       }
 
       const refined = await refineRes.json();
-
-      const reviewRes = await fetch(`${reviewEngineUrl}/v1/review`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lesson_plan: refined.lesson_plan })
-      });
-
-      if (!reviewRes.ok) {
-        const text = await reviewRes.text();
-        return res.status(502).json({ error: 'Review failed after refine', details: text });
-      }
-
-      const review = await reviewRes.json();
-      res.json({
-        lesson_plan: refined.lesson_plan,
-        notes: refined.notes,
-        conversation_id: refined.conversation_id,
-        refinement_count: refined.refinement_count,
-        pedagogical_scorecard: review.pedagogical_scorecard,
-        suggestions: review.suggestions,
-        suggestions_source: review.suggestions_source,
-        llm_scorecard: review.llm_scorecard,
-        llm_reasons: review.llm_reasons,
-        llm_judge_available: review.llm_judge_available
-      });
+      res.json(refined);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       res.status(500).json({ error: 'Gateway error', details: message });

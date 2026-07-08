@@ -84,7 +84,10 @@ export interface ResourceGenerationResponse {
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
-export async function reviewLessonPlan(payload: { lesson_plan: LessonPlan }): Promise<ReviewResponse> {
+export async function reviewLessonPlan(payload: {
+  lesson_plan: LessonPlan;
+  include_llm_judge?: boolean;
+}): Promise<ReviewResponse> {
   const response = await fetch(`${baseUrl}/v1/lesson-plans/review`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

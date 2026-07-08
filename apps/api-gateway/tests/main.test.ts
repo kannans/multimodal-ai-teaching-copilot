@@ -28,19 +28,13 @@ describe('api-gateway routes', () => {
     expect(response.body.service).toBe('api-gateway');
   });
 
-  it('generates lesson plan and merges review response', async () => {
+  it('generates lesson plan from orchestrator', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
         jsonResponse({
           lesson_plan: { title: 'Fractions', sections: [{ heading: 'Warm-up', content: 'Start recap' }] },
           citations: [{ id: 'CURR-1', source: 'sample.md' }]
-        })
-      )
-      .mockResolvedValueOnce(
-        jsonResponse({
-          pedagogical_scorecard: { objective_clarity: 8 },
-          suggestions: ['Add one differentiation strategy.']
         })
       );
 
@@ -62,8 +56,8 @@ describe('api-gateway routes', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.lesson_plan.title).toBe('Fractions');
-    expect(response.body.pedagogical_scorecard.objective_clarity).toBe(8);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(response.body.citations).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('returns 502 when generation upstream fails', async () => {
@@ -77,22 +71,14 @@ describe('api-gateway routes', () => {
   });
 
   it('refines lesson and includes conversation metadata', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
-        jsonResponse({
-          lesson_plan: { title: 'Fractions', sections: [{ heading: 'Refinement Update', content: 'Teacher requested update' }] },
-          notes: ['Refinement appended'],
-          conversation_id: 'conv-1',
-          refinement_count: 2
-        })
-      )
-      .mockResolvedValueOnce(
-        jsonResponse({
-          pedagogical_scorecard: { sequencing: 9 },
-          suggestions: ['Keep progression explicit.']
-        })
-      );
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      jsonResponse({
+        lesson_plan: { title: 'Fractions', sections: [{ heading: 'Refinement Update', content: 'Teacher requested update' }] },
+        notes: ['Refinement appended'],
+        conversation_id: 'conv-1',
+        refinement_count: 2
+      })
+    );
 
     vi.stubGlobal('fetch', fetchMock);
 
@@ -106,7 +92,7 @@ describe('api-gateway routes', () => {
     expect(response.status).toBe(200);
     expect(response.body.conversation_id).toBe('conv-1');
     expect(response.body.refinement_count).toBe(2);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('proxies conversation history', async () => {

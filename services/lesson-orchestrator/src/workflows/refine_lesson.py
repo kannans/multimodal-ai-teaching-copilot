@@ -15,7 +15,7 @@ def refine_lesson(request: RefineRequest) -> RefineResponse:
 
     return RefineResponse(
         lesson_plan=updated_plan,
-        notes=["Refinement appended", "Re-run pedagogical review after refinement"],
+        notes=["Refinement integrated into lesson plan", "Re-run pedagogical review after refinement"],
         conversation_id=conversation_id,
         refinement_count=len(history),
     )

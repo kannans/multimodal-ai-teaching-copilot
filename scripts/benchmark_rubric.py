@@ -61,7 +61,11 @@ def run_rubric_benchmark(base_url: str) -> dict:
             "language": "en",
         }
         generated = post_json(f"{base_url}/v1/lesson-plans/generate", payload)
-        scorecard = generated.get("pedagogical_scorecard", {})
+        reviewed = post_json(
+            f"{base_url}/v1/lesson-plans/review",
+            {"lesson_plan": generated["lesson_plan"], "include_llm_judge": False},
+        )
+        scorecard = reviewed.get("pedagogical_scorecard", {})
         row = {
             "subject": subject,
             "grade_level": grade,
