@@ -149,7 +149,7 @@ start_all() {
 
   wait_for_url "http://127.0.0.1:$GATEWAY_PORT/health" "api-gateway"
 
-  nohup bash -c "VITE_API_BASE_URL=http://127.0.0.1:$GATEWAY_PORT npm --workspace apps/teacher-dashboard run dev" > "$LOG_DIR/dashboard.log" 2>&1 &
+  nohup bash -c "VITE_API_BASE_URL=http://127.0.0.1:$GATEWAY_PORT npm --workspace apps/teacher-dashboard run dev < /dev/null" > "$LOG_DIR/dashboard.log" 2>&1 &
   record_pid "$!"
   echo "  started teacher-dashboard (:$DASHBOARD_PORT)"
 

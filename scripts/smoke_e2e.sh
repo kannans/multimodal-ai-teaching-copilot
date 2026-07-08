@@ -17,7 +17,7 @@ GENERATE_RESPONSE=$(curl -sS -X POST "$BASE_URL/v1/lesson-plans/generate" \
   -H 'Content-Type: application/json' \
   -d "$GENERATE_PAYLOAD")
 
-echo "$GENERATE_RESPONSE" | jq '.lesson_plan.title, .pedagogical_scorecard' >/dev/null
+echo "$GENERATE_RESPONSE" | jq '.lesson_plan.title, .citations' >/dev/null
 
 LESSON_PLAN=$(echo "$GENERATE_RESPONSE" | jq '.lesson_plan')
 
@@ -30,7 +30,7 @@ REFINE_RESPONSE=$(jq -n \
     -H 'Content-Type: application/json' \
     -d @-)
 
-echo "$REFINE_RESPONSE" | jq '.lesson_plan.sections[-1].heading, .pedagogical_scorecard' >/dev/null
+echo "$REFINE_RESPONSE" | jq '.lesson_plan.sections[-1].heading, .conversation_id' >/dev/null
 
 printf '[3/3] Voice transcription...\n'
 VOICE_RESPONSE=$(curl -sS -X POST "$BASE_URL/v1/voice/transcribe" \

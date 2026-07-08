@@ -1,6 +1,28 @@
+from typing import Optional
+
 from src.domain.models import LessonPlan, LessonPlanSection, LessonRequest
 
 REFINEMENT_META_HEADING = "refinement update"
+
+FAST_REFINEMENT_KEYWORDS = (
+    "collaborative",
+    "group",
+    "peer",
+    "interactive",
+    "hands-on",
+    "activity",
+    "differentiat",
+    "scaffold",
+    "extension",
+    "mixed-ability",
+    "unique needs",
+    "capabilities",
+)
+
+
+def supports_heuristic_refinement(refinement_input: str) -> bool:
+    lower = refinement_input.strip().lower()
+    return any(keyword in lower for keyword in FAST_REFINEMENT_KEYWORDS)
 
 
 def _strip_meta_sections(plan: LessonPlan) -> LessonPlan:
@@ -13,7 +35,7 @@ def _strip_meta_sections(plan: LessonPlan) -> LessonPlan:
     return cleaned
 
 
-def _find_section_index(plan: LessonPlan, *headings: str) -> int | None:
+def _find_section_index(plan: LessonPlan, *headings: str) -> Optional[int]:
     targets = {heading.lower() for heading in headings}
     for index, section in enumerate(plan.sections):
         if section.heading.strip().lower() in targets:
