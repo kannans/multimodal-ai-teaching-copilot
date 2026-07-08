@@ -242,6 +242,14 @@ function LessonPlanPreview({ plan }: { plan: LessonPlan }) {
   );
 }
 
+function averageScore(scorecard: Record<string, number>): number {
+  const values = Object.values(scorecard);
+  if (!values.length) {
+    return 0;
+  }
+  return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
+}
+
 function ScorecardPanel({
   scorecard,
   suggestions,
@@ -259,8 +267,26 @@ function ScorecardPanel({
   llmReasons?: Record<string, string> | null;
   llmJudgeAvailable?: boolean;
 }) {
+  const overall = averageScore(scorecard);
+  const previousOverall = previousScorecard ? averageScore(previousScorecard) : null;
+  const overallDelta = previousOverall !== null ? overall - previousOverall : null;
+
   return (
     <>
+      {previousScorecard ? (
+        <p className="score-summary" aria-live="polite">
+          Overall score: <strong>{overall}/10</strong>
+          <span className="score-was"> (was {previousOverall}/10)</span>
+          {overallDelta !== null && overallDelta !== 0 ? (
+            <span className={`delta ${overallDelta > 0 ? 'delta-up' : 'delta-down'}`}>
+              {' '}
+              {overallDelta > 0 ? '▲' : '▼'} {Math.abs(overallDelta)}
+            </span>
+          ) : overallDelta === 0 ? (
+            <span className="score-unchanged"> · unchanged</span>
+          ) : null}
+        </p>
+      ) : null}
       <h3>Pedagogical Scorecard (heuristic)</h3>
       <div className="grid">
         {Object.entries(scorecard).map(([dimension, score]) => {
@@ -271,11 +297,14 @@ function ScorecardPanel({
               <strong>{dimension.replace(/_/g, ' ')}</strong>
               <div>
                 {score}/10
+                {previous !== undefined ? <span className="score-was"> (was {previous})</span> : null}
                 {delta !== null && delta !== 0 ? (
                   <span className={`delta ${delta > 0 ? 'delta-up' : 'delta-down'}`}>
                     {' '}
                     {delta > 0 ? '▲' : '▼'} {Math.abs(delta)}
                   </span>
+                ) : delta === 0 && previous !== undefined ? (
+                  <span className="score-unchanged"> · same</span>
                 ) : null}
               </div>
             </div>
@@ -603,9 +632,10 @@ export default function App() {
       return;
     }
 
+    const priorScorecard = reviewResult?.pedagogical_scorecard ?? null;
+
     setRefineLoading(true);
     setError(null);
-    resetReviewState();
 
     try {
       const refined = await refineLessonPlan({
@@ -616,11 +646,26 @@ export default function App() {
 
       setConversationId(refined.conversation_id);
       setRefinementCount(refined.refinement_count);
-      applyPlanUpdate(refined.lesson_plan);
+      const updatedPlan = applyPlanUpdate(refined.lesson_plan);
       setRefinementInput('');
 
       const historyPayload = await fetchConversationHistory(refined.conversation_id);
       setHistory(historyPayload.history);
+
+      const response = await reviewLessonPlan({
+        lesson_plan: updatedPlan,
+        include_llm_judge: false
+      });
+      setPreviousScorecard(priorScorecard);
+      setReviewResult({
+        pedagogical_scorecard: response.pedagogical_scorecard,
+        suggestions: response.suggestions,
+        suggestions_source: response.suggestions_source,
+        llm_scorecard: null,
+        llm_reasons: null,
+        llm_judge_available: response.llm_judge_available
+      });
+      setReviewPanelOpen(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
@@ -876,7 +921,9 @@ export default function App() {
                   </button>
                 ) : null}
                 {!reviewResult ? (
-                  <span className="evaluate-hint">Review is on-demand — evaluate when you are ready.</span>
+                  <span className="evaluate-hint">
+                    Review is on-demand — scores update automatically after each refinement.
+                  </span>
                 ) : null}
               </div>
 

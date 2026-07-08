@@ -642,6 +642,25 @@ button:disabled {
   color: var(--danger);
 }
 
+.score-summary {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f4f8fb;
+  font-size: 0.95rem;
+}
+
+.score-was {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.score-unchanged {
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
 .llm-score {
   border-left-color: #6a4c93;
 }
