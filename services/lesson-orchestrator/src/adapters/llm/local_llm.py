@@ -1,13 +1,85 @@
 from src.domain.models import LessonPlan, LessonPlanSection, LessonRequest
 
+REFINEMENT_META_HEADING = "refinement update"
+
+
+def _strip_meta_sections(plan: LessonPlan) -> LessonPlan:
+    cleaned = plan.model_copy(deep=True)
+    cleaned.sections = [
+        section
+        for section in cleaned.sections
+        if section.heading.strip().lower() != REFINEMENT_META_HEADING
+    ]
+    return cleaned
+
+
+def _find_section_index(plan: LessonPlan, *headings: str) -> int | None:
+    targets = {heading.lower() for heading in headings}
+    for index, section in enumerate(plan.sections):
+        if section.heading.strip().lower() in targets:
+            return index
+    return None
+
+
+def _insert_before_assessment(plan: LessonPlan, section: LessonPlanSection) -> None:
+    assessment_index = _find_section_index(plan, "assessment", "assessment and closure")
+    if assessment_index is None:
+        plan.sections.append(section)
+        return
+    plan.sections.insert(assessment_index, section)
+
 
 def refine_plan(lesson_plan: LessonPlan, refinement_input: str) -> LessonPlan:
-    updated = lesson_plan.model_copy(deep=True)
-    updated.sections.append(
-        LessonPlanSection(
-            heading="Refinement Update",
-            content=f"Teacher requested: {refinement_input}",
+    updated = _strip_meta_sections(lesson_plan)
+    request = refinement_input.strip()
+    lower = request.lower()
+
+    if any(
+        keyword in lower
+        for keyword in ("collaborative", "group", "peer", "interactive", "hands-on", "activity")
+    ):
+        section = LessonPlanSection(
+            heading="Collaborative Classroom Activity",
+            content=(
+                "Students work in small groups to apply the lesson concept through a shared task. "
+                f"Teacher guidance: {request}"
+            ),
         )
+        existing = _find_section_index(updated, "collaborative classroom activity")
+        if existing is not None:
+            updated.sections[existing] = section
+        else:
+            _insert_before_assessment(updated, section)
+        return updated
+
+    if any(
+        keyword in lower
+        for keyword in ("differentiat", "scaffold", "extension", "mixed-ability", "unique needs", "capabilities")
+    ):
+        section = LessonPlanSection(
+            heading="Differentiation",
+            content=(
+                "Provide scaffolds for learners who need support, core practice for on-level students, "
+                f"and an extension task for advanced learners. {request}"
+            ),
+        )
+        existing = _find_section_index(updated, "differentiation")
+        if existing is not None:
+            updated.sections[existing] = section
+        else:
+            _insert_before_assessment(updated, section)
+        return updated
+
+    core_index = _find_section_index(updated, "core teaching", "instruction", "main activity")
+    if core_index is not None:
+        updated.sections[core_index].content = (
+            f"{updated.sections[core_index].content.rstrip()}\n\nTeacher refinement: {request}"
+        )
+        return updated
+
+    _insert_before_assessment(
+        updated,
+        LessonPlanSection(heading="Instructional Enhancement", content=request),
     )
     return updated
 

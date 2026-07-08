@@ -106,14 +106,7 @@ def refine_plan(lesson_plan: LessonPlan, refinement_input: str) -> LessonPlan:
         if plan and plan.sections:
             return plan
 
-    updated = lesson_plan.model_copy(deep=True)
-    updated.sections.append(
-        LessonPlanSection(
-            heading="Refinement Update",
-            content=f"Teacher requested: {refinement_input}",
-        )
-    )
-    return updated
+    return local_llm.refine_plan(lesson_plan, refinement_input)
 
 
 def generate_resources(lesson_plan: LessonPlan, resource_types: list[str]) -> list[dict[str, str]]:
