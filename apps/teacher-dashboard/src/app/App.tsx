@@ -16,6 +16,7 @@ import '../styles/app.css';
 
 type ViewState = 'landing' | 'generating' | 'workspace';
 type LandingMode = 'choose' | 'generate' | 'import';
+type DocumentMode = 'edit' | 'preview';
 
 const defaultRequest: LessonRequest = {
   subject: 'Mathematics',
@@ -26,6 +27,13 @@ const defaultRequest: LessonRequest = {
   language: 'en',
   reference_material_text: ''
 };
+
+function parseLearningObjectives(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
 
 function isMetaSection(heading: string): boolean {
   return heading.trim().toLowerCase() === 'refinement update';
@@ -75,6 +83,22 @@ function parseLessonPlanMarkdown(title: string, raw: string): LessonPlan {
       return { heading, content };
     })
   };
+}
+
+function markdownToLessonPlan(raw: string, fallbackTitle: string): LessonPlan {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { title: fallbackTitle, sections: [] };
+  }
+
+  const titleMatch = trimmed.match(/^#\s+(.+?)(?:\r?\n|$)/);
+  if (titleMatch) {
+    const title = titleMatch[1].trim();
+    const body = trimmed.slice(titleMatch[0].length).trim();
+    return parseLessonPlanMarkdown(title, body);
+  }
+
+  return parseLessonPlanMarkdown(fallbackTitle, trimmed);
 }
 
 type ContentBlock =
@@ -199,6 +223,25 @@ function LessonSectionContent({ content }: { content: string }) {
   );
 }
 
+function LessonPlanPreview({ plan }: { plan: LessonPlan }) {
+  const sections = sanitizeLessonPlan(plan).sections;
+
+  if (!sections.length) {
+    return <p className="empty-hint">No sections to preview yet.</p>;
+  }
+
+  return (
+    <div className="document-preview">
+      {sections.map((section, sectionIndex) => (
+        <section className="plan-section" key={`${section.heading}-${sectionIndex}`}>
+          <h3 className="plan-section-heading">{section.heading}</h3>
+          <LessonSectionContent content={section.content} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function ScorecardPanel({
   scorecard,
   suggestions,
@@ -285,12 +328,17 @@ export default function App() {
   const [landingMode, setLandingMode] = useState<LandingMode>('choose');
 
   const [request, setRequest] = useState<LessonRequest>(defaultRequest);
+  const [learningObjectivesInput, setLearningObjectivesInput] = useState(
+    defaultRequest.learning_objectives.join(', ')
+  );
   const [importTitle, setImportTitle] = useState('Grade 6 Fractions — Teacher Draft');
   const [importDraft, setImportDraft] = useState(
     '## Learning Objectives\nStudents will compare fractions using visual models.\n\n## Core Teaching\nGuided practice with fraction strips.\n\n## Assessment\nExit ticket with three aligned questions.'
   );
 
-  const [lessonPlan, setLessonPlan] = useState<LessonPlan | null>(null);
+  const [currentPlan, setCurrentPlan] = useState<LessonPlan | null>(null);
+  const [planMarkdown, setPlanMarkdown] = useState('');
+  const [documentMode, setDocumentMode] = useState<DocumentMode>('edit');
   const [citations, setCitations] = useState<Array<{ id: string; source: string }>>([]);
 
   const [reviewLoading, setReviewLoading] = useState(false);
@@ -331,8 +379,16 @@ export default function App() {
     setReviewPanelOpen(false);
   }
 
+  function applyPlanUpdate(plan: LessonPlan) {
+    const cleanPlan = sanitizeLessonPlan(plan);
+    setCurrentPlan(cleanPlan);
+    setPlanMarkdown(lessonPlanToMarkdown(cleanPlan));
+    return cleanPlan;
+  }
+
   function enterWorkspace(plan: LessonPlan, planCitations: Array<{ id: string; source: string }> = []) {
-    setLessonPlan(sanitizeLessonPlan(plan));
+    applyPlanUpdate(plan);
+    setDocumentMode('edit');
     setCitations(planCitations);
     resetReviewState();
     setResources([]);
@@ -340,6 +396,15 @@ export default function App() {
     setRefinementCount(0);
     setHistory([]);
     setViewState('workspace');
+  }
+
+  function handlePlanMarkdownChange(event: ChangeEvent<HTMLTextAreaElement>) {
+    const value = event.target.value;
+    setPlanMarkdown(value);
+    setCurrentPlan(sanitizeLessonPlan(markdownToLessonPlan(value, currentPlan?.title ?? 'Lesson Plan')));
+    if (reviewResult) {
+      resetReviewState();
+    }
   }
 
   function returnToLanding() {
@@ -485,7 +550,10 @@ export default function App() {
       });
       setWorkflowSummary(`${workflow.intent} | ${workflow.constraints.join('; ')}`);
 
-      const response = await generateLessonPlan(request);
+      const response = await generateLessonPlan({
+        ...request,
+        learning_objectives: parseLearningObjectives(learningObjectivesInput)
+      });
       enterWorkspace(response.lesson_plan, response.citations);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
@@ -503,7 +571,7 @@ export default function App() {
   }
 
   async function onEvaluateQuality() {
-    if (!lessonPlan) {
+    if (!currentPlan) {
       return;
     }
 
@@ -511,7 +579,7 @@ export default function App() {
     setError(null);
 
     try {
-      const response = await reviewLessonPlan({ lesson_plan: lessonPlan });
+      const response = await reviewLessonPlan({ lesson_plan: currentPlan });
       setPreviousScorecard(reviewResult?.pedagogical_scorecard ?? null);
       setReviewResult({
         pedagogical_scorecard: response.pedagogical_scorecard,
@@ -531,24 +599,25 @@ export default function App() {
 
   async function onRefineSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!lessonPlan || !refinementInput.trim()) {
+    if (!currentPlan || !refinementInput.trim()) {
       return;
     }
 
     setRefineLoading(true);
     setError(null);
+    resetReviewState();
 
     try {
       const refined = await refineLessonPlan({
-        lesson_plan: lessonPlan,
+        lesson_plan: currentPlan,
         refinement_input: refinementInput,
         conversation_id: conversationId || undefined
       });
 
       setConversationId(refined.conversation_id);
       setRefinementCount(refined.refinement_count);
-      setLessonPlan(sanitizeLessonPlan(refined.lesson_plan));
-      resetReviewState();
+      applyPlanUpdate(refined.lesson_plan);
+      setRefinementInput('');
 
       const historyPayload = await fetchConversationHistory(refined.conversation_id);
       setHistory(historyPayload.history);
@@ -559,9 +628,8 @@ export default function App() {
     }
   }
 
-  async function onGenerateResources(event: FormEvent) {
-    event.preventDefault();
-    if (!lessonPlan) {
+  async function onGenerateResources() {
+    if (!currentPlan) {
       return;
     }
 
@@ -570,7 +638,7 @@ export default function App() {
 
     try {
       const payload = await generateTeachingResources({
-        lesson_plan: lessonPlan,
+        lesson_plan: currentPlan,
         resource_types: ['quiz', 'activity', 'worksheet']
       });
       setResources(payload.resources);
@@ -675,16 +743,8 @@ export default function App() {
                 Learning objectives (comma separated)
                 <textarea
                   rows={3}
-                  value={request.learning_objectives.join(', ')}
-                  onChange={(e) =>
-                    setRequest({
-                      ...request,
-                      learning_objectives: e.target.value
-                        .split(',')
-                        .map((item) => item.trim())
-                        .filter(Boolean)
-                    })
-                  }
+                  value={learningObjectivesInput}
+                  onChange={(e) => setLearningObjectivesInput(e.target.value)}
                 />
               </label>
 
@@ -734,42 +794,78 @@ export default function App() {
         </section>
       ) : null}
 
-      {viewState === 'workspace' && lessonPlan ? (
+      {viewState === 'workspace' && currentPlan ? (
         <section className={`workspace ${reviewPanelOpen ? 'workspace-with-panel' : ''}`}>
           <div className="workspace-main">
             <article className="card document-panel" id="lesson-output">
               <div className="lesson-header">
-                <h2>{lessonPlan.title}</h2>
+                <h2>{currentPlan.title}</h2>
                 <div className="lesson-actions">
                   {speaking ? (
-                    <button type="button" className="ghost" onClick={stopSpeaking}>
+                    <button type="button" className="ghost" onClick={stopSpeaking} disabled={refineLoading}>
                       Stop Reading
                     </button>
                   ) : (
-                    <button type="button" className="ghost" onClick={() => speakLessonPlan(lessonPlan)}>
+                    <button
+                      type="button"
+                      className="ghost"
+                      onClick={() => speakLessonPlan(currentPlan)}
+                      disabled={refineLoading}
+                    >
                       Read Aloud
                     </button>
                   )}
-                  <button type="button" className="ghost" onClick={() => downloadLessonPlan(lessonPlan)}>
+                  <button
+                    type="button"
+                    className={`ghost ${documentMode === 'preview' ? 'ghost-active' : ''}`}
+                    onClick={() => setDocumentMode(documentMode === 'preview' ? 'edit' : 'preview')}
+                    disabled={refineLoading}
+                    aria-pressed={documentMode === 'preview'}
+                  >
+                    {documentMode === 'preview' ? 'Edit' : 'Preview'}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() => downloadLessonPlan(currentPlan)}
+                    disabled={refineLoading}
+                  >
                     Export .md
                   </button>
                 </div>
               </div>
 
-              <div className="document-body">
-                {sanitizeLessonPlan(lessonPlan).sections.map((section, sectionIndex) => (
-                  <section className="plan-section" key={`${section.heading}-${sectionIndex}`}>
-                    <h3 className="plan-section-heading">{section.heading}</h3>
-                    <LessonSectionContent content={section.content} />
-                  </section>
-                ))}
-              </div>
+              {documentMode === 'edit' ? (
+                <label className="plan-editor-label">
+                  <span className="plan-editor-hint">
+                    Edit your lesson plan directly. Use <code>#</code> for the title and <code>##</code> for section
+                    headings.
+                  </span>
+                  <textarea
+                    className="plan-editor"
+                    value={planMarkdown}
+                    onChange={handlePlanMarkdownChange}
+                    disabled={refineLoading}
+                    rows={24}
+                    aria-label="Lesson plan document"
+                    spellCheck
+                  />
+                </label>
+              ) : (
+                <LessonPlanPreview plan={currentPlan} />
+              )}
+
+              {refineLoading ? (
+                <p className="plan-updating-hint" aria-live="polite">
+                  AI is updating your plan — document editing is temporarily locked.
+                </p>
+              ) : null}
 
               <div className="evaluate-row">
                 <button
                   type="button"
                   className="evaluate-btn"
-                  disabled={reviewLoading}
+                  disabled={reviewLoading || refineLoading}
                   onClick={() => void onEvaluateQuality()}
                 >
                   {reviewLoading ? 'Evaluating…' : 'Evaluate Pedagogical Quality'}
@@ -779,11 +875,9 @@ export default function App() {
                     Show Evaluation
                   </button>
                 ) : null}
-                {reviewResult ? (
-                  <span className="stale-badge">Re-evaluate after refinements</span>
-                ) : (
+                {!reviewResult ? (
                   <span className="evaluate-hint">Review is on-demand — evaluate when you are ready.</span>
-                )}
+                ) : null}
               </div>
 
               {citations.length ? (
@@ -800,7 +894,7 @@ export default function App() {
               ) : null}
             </article>
 
-            <form className="card refinement-panel" onSubmit={onRefineSubmit}>
+            <form className={`card refinement-panel ${refineLoading ? 'is-loading' : ''}`} onSubmit={onRefineSubmit}>
               <h3>Refine with Text or Voice</h3>
               <p className="refinement-hint">
                 Describe how you would like to improve this plan. Use the microphone to speak your request.
@@ -813,13 +907,14 @@ export default function App() {
                     rows={3}
                     value={refinementInput}
                     onChange={(e) => setRefinementInput(e.target.value)}
+                    disabled={refineLoading}
                     placeholder="e.g. Add a collaborative group activity for the middle section."
                   />
                 </label>
                 <button
                   type="button"
                   className={`mic-btn ${recording ? 'mic-btn-recording' : ''}`}
-                  disabled={audioTranscribing}
+                  disabled={audioTranscribing || refineLoading}
                   onClick={toggleRecording}
                   aria-label={recording ? 'Stop recording' : 'Record voice refinement'}
                   title={recording ? 'Stop recording' : 'Record voice refinement'}
@@ -838,7 +933,7 @@ export default function App() {
 
               <div className="refinement-actions">
                 <button disabled={refineLoading || !refinementInput.trim()} type="submit">
-                  {refineLoading ? 'Applying refinement…' : 'Apply Refinement'}
+                  {refineLoading ? 'AI is updating your plan…' : 'Apply Refinement'}
                 </button>
               </div>
 
@@ -861,21 +956,37 @@ export default function App() {
               )}
             </form>
 
-            <form className="card resources-panel" onSubmit={onGenerateResources}>
+            <div className="card resources-panel">
               <h3>Teaching Resources</h3>
-              <button disabled={resourceLoading} type="submit">
+              <p className="refinement-hint">
+                Generate supplementary quiz, activity, and worksheet materials. These appear separately and do not
+                modify your lesson plan.
+              </p>
+              <button
+                type="button"
+                disabled={resourceLoading || refineLoading}
+                onClick={() => void onGenerateResources()}
+              >
                 {resourceLoading ? 'Generating resources…' : 'Generate Quiz, Activity & Worksheet'}
               </button>
-              {resources.length ? (
-                <ul className="resource-list">
+            </div>
+
+            {resources.length ? (
+              <section className="card generated-resources-panel" aria-label="Generated resources">
+                <h3>Generated Resources</h3>
+                <p className="generated-resources-intro">
+                  Supplementary materials based on your current lesson plan.
+                </p>
+                <div className="resource-cards">
                   {resources.map((item, index) => (
-                    <li key={`${item.type}-${index}`}>
-                      <strong>{item.type}:</strong> {item.content}
-                    </li>
+                    <article className="resource-card" key={`${item.type}-${index}`}>
+                      <span className="resource-type">{item.type}</span>
+                      <p>{item.content}</p>
+                    </article>
                   ))}
-                </ul>
-              ) : null}
-            </form>
+                </div>
+              </section>
+            ) : null}
           </div>
 
           {reviewPanelOpen && reviewResult ? (

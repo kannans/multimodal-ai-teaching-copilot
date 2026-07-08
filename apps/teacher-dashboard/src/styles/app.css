@@ -215,15 +215,80 @@ body {
   margin-bottom: 16px;
 }
 
-.document-body .plan-section {
+.plan-editor-label {
+  display: block;
+  margin: 0;
+  font-weight: 400;
+}
+
+.plan-editor-hint {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.plan-editor-hint code {
+  font-size: 0.85em;
+  padding: 1px 5px;
+  background: #f0f4fa;
+  border-radius: 4px;
+}
+
+.plan-editor {
+  min-height: 420px;
+  font-family: 'Source Code Pro', 'Consolas', monospace;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  resize: vertical;
+  color: #2d3748;
+}
+
+.plan-editor:disabled {
+  background: #f4f7fb;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.plan-updating-hint {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 10px;
+}
+
+.refinement-panel.is-loading {
+  opacity: 0.92;
+}
+
+.document-preview {
+  min-height: 420px;
+  padding: 4px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.document-preview .plan-section {
   margin-bottom: 28px;
+  padding: 0 16px;
 }
 
-.document-body .plan-section:last-child {
+.document-preview .plan-section:first-child {
+  padding-top: 16px;
+}
+
+.document-preview .plan-section:last-child {
   margin-bottom: 0;
+  padding-bottom: 16px;
 }
 
-.document-body .plan-section-heading {
+.document-preview .plan-section-heading {
   margin: 0 0 10px;
   font-size: 1.05rem;
   font-weight: 700;
@@ -231,11 +296,11 @@ body {
   letter-spacing: 0.01em;
 }
 
-.document-body .section-content {
+.document-preview .section-content {
   padding-left: 2px;
 }
 
-.document-body .plan-subheading {
+.document-preview .plan-subheading {
   margin: 18px 0 8px;
   font-size: 0.98rem;
   font-weight: 700;
@@ -243,38 +308,44 @@ body {
   line-height: 1.35;
 }
 
-.document-body .plan-subheading:first-child {
+.document-preview .plan-subheading:first-child {
   margin-top: 0;
 }
 
-.document-body .plan-paragraph {
+.document-preview .plan-paragraph {
   margin: 0 0 12px;
   line-height: 1.65;
   color: #2d3748;
+  white-space: pre-wrap;
 }
 
-.document-body .plan-paragraph:last-child {
+.document-preview .plan-paragraph:last-child {
   margin-bottom: 0;
 }
 
-.document-body .plan-list {
+.document-preview .plan-list {
   margin: 0 0 14px;
   padding-left: 1.35rem;
   line-height: 1.65;
   color: #2d3748;
 }
 
-.document-body .plan-list li {
+.document-preview .plan-list li {
   margin-bottom: 6px;
 }
 
-.document-body .plan-list li:last-child {
+.document-preview .plan-list li:last-child {
   margin-bottom: 0;
 }
 
-.document-body strong {
+.document-preview strong {
   font-weight: 700;
   color: #1a365d;
+}
+
+button.ghost.ghost-active {
+  background: var(--accent);
+  color: #fff;
 }
 
 .evaluate-row {
@@ -421,7 +492,7 @@ body {
 }
 
 .resources-panel h3 {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 
 .resources-panel button {
@@ -429,14 +500,49 @@ body {
   padding: 10px 20px;
 }
 
-.resource-list {
-  margin: 16px 0 0;
-  padding-left: 20px;
+.generated-resources-panel {
+  background: #f0f7f4;
+  border: 1px solid #b8d4c8;
+  border-left: 4px solid var(--success);
 }
 
-.resource-list li {
+.generated-resources-panel h3 {
+  margin: 0 0 6px;
+  color: var(--success);
+}
+
+.generated-resources-intro {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.resource-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.resource-card {
+  background: #fff;
+  border: 1px solid #d0e4db;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.resource-card p {
+  margin: 0;
+  line-height: 1.55;
+  color: #2d3748;
+}
+
+.resource-type {
+  display: inline-block;
   margin-bottom: 8px;
-  line-height: 1.5;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--success);
 }
 
 /* ── Shared ── */
