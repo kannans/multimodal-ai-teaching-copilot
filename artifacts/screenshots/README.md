@@ -1,11 +1,20 @@
 # Dashboard Screenshots
 
-Place viva demo screenshots here:
+Fresh captures for the Mid-Semester Viva deck:
 
-- `01-generate-lesson.png` — lesson request form and generated plan
-- `02-pedagogical-scorecard.png` — seven-dimension scorecard and suggestions
-- `03-refinement-history.png` — refinement input and conversation history
-- `04-teaching-resources.png` — quiz/activity/worksheet outputs
-- `05-voice-simulator.png` — voice transcript to refinement flow
+```bash
+make start
+node scripts/capture_viva_screenshots.mjs
+python3 scripts/build_mid_semester_viva_pptx.py
+```
 
-Capture after starting all services (`make gateway`, `make dashboard`, etc.).
+Files:
+
+- `00-landing-choices.png` — landing page choice cards
+- `01-generate-form.png` — generate lesson form
+- `01-generate-lesson.png` — workspace with generated plan + citations
+- `02-pedagogical-scorecard.png` — evaluation panel (heuristic + LLM judge)
+- `03-refinement-history.png` — refinement with score deltas
+- `04-teaching-resources.png` — quiz / activity / worksheet outputs
+
+Used by `docs/submissions/Mid-Semester-Viva.pptx`.
