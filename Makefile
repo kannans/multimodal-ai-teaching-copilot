@@ -57,3 +57,11 @@ test-python:
 	cd services/lesson-orchestrator && python3 -m pytest tests/ -q
 	cd services/review-engine && python3 -m pytest tests/ -q
 	cd services/voice-runtime && python3 -m pytest tests/ -q
+
+viva-screenshots:
+	node scripts/capture_viva_screenshots.mjs
+
+viva-deck:
+	python3 scripts/build_mid_semester_viva_pptx.py
+
+viva-assets: viva-screenshots viva-deck
