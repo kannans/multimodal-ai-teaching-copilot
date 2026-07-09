@@ -1,132 +1,287 @@
-# Viva Demo Script
+# Viva Demo Script (Final Implementation)
+
+> **Supersedes:** abstract-outline demo script (2026 H1).  
+> **Aligns with:** `docs/new_Abstract-viva_ts.md` objectives, but reflects the **built prototype** (unified workspace, on-demand review, score deltas after refinement).
 
 ## Duration
 
-15 minutes demo + 10 minutes Q&A reference material.
+- **Live demo:** 12–15 minutes  
+- **Q&A reference:** 10 minutes  
+- **Architecture / metrics slides:** 3–5 minutes (can overlap with demo)
 
-## Pre-flight checklist (10 minutes before viva)
+For a **15-minute total slot** (slides + demo), use the condensed flow in `docs/dissertation/viva-speaker-notes-15min.md`.
 
-1. Build RAG index:
-   ```bash
-   make rag-index
-   ```
-2. Configure environment:
-   ```bash
-   cp .env.example .env
-   # Optional for real generation:
-   # LLM_PROVIDER=ollama
-   ```
-3. Start Ollama (optional):
-   ```bash
-   ollama serve
-   ollama pull llama3.2
-   ```
-4. Start services in separate terminals:
-   ```bash
-   make orchestrator
-   make review
-   make voice
-   make gateway
-   make dashboard
-   ```
-5. Verify health:
-   ```bash
-   BASE_URL=http://localhost:8000 ./scripts/smoke_e2e.sh
-   ```
+---
 
-## Demo flow
+## Pre-flight checklist (15 minutes before viva)
 
-### Step 1 — Problem framing (1 min)
+### 1. Environment
 
-Explain manual lesson planning burden and goal of multimodal AI assistance (reference `docs/actualabstract.md`).
+```bash
+cp .env.example .env   # if not already done
+```
 
-### Step 2 — Text-based generation (4 min)
+Verify `.env`:
 
-1. Open dashboard: `http://localhost:5173`
-2. Enter:
-   - Subject: Mathematics
-   - Grade: 6
-   - Topic: Fractions
-   - Duration: 45
-   - Objectives: Understand fractions; Solve simple fraction problems
-3. Click **Generate Lesson Plan**
-4. Show:
-   - Generated sections
-   - Pedagogical scorecard (7 dimensions)
-   - Suggestions
-   - RAG citations
+```env
+LLM_PROVIDER=ollama
+LLM_ENDPOINT=http://localhost:11434/v1
+LLM_MODEL=llama3.1:8b          # must match `ollama list`
+LLM_TIMEOUT_SECONDS=160
+```
 
-Talking point: gateway orchestrates orchestrator + review engine (`docs/architecture/app-servers-flow.md`).
+### 2. Ollama
 
-### Step 3 — Voice-assisted refinement path (3 min)
+```bash
+ollama serve                   # separate terminal, keep running
+ollama list                    # confirm llama3.1:8b is installed
+```
 
-1. In **Voice Input Simulator**, enter: "Please add a collaborative group activity"
-2. Click **Transcribe to Refinement**
-3. Click **Apply Refinement**
-4. Show updated plan and conversation history
+### 3. RAG index
 
-Talking point: voice runtime normalizes teacher intent into refinement text.
+```bash
+make rag-index
+```
 
-### Step 4 — Teaching resources (2 min)
+### 4. Start all services (one command)
 
-1. Click **Generate Teaching Resources**
-2. Show quiz, activity, worksheet outputs
+```bash
+make start
+make status                    # all 5 services OK, including dashboard :5173
+make verify                    # smoke e2e passes
+```
 
-### Step 5 — Evaluation evidence (3 min)
+### 5. Dry-run the demo once
 
-Open latest baseline artifact in `artifacts/benchmark-results/` and summarize:
+Use **Fractions / Grade 6** only — RAG corpus is aligned to this topic.
 
-- Latency P50/P95
-- BLEU/ROUGE/relevance means
-- Rubric consistency across topics
+| Step | Expected |
+|------|----------|
+| Generate lesson | Real Ollama content (not template glue text) |
+| Evaluate | Heuristic + **LLM-as-Judge** sections appear |
+| Refine (collaborative activity) | Fast update + score **deltas** (▲/▼) |
+| Generate resources | Quiz, activity, worksheet |
 
-### Step 6 — Architecture wrap-up (2 min)
+### 6. Tabs to keep open (backup)
 
-Walk through system-context and service boundaries (`docs/architecture/system-context.md`, `container-view.md`).
+- Dashboard: `http://localhost:5173`
+- `artifacts/benchmark-results/baseline-20260609-113322.md`
+- `artifacts/benchmark-results/ollama-20260706-092515.md`
+- `docs/architecture/app-servers-flow.md`
+- `docs/dissertation/methodology.md`
 
-## Expected outputs
+---
 
-- Lesson plan title includes Fractions + Grade 6
-- Scorecard contains all 7 dimensions (values typically 6–10)
-- At least one suggestion when any dimension < 8
-- Refinement increases section count or updates content
-- Resources list includes requested types
+## Demo flow (unified workspace UI)
+
+### Step 0 — Opening (1 min)
+
+**Say:** Teachers spend significant time on manual lesson planning. This copilot generates curriculum-grounded plans, scores pedagogical quality, supports voice refinement, and produces teaching resources — with the teacher in control at every step.
+
+**Pointer:** `docs/new_Abstract-viva_ts.md` Slides 3–4 (problem + objectives).
+
+---
+
+### Step 1 — Generate lesson plan (3–4 min)
+
+1. Open `http://localhost:5173`
+2. Choose **Generate New Lesson Plan**
+3. Enter:
+   - Subject: **Mathematics**
+   - Grade: **6**
+   - Topic: **Fractions**
+   - Duration: **45**
+   - Objectives: `Understand fractions, Solve simple fraction problems`
+4. Click **Generate Lesson Plan** (wait ~15–60 s on `llama3.1:8b`)
+
+**Show:**
+- Structured sections (Objectives, Warm-up, Core Teaching, Assessment)
+- **Citations** expander (RAG grounding)
+- Editable lesson document
+
+**Talking points:**
+- Gateway → Lesson Orchestrator → RAG retrieval → Ollama LLM
+- Hybrid RAG (BM25 + dense embeddings) in `services/rag-indexer`
+- See `docs/architecture/app-servers-flow.md`
+
+**Do NOT** expect scorecard yet — review is **on-demand** (UX design choice).
+
+---
+
+### Step 2 — Pedagogical evaluation (2–3 min)
+
+1. Click **Evaluate Pedagogical Quality** (wait ~30–90 s)
+
+**Show:**
+- **Heuristic scorecard** — 7 dimensions (explainable rules)
+- **LLM-as-Judge scorecard** — independent Ollama scoring + reasons
+- **Suggestions** (LLM or rule-based)
+
+**Talking points:**
+- Dual scoring: transparent heuristics + AI validation
+- Seven dimensions from abstract: objective clarity, curriculum alignment, Bloom's, engagement, assessment, inclusiveness, sequencing
+- Review Engine is a separate microservice (`services/review-engine`)
+
+---
+
+### Step 3 — Refinement with score comparison (2–3 min)
+
+1. In **Refine with Text or Voice**, enter:  
+   `Add a collaborative group activity for the middle section`
+2. Click **Apply Refinement**
+
+**Show:**
+- Plan updates (new Collaborative Classroom Activity section or core teaching change)
+- Evaluation panel opens automatically
+- **Overall score: X/10 (was Y/10) ▲**
+- Per-dimension **was** values and ▲/▼ deltas
+- Refinement session history
+
+**Important — explain to examiner:**
+- After **Apply Refinement** → **heuristic re-score only** (fast, ~1–2 s)
+- **LLM-as-Judge** appears only when you click **Evaluate** again
+- This split keeps refinement responsive while preserving deep evaluation on demand
+
+**Optional — voice:**
+- Click 🎤 next to refinement box → speak → **Apply Refinement**
+
+**Talking points:**
+- Voice Runtime (Whisper STT) → transcript → refinement loop
+- SQLite stores conversation history (`data/orchestrator.db`)
+- Fast-path heuristic refinement for common requests (`local_llm.py`)
+
+---
+
+### Step 4 — Teaching resources (1–2 min)
+
+1. Click **Generate Quiz, Activity & Worksheet**
+
+**Show:** Three resource types grounded in the current lesson plan.
+
+**Talking point:** Instructional alignment — same plan context drives quiz/activity/worksheet generation.
+
+---
+
+### Step 5 — Import path (optional, 1 min)
+
+If time permits:
+1. **Start New Session** → **Import & Evaluate Existing Plan**
+2. Paste a teacher-authored draft → enter workspace → **Evaluate**
+
+**Talking point:** Review engine works on **any** plan, not only AI-generated ones.
+
+---
+
+### Step 6 — Evaluation evidence (2–3 min)
+
+Switch to slides or terminal artifacts.
+
+**Local template baseline** (`baseline-20260609-113322.md`):
+- Generate P50: **5.51 ms** (circuit-breaker / offline fallback)
+- Relevance mean: **1.0**
+- Rubric avg: **7.01** across 10 cases
+
+**Ollama run** (`ollama-20260706-092515.md`, llama3.2):
+- Generate P50: **~10.8 s** (real inference cost)
+- BLEU: **0.0646**, ROUGE-L: **0.231**
+- Relevance: **0.84**
+
+**Other artifacts:**
+- `retrieval-comparison.json` — hybrid vs BM25
+- `judge-agreement.json` — heuristic vs LLM judge correlation
+- `stt-wer.json` — speech accuracy
+
+**Talking point:** Low BLEU with local provider is expected; Ollama improves lexical overlap while RAG maintains relevance.
+
+---
+
+### Step 7 — Architecture wrap-up (1–2 min)
+
+Walk through:
+- `docs/lesson_plan_generator.png`
+- `docs/architecture/app-servers-flow.md`
+- `libs/shared-contracts/openapi/copilot-api.yaml`
+
+**Say:** Five runtime components — React dashboard, Node gateway, three Python FastAPI services. Clean API contracts for future platform integration.
+
+---
+
+## Expected outputs (pass/fail)
+
+| Check | Pass criteria |
+|-------|----------------|
+| Generation | Title mentions Fractions + Grade 6; 4+ sections |
+| RAG | Citations list non-empty |
+| Evaluate | 7 heuristic dimensions + LLM judge (if Ollama up) |
+| Refine | Plan content changes; score deltas visible |
+| Resources | quiz + activity + worksheet returned |
+| Health | `make status` all OK |
+
+---
 
 ## Fallback plan
 
-| Issue | Action |
-| --- | --- |
-| Ollama unavailable | Set `LLM_PROVIDER=local`, restart orchestrator; explain adapter fallback design |
-| Gateway 502 | Check orchestrator/review URLs in `.env` |
-| Empty RAG citations | Run `make rag-index` and restart orchestrator |
-| Slow generation | Use local provider for predictable demo timing |
+| Issue | Action | What to tell examiner |
+|-------|--------|----------------------|
+| Ollama 404 | `ollama list` → fix `LLM_MODEL` in `.env` → `make restart` | Model adapter + circuit breaker to local template |
+| Ollama slow / timeout | Use `LLM_MODEL=llama3.2` or `LLM_PROVIDER=local` | Trade-off: speed vs generation quality |
+| Template-style output | Ollama failed JSON parse or not running | Graceful degradation design |
+| Gateway 502 | `make status`; check `.env` service URLs | Microservice health isolation |
+| Empty citations | `make rag-index` + restart orchestrator | RAG index build pipeline |
+| Dashboard FAIL | `make restart` (Vite background fix in `dev.sh`) | Dev orchestration, not production deploy |
+| Wrong topic (e.g. Matrices) | Demo **Fractions only** | RAG corpus scope limitation |
 
-## Viva Q&A map
+---
 
-| Likely question | Answer pointer |
-| --- | --- |
-| Why microservices? | Independent scaling and clear dissertation boundaries; see container view doc |
-| How is curriculum grounding done? | RAG index + retrieval adapter in lesson orchestrator |
-| Is review AI or rule-based? | Seven heuristic dimension modules in review-engine; transparent and explainable |
-| How do you measure quality? | BLEU/ROUGE/relevance + rubric benchmark artifacts |
-| Real voice support? | Prototype uses transcript simulator; STT/TTS engine swap path documented |
-| Data privacy? | `docs/dissertation/ethics-data-handling.md` |
-| No enterprise code reuse? | `docs/dissertation/compliance-boundary.md` |
-| What is novel? | Integrated multimodal teacher workflow with pedagogical scorecard loop in standalone stack |
-| Limitations? | `docs/dissertation/methodology.md` limitations section |
-| Can this scale to production? | Adapter-based LLM/voice integration and gateway contract support future hardening |
+## Viva Q&A map (updated)
+
+| Question | Answer |
+|----------|--------|
+| Why microservices? | Independent services, clear dissertation boundaries, separate scaling of LLM / review / voice |
+| How is curriculum grounding done? | Local RAG index (`data/processed/rag_index.json`), hybrid BM25 + dense retrieval |
+| Is review AI or rule-based? | **Both** — 7 heuristic modules + optional LLM-as-judge |
+| Why not auto-review on generate? | UX redesign: on-demand evaluation reduces cognitive overload; refine uses fast heuristic re-score |
+| How do you measure quality? | BLEU, ROUGE-L, relevance, rubric benchmarks, judge agreement, WER for STT |
+| Real voice? | faster-whisper STT in voice-runtime; inline mic in refinement panel |
+| Data privacy? | Local Ollama + local RAG; see `docs/dissertation/ethics-data-handling.md` |
+| Novel contribution? | Integrated multimodal copilot with dual pedagogical scoring and refinement score deltas |
+| Limitations? | Small RAG corpus, no auth, JSON fragility from smaller LLMs, human pilot pending |
+| Production path? | OpenAPI contracts, adapter pattern for LLM/voice, gateway as single entry point |
+
+---
+
+## Divergence from abstract slides (acknowledge proactively)
+
+| Abstract said | Implementation does |
+|---------------|----------------------|
+| "Every plan is automatically reviewed" | Review is **on-demand**; heuristic re-score after refine only |
+| "Phase 1–3 future work" | **Prototype is built** — demo is live system, not a plan |
+| Voice as separate input mode | Voice is **inline** next to refinement box (better UX) |
+
+**Frame it as:** "Based on UX iteration during implementation, we moved from push-review to pull-review while keeping the same seven-dimension evaluation framework."
+
+---
 
 ## Post-demo commands (if examiner asks for live proof)
 
 ```bash
-make benchmark
-./scripts/capture_api_evidence.sh
+make verify
+make test-python
 npm --workspace apps/api-gateway run test
+make eval-retrieval
+LLM_PROVIDER=ollama make eval-judge
+./scripts/capture_api_evidence.sh
 ```
 
-## Evidence files to keep open
+---
 
-- `artifacts/benchmark-results/baseline-*.md`
-- `docs/architecture/app-servers-flow.md`
-- `docs/dissertation/methodology.md`
-- `libs/shared-contracts/openapi/copilot-api.yaml`
+## PPT slide mapping
+
+| Demo step | Abstract slide |
+|-----------|----------------|
+| Problem framing | Slide 3 |
+| Objectives / 7 dimensions | Slides 4, 8A |
+| Architecture live | Slides 7–8 |
+| Progress (built system) | Slide 9 (update: "implemented") |
+| Metrics | New slide from benchmark artifacts |
+| Limitations / future | Slide 11 (update: auth, vector DB, pilot study) |
