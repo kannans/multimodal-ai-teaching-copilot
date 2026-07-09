@@ -1,0 +1,33 @@
+{
+  "lesson_plan": {
+    "title": "Fractions Lesson - Grade 6",
+    "sections": [
+      {
+        "heading": "Learning Objectives",
+        "content": "Understand fractions, Solve simple fraction problems"
+      },
+      {
+        "heading": "Warm-up",
+        "content": "5-minute review using fraction strips to understand fractions as parts of a whole and parts of a set."
+      },
+      {
+        "heading": "Core Teaching",
+        "content": "Teach comparing and ordering fractions with like and unlike denominators using visual models (fraction strips, number lines) for 25 minutes."
+      },
+      {
+        "heading": "Collaborative Classroom Activity",
+        "content": "Students work in small groups to apply the lesson concept through a shared task. Teacher guidance: Add one peer-learning activity"
+      },
+      {
+        "heading": "Assessment",
+        "content": "Exit ticket with three objective-linked questions: one conceptual, one procedural, and one error-analysis prompt that align to the learning objectives Understand fractions, Solve simple fraction problems"
+      }
+    ]
+  },
+  "notes": [
+    "Refinement integrated into lesson plan",
+    "Re-run pedagogical review after refinement"
+  ],
+  "conversation_id": "687a73bf-9afd-4827-80af-6ff423efe7d9",
+  "refinement_count": 1
+}

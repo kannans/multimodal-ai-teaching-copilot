@@ -1,0 +1,7 @@
+{
+  "intent": "Generate lesson plan from text request",
+  "context": "Math Fractions Grade 6",
+  "constraints": [
+    "Duration 45 minutes"
+  ]
+}

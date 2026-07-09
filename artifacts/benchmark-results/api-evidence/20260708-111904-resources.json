@@ -1,0 +1,16 @@
+{
+  "resources": [
+    {
+      "type": "quiz",
+      "content": "Compare Fractions Quiz: Compare and order fractions with like denominators using visual models. For example, identify which fraction is greater: 1/2 or 3/4."
+    },
+    {
+      "type": "activity",
+      "content": "Building Fraction Towers Activity: Use fraction strips to build towers by following instructions (e.g., \"Build a tower with 1/4 on top of 1/6\")."
+    },
+    {
+      "type": "worksheet",
+      "content": "Fraction Comparison Worksheet: Write fractions in correct order from least to greatest. Compare and order four fractions with unlike denominators using visual models."
+    }
+  ]
+}
