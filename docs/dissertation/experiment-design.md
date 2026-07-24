@@ -21,6 +21,28 @@ Evaluate the standalone teaching copilot prototype against measurable quality, p
 | RAG corpus index | `data/processed/rag_index.json` | Retrieval grounding |
 | Rubric cases | embedded in `scripts/benchmark_rubric.py` | 10 topic/grade combinations |
 
+## Metric Rationale
+
+The panel feedback asked *why* these specific metrics were chosen, not just what they
+measure. Each metric below targets a different failure mode the system could exhibit, and
+together they avoid over-relying on any single number:
+
+| Metric | What it targets | Why it alone is insufficient |
+| --- | --- | --- |
+| BLEU / ROUGE-L | Lexical grounding — does the generated text resemble a known-good reference in wording/structure? | A plan can be pedagogically excellent with completely different wording than the reference (paraphrase), or lexically similar but pedagogically weak. Reported alongside relevance and the rubric, never alone. |
+| Relevance (keyword coverage) | Retrieval/grounding — does the output actually engage with the requested topic, subject, grade, and objectives, rather than generic filler? | Coverage of keywords doesn't guarantee coherence or correctness; it is a cheap, fast proxy for "on-topic," not for "good." |
+| 7-dimension pedagogical rubric | Domain-specific quality — objective clarity, curriculum alignment, Bloom's taxonomy coverage, engagement, assessment readiness, inclusiveness, sequencing | This is the metric closest to what a human reviewer would actually judge, which is why it is also the metric checked against an independent LLM-as-judge for agreement (see the judge-agreement study) rather than trusted blindly. |
+| Latency (P50/P95) | UX viability — is the system fast enough to be usable in a real teacher workflow, not just "eventually correct"? | Says nothing about output quality; a fast, wrong answer is not a win. Reported as a separate axis, not blended into a quality score. |
+| Retrieval Hit-Rate@3 / MRR | Whether the grounding context itself is any good, independent of what the LLM does with it | A generation can look fine even with weak retrieval if the LLM's parametric knowledge covers the gap — which is exactly the failure mode the naive-LLM baseline (no retrieval) is designed to expose (see Baselines below). |
+| Judge agreement (Pearson r, mean abs diff) | Whether the fast, transparent heuristic rubric is actually a reasonable stand-in for a slower, less transparent LLM judgment | Neither scorer is assumed to be "ground truth" — the comparison is reported honestly including dimensions with low or negative correlation, rather than only reporting favorable dimensions. |
+| SUS (human pilot) | Perceived usability from an actual user, which no automated metric can substitute for | Small-N by nature (pilot, not a study) — reported with that caveat, not as a definitive usability claim. |
+| Time saved (human pilot) | The actual value proposition ("does this save a teacher time"), which none of the automated metrics measure directly | Same small-N caveat as SUS; also task- and participant-dependent, so reported as a directional signal, not a precise multiplier. |
+
+The overarching principle: **automated metrics catch different failure modes than each
+other, and no automated metric substitutes for the two human-centered metrics (SUS, time
+saved)** — which is why both categories are reported side by side rather than collapsed
+into one composite score.
+
 ## Metrics
 
 ### Generation relevance
