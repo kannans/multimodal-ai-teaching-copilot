@@ -329,7 +329,7 @@ make test-python
 make eval-retrieval
 ```
 
-Writes Hit-Rate@3 and MRR per retriever to `artifacts/benchmark-results/retrieval-comparison.json`.
+Writes Hit-Rate@3, MRR, Precision@1, and nDCG@3 per retriever (plus optional LangChain ensemble arm) to `artifacts/benchmark-results/retrieval-comparison.json`.
 
 ### Speech-to-text WER
 
