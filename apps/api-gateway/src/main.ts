@@ -2,12 +2,15 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import express, { Request, Response } from 'express';
 
+import { buildReportsHistory, buildReportsSummary } from './reports.js';
+
 dotenv.config({ path: '../../.env' });
 
 interface GatewayConfig {
   orchestratorUrl: string;
   reviewEngineUrl: string;
   voiceRuntimeUrl: string;
+  benchmarkResultsDir?: string;
 }
 
 export function createApp(config?: Partial<GatewayConfig>) {
@@ -19,6 +22,7 @@ export function createApp(config?: Partial<GatewayConfig>) {
   const orchestratorUrl = config?.orchestratorUrl || process.env.ORCHESTRATOR_URL || 'http://localhost:8001';
   const reviewEngineUrl = config?.reviewEngineUrl || process.env.REVIEW_ENGINE_URL || 'http://localhost:8002';
   const voiceRuntimeUrl = config?.voiceRuntimeUrl || process.env.VOICE_RUNTIME_URL || 'http://localhost:8003';
+  const benchmarkResultsDir = config?.benchmarkResultsDir || process.env.BENCHMARK_RESULTS_DIR;
 
   app.get('/health', (_req: Request, res: Response) => {
     res.json({ ok: true, service: 'api-gateway' });
@@ -172,6 +176,24 @@ export function createApp(config?: Partial<GatewayConfig>) {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       res.status(500).json({ error: 'Gateway error', details: message });
+    }
+  });
+
+  app.get('/v1/reports/summary', (_req: Request, res: Response) => {
+    try {
+      res.json(buildReportsSummary(benchmarkResultsDir));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to load reports summary', details: message });
+    }
+  });
+
+  app.get('/v1/reports/history', (_req: Request, res: Response) => {
+    try {
+      res.json(buildReportsHistory(benchmarkResultsDir));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to load reports history', details: message });
     }
   });
 

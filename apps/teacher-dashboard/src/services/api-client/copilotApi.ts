@@ -82,6 +82,103 @@ export interface ResourceGenerationResponse {
   resources: Array<{ type: string; content: string }>;
 }
 
+export interface LatencyStats {
+  samples?: number;
+  p50?: number;
+  p95?: number;
+  mean?: number;
+}
+
+export interface BenchmarkRun {
+  timestamp?: string;
+  git_sha?: string;
+  label?: string;
+  mode?: string;
+  latency?: {
+    generate_ms?: LatencyStats;
+    refine_ms?: LatencyStats;
+  };
+  generation?: {
+    summary?: {
+      bleu_mean?: number;
+      rouge_l_mean?: number;
+      relevance_mean?: number;
+    };
+  };
+  rubric?: {
+    summary?: {
+      average_score_mean?: number;
+    };
+  };
+}
+
+export interface ReportsSummary {
+  generated_at: string;
+  artifacts_dir: string;
+  sources: Record<string, string | null>;
+  baseline: BenchmarkRun | null;
+  ollama_full: BenchmarkRun | null;
+  ollama_naive: BenchmarkRun | null;
+  retrieval: {
+    summary?: Record<string, Record<string, number>>;
+    records?: number;
+    queries?: number;
+  } | null;
+  judge_agreement: {
+    plans_scored?: number;
+    overall_mean_abs_diff?: number;
+    overall_mean_abs_diff_std?: number;
+    per_dimension?: Record<
+      string,
+      { heuristic_mean: number; llm_mean: number; pearson_r: number; mean_abs_diff: number }
+    >;
+  } | null;
+  stt_wer: {
+    model?: string;
+    mean_wer?: number;
+    samples?: number;
+  } | null;
+  vector_scale: {
+    results?: Array<{
+      corpus_size: number;
+      linear_scan: { p50_ms: number };
+      chroma: { p50_ms: number };
+    }>;
+  } | null;
+  sus: { score: number; participants: number } | null;
+  rubric_dimensions: {
+    baseline: Record<string, number> | null;
+    ollama_full: Record<string, number> | null;
+    ollama_naive: Record<string, number> | null;
+  };
+  naive_comparison: {
+    full_file: string;
+    naive_file: string;
+    rows: Array<{
+      metric: string;
+      full: number;
+      naive: number;
+      delta: number;
+      unit?: string;
+    }>;
+    citations_full: number;
+    citations_naive: number;
+  } | null;
+  evidence_files: Array<{ name: string; kind: string; updated_at: string }>;
+}
+
+export interface ReportsHistory {
+  generated_at: string;
+  runs: Array<{
+    file: string;
+    label: string;
+    timestamp: string;
+    generate_p50_ms?: number;
+    bleu_mean?: number;
+    rubric_avg_mean?: number;
+  }>;
+}
+
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 export async function reviewLessonPlan(payload: {
@@ -220,5 +317,23 @@ export async function generateTeachingResources(payload: {
     throw new Error(`Teaching resource generation failed: ${text}`);
   }
 
+  return response.json();
+}
+
+export async function fetchReportsSummary(): Promise<ReportsSummary> {
+  const response = await fetch(`${baseUrl}/v1/reports/summary`);
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Reports summary failed: ${text}`);
+  }
+  return response.json();
+}
+
+export async function fetchReportsHistory(): Promise<ReportsHistory> {
+  const response = await fetch(`${baseUrl}/v1/reports/history`);
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Reports history failed: ${text}`);
+  }
   return response.json();
 }

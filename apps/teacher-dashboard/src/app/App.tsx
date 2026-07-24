@@ -12,9 +12,10 @@ import {
   transcribeAudio,
   transcribeVoice
 } from '../services/api-client/copilotApi';
+import ReportsView from './ReportsView';
 import '../styles/app.css';
 
-type ViewState = 'landing' | 'generating' | 'workspace';
+type ViewState = 'landing' | 'generating' | 'workspace' | 'reports';
 type LandingMode = 'choose' | 'generate' | 'import';
 type DocumentMode = 'edit' | 'preview';
 
@@ -250,6 +251,10 @@ function averageScore(scorecard: Record<string, number>): number {
   return Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
 }
 
+function roundTo1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 function ScorecardPanel({
   scorecard,
   suggestions,
@@ -269,7 +274,7 @@ function ScorecardPanel({
 }) {
   const overall = averageScore(scorecard);
   const previousOverall = previousScorecard ? averageScore(previousScorecard) : null;
-  const overallDelta = previousOverall !== null ? overall - previousOverall : null;
+  const overallDelta = previousOverall !== null ? roundTo1(overall - previousOverall) : null;
 
   return (
     <>
@@ -291,7 +296,7 @@ function ScorecardPanel({
       <div className="grid">
         {Object.entries(scorecard).map(([dimension, score]) => {
           const previous = previousScorecard?.[dimension];
-          const delta = previous !== undefined ? score - previous : null;
+          const delta = previous !== undefined ? roundTo1(score - previous) : null;
           return (
             <div className="score" key={dimension}>
               <strong>{dimension.replace(/_/g, ' ')}</strong>
@@ -703,11 +708,22 @@ export default function App() {
             One workspace for lesson creation, voice refinement, and on-demand pedagogical evaluation.
           </p>
         </div>
-        {viewState === 'workspace' ? (
-          <button type="button" className="ghost" onClick={returnToLanding}>
-            Start New Session
-          </button>
-        ) : null}
+        <nav className="app-nav" aria-label="Main navigation">
+          {viewState !== 'reports' ? (
+            <button type="button" className="ghost" onClick={() => setViewState('reports')}>
+              Reports &amp; Evaluation
+            </button>
+          ) : (
+            <button type="button" className="ghost" onClick={returnToLanding}>
+              Back to lessons
+            </button>
+          )}
+          {viewState === 'workspace' ? (
+            <button type="button" className="ghost" onClick={returnToLanding}>
+              Start New Session
+            </button>
+          ) : null}
+        </nav>
       </header>
 
       {workflowSummary && viewState === 'workspace' ? (
@@ -716,6 +732,8 @@ export default function App() {
         </p>
       ) : null}
       {error ? <p className="error">{error}</p> : null}
+
+      {viewState === 'reports' ? <ReportsView onBack={returnToLanding} /> : null}
 
       {viewState === 'generating' ? (
         <section className="generating-view" aria-live="polite">

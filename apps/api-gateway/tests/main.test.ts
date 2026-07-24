@@ -247,4 +247,26 @@ describe('api-gateway routes', () => {
     expect(response.status).toBe(200);
     expect(response.body.resources).toHaveLength(2);
   });
+
+  it('returns reports summary from benchmark artifacts', async () => {
+    const app = createApp();
+    const response = await request(app).get('/v1/reports/summary');
+
+    expect(response.status).toBe(200);
+    expect(response.body.generated_at).toBeTruthy();
+    expect(response.body.sources).toBeTruthy();
+    expect(Array.isArray(response.body.evidence_files)).toBe(true);
+  });
+
+  it('returns reports history from benchmark artifacts', async () => {
+    const app = createApp();
+    const response = await request(app).get('/v1/reports/history');
+
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body.runs)).toBe(true);
+    if (response.body.runs.length > 0) {
+      expect(response.body.runs[0].file).toBeTruthy();
+      expect(response.body.runs[0].label).toBeTruthy();
+    }
+  });
 });

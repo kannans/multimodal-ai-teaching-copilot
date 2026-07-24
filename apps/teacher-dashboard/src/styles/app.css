@@ -768,3 +768,110 @@ button.ghost:hover {
     width: 100%;
   }
 }
+
+/* ── Reports & Evaluation ── */
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.reports-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reports-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reports-toolbar .back-link {
+  margin-bottom: 0;
+}
+
+.reports-intro h2 {
+  margin: 0 0 8px;
+}
+
+.reports-meta,
+.chart-caption,
+.reports-loading {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 8px 0 0;
+}
+
+.reports-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.reports-chart-card,
+.reports-evidence-card {
+  margin-bottom: 0;
+}
+
+.reports-chart-wide {
+  grid-column: 1 / -1;
+}
+
+.evidence-table-wrap,
+.pearson-table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.evidence-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.evidence-table th,
+.evidence-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.evidence-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sus-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.sus-score {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.sus-label,
+.sus-participants {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.sus-low .sus-score {
+  color: var(--danger);
+}
+
+.sus-high .sus-score {
+  color: var(--success);
+}

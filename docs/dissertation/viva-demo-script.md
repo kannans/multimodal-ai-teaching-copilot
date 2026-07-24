@@ -174,24 +174,20 @@ If time permits:
 
 ### Step 6 — Evaluation evidence (2–3 min)
 
-Switch to slides or terminal artifacts.
+Open the **Reports & Evaluation** tab in the teacher dashboard (header nav). Click **Refresh** after running benchmarks in a terminal to pull the latest artifacts from disk.
 
-**Local template baseline** (`baseline-20260609-113322.md`):
-- Generate P50: **5.51 ms** (circuit-breaker / offline fallback)
-- Relevance mean: **1.0**
-- Rubric avg: **7.01** across 10 cases
+**What the charts show:**
+- **Latency** — local template baseline (~5 ms P50) vs Ollama full run (~1.8 s P50 with `llama3.2`)
+- **Generation quality** — BLEU, ROUGE-L, relevance from `ollama-full-*.json`
+- **Retrieval comparison** — 5 arms including hybrid-RRF and LangChain ensemble (`retrieval-comparison.json`)
+- **Judge agreement** — heuristic vs LLM-as-judge on 20 goldens, with Pearson *r* and MAD (`judge-agreement.json`)
+- **Copilot vs naive LLM** — RAG-grounded vs `skip_retrieval` baseline (citations: 3 vs 0)
+- **Vector DB scalability** — linear-scan vs Chroma P50 at 50/200/1000 chunks (`vector-scale-benchmark.json`)
+- **Raw evidence table** — filenames and timestamps for examiner traceability
 
-**Ollama run** (`ollama-20260706-092515.md`, llama3.2):
-- Generate P50: **~10.8 s** (real inference cost)
-- BLEU: **0.0646**, ROUGE-L: **0.231**
-- Relevance: **0.84**
+**Demo moment:** run `make benchmark` (or `make benchmark-vector-scale`) in a terminal, click **Refresh** in the Reports tab, and walk the panel through the updated numbers live.
 
-**Other artifacts:**
-- `retrieval-comparison.json` — hybrid vs BM25
-- `judge-agreement.json` — heuristic vs LLM judge correlation
-- `stt-wer.json` — speech accuracy
-
-**Talking point:** Low BLEU with local provider is expected; Ollama improves lexical overlap while RAG maintains relevance.
+**Talking point:** Low BLEU with local provider is expected; Ollama improves lexical overlap while RAG maintains relevance and structural citations that naive LLM cannot produce.
 
 ---
 
