@@ -1,49 +1,60 @@
 {
-  "timestamp_utc": "2026-07-06T09:23:42.703068+00:00",
+  "timestamp_utc": "2026-07-24T15:30:23.084640+00:00",
   "model": "llama3.2",
-  "plans_scored": 5,
-  "overall_mean_abs_diff": 2.06,
+  "plans_scored": 20,
+  "golden_set_size": 20,
+  "overall_mean_abs_diff": 2.0,
+  "overall_mean_abs_diff_std": 1.54,
+  "notes": {
+    "zero_variance_heuristic_dimensions": [
+      "objective_clarity",
+      "curriculum_alignment",
+      "sequencing"
+    ],
+    "pearson_caveat": "Pearson r is undefined / reported as 0.0 when either scorer has zero variance on a dimension (common for keyword heuristics on a homogeneous golden set). Negative r is reported honestly \u2014 see judge-agreement.md.",
+    "retry_note": "Three plans (009/010/017) failed the initial LLM JSON parse; recovered via retry and merged into the full 20-case report."
+  },
   "per_dimension": {
     "objective_clarity": {
       "heuristic_mean": 7.0,
-      "llm_mean": 7.4,
-      "mean_abs_diff": 0.8,
+      "llm_mean": 7.7,
+      "mean_abs_diff": 0.9,
       "pearson_r": 0.0
     },
     "curriculum_alignment": {
       "heuristic_mean": 6.0,
-      "llm_mean": 6.6,
-      "mean_abs_diff": 1.4,
+      "llm_mean": 7.75,
+      "mean_abs_diff": 1.75,
       "pearson_r": 0.0
     },
     "blooms_taxonomy": {
-      "heuristic_mean": 6.4,
-      "llm_mean": 7.8,
-      "mean_abs_diff": 1.4,
-      "pearson_r": 0.49
+      "heuristic_mean": 5.95,
+      "llm_mean": 7.0,
+      "mean_abs_diff": 1.45,
+      "pearson_r": -0.166
     },
     "learner_engagement": {
-      "heuristic_mean": 5.4,
-      "llm_mean": 6.2,
-      "mean_abs_diff": 1.6,
-      "pearson_r": -0.514
+      "heuristic_mean": 5.6,
+      "llm_mean": 6.15,
+      "mean_abs_diff": 1.45,
+      "pearson_r": 0.146
     },
     "assessment_readiness": {
-      "heuristic_mean": 5.4,
-      "llm_mean": 8.0,
-      "mean_abs_diff": 2.6,
-      "pearson_r": 0.264
+      "heuristic_mean": 5.25,
+      "llm_mean": 7.65,
+      "mean_abs_diff": 2.8,
+      "pearson_r": -0.079
     },
     "inclusiveness": {
-      "heuristic_mean": 4.2,
-      "llm_mean": 7.2,
-      "mean_abs_diff": 3.0,
-      "pearson_r": -0.408
+      "heuristic_mean": 4.3,
+      "llm_mean": 6.4,
+      "mean_abs_diff": 2.4,
+      "pearson_r": 0.026
     },
     "sequencing": {
       "heuristic_mean": 10.0,
-      "llm_mean": 6.4,
-      "mean_abs_diff": 3.6,
+      "llm_mean": 6.75,
+      "mean_abs_diff": 3.25,
       "pearson_r": 0.0
     }
   },
@@ -60,13 +71,13 @@
         "sequencing": 10
       },
       "llm": {
-        "objective_clarity": 6,
-        "curriculum_alignment": 7,
-        "blooms_taxonomy": 8,
-        "learner_engagement": 5,
+        "objective_clarity": 7,
+        "curriculum_alignment": 9,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 8,
         "assessment_readiness": 9,
         "inclusiveness": 8,
-        "sequencing": 7
+        "sequencing": 9
       }
     },
     {
@@ -81,13 +92,13 @@
         "sequencing": 10
       },
       "llm": {
-        "objective_clarity": 8,
-        "curriculum_alignment": 4,
-        "blooms_taxonomy": 6,
-        "learner_engagement": 7,
-        "assessment_readiness": 9,
-        "inclusiveness": 5,
-        "sequencing": 3
+        "objective_clarity": 7,
+        "curriculum_alignment": 8,
+        "blooms_taxonomy": 9,
+        "learner_engagement": 4,
+        "assessment_readiness": 5,
+        "inclusiveness": 8,
+        "sequencing": 6
       }
     },
     {
@@ -103,12 +114,12 @@
       },
       "llm": {
         "objective_clarity": 8,
-        "curriculum_alignment": 7,
+        "curriculum_alignment": 6,
         "blooms_taxonomy": 9,
-        "learner_engagement": 5,
-        "assessment_readiness": 8,
-        "inclusiveness": 6,
-        "sequencing": 9
+        "learner_engagement": 7,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 4
       }
     },
     {
@@ -123,13 +134,13 @@
         "sequencing": 10
       },
       "llm": {
-        "objective_clarity": 7,
-        "curriculum_alignment": 6,
-        "blooms_taxonomy": 9,
-        "learner_engagement": 8,
-        "assessment_readiness": 5,
-        "inclusiveness": 9,
-        "sequencing": 8
+        "objective_clarity": 8,
+        "curriculum_alignment": 9,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 6,
+        "assessment_readiness": 8,
+        "inclusiveness": 5,
+        "sequencing": 7
       }
     },
     {
@@ -150,8 +161,324 @@
         "learner_engagement": 6,
         "assessment_readiness": 9,
         "inclusiveness": 8,
+        "sequencing": 9
+      }
+    },
+    {
+      "id": "golden-006",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 6,
+        "learner_engagement": 6,
+        "assessment_readiness": 5,
+        "inclusiveness": 5,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 9,
+        "blooms_taxonomy": 6,
+        "learner_engagement": 7,
+        "assessment_readiness": 4,
+        "inclusiveness": 9,
         "sequencing": 5
       }
+    },
+    {
+      "id": "golden-007",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 7,
+        "assessment_readiness": 5,
+        "inclusiveness": 6,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 8,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 9,
+        "assessment_readiness": 8,
+        "inclusiveness": 6,
+        "sequencing": 8
+      }
+    },
+    {
+      "id": "golden-008",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 5,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 7,
+        "assessment_readiness": 9,
+        "inclusiveness": 4,
+        "sequencing": 8
+      }
+    },
+    {
+      "id": "golden-009",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 6,
+        "assessment_readiness": 6,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 4,
+        "assessment_readiness": 9,
+        "inclusiveness": 8,
+        "sequencing": 5
+      }
+    },
+    {
+      "id": "golden-010",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 6,
+        "learner_engagement": 7,
+        "assessment_readiness": 5,
+        "inclusiveness": 5,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 4,
+        "assessment_readiness": 8,
+        "inclusiveness": 9,
+        "sequencing": 3
+      }
+    },
+    {
+      "id": "golden-011",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 6,
+        "learner_engagement": 5,
+        "assessment_readiness": 6,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 9,
+        "curriculum_alignment": 8,
+        "blooms_taxonomy": 9,
+        "learner_engagement": 7,
+        "assessment_readiness": 9,
+        "inclusiveness": 8,
+        "sequencing": 9
+      }
+    },
+    {
+      "id": "golden-012",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 6,
+        "learner_engagement": 5,
+        "assessment_readiness": 5,
+        "inclusiveness": 5,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 9,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 6,
+        "assessment_readiness": 8,
+        "inclusiveness": 5,
+        "sequencing": 9
+      }
+    },
+    {
+      "id": "golden-013",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 5,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 5,
+        "assessment_readiness": 8,
+        "inclusiveness": 9,
+        "sequencing": 4
+      }
+    },
+    {
+      "id": "golden-014",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 5,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 9,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 6,
+        "assessment_readiness": 9,
+        "inclusiveness": 5,
+        "sequencing": 8
+      }
+    },
+    {
+      "id": "golden-015",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 5,
+        "assessment_readiness": 6,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 9,
+        "blooms_taxonomy": 6,
+        "learner_engagement": 7,
+        "assessment_readiness": 5,
+        "inclusiveness": 8,
+        "sequencing": 9
+      }
+    },
+    {
+      "id": "golden-016",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 6,
+        "learner_engagement": 6,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 6,
+        "curriculum_alignment": 8,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 8,
+        "assessment_readiness": 4,
+        "inclusiveness": 5,
+        "sequencing": 8
+      }
+    },
+    {
+      "id": "golden-017",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 5,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 7,
+        "blooms_taxonomy": 9,
+        "learner_engagement": 4,
+        "assessment_readiness": 9,
+        "inclusiveness": 5,
+        "sequencing": 6
+      }
+    },
+    {
+      "id": "golden-018",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 6,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 9,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 8,
+        "assessment_readiness": 9,
+        "inclusiveness": 8,
+        "sequencing": 6
+      }
+    },
+    {
+      "id": "golden-019",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 6,
+        "learner_engagement": 6,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 6,
+        "curriculum_alignment": 8,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 5,
+        "assessment_readiness": 9,
+        "inclusiveness": 3,
+        "sequencing": 8
+      }
+    },
+    {
+      "id": "golden-020",
+      "heuristic": {
+        "objective_clarity": 7,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 5,
+        "learner_engagement": 6,
+        "assessment_readiness": 5,
+        "inclusiveness": 4,
+        "sequencing": 10
+      },
+      "llm": {
+        "objective_clarity": 8,
+        "curriculum_alignment": 6,
+        "blooms_taxonomy": 7,
+        "learner_engagement": 5,
+        "assessment_readiness": 9,
+        "inclusiveness": 3,
+        "sequencing": 4
+      }
     }
-  ]
+  ],
+  "skipped_plan_ids": []
 }

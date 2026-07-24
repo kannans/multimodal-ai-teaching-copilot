@@ -16,6 +16,7 @@ import argparse
 import json
 import math
 import os
+import statistics
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -55,13 +56,17 @@ def _pearson(xs: list[float], ys: list[float]) -> float:
     return cov / (var_x * var_y)
 
 
+def _log(msg: str) -> None:
+    print(msg, flush=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json-out", default="artifacts/benchmark-results/judge-agreement.json")
     args = parser.parse_args()
 
     if not llm_judge.judge_available():
-        print("LLM judge unavailable. Set LLM_PROVIDER=ollama and ensure Ollama is running.")
+        _log("LLM judge unavailable. Set LLM_PROVIDER=ollama and ensure Ollama is running.")
         return 1
 
     goldens = json.loads(GOLDENS.read_text(encoding="utf-8"))
@@ -70,13 +75,15 @@ def main() -> int:
     heuristic_by_dim: dict[str, list[float]] = {dim: [] for dim in dimensions}
     llm_by_dim: dict[str, list[float]] = {dim: [] for dim in dimensions}
     per_plan = []
+    skipped: list[str] = []
 
     for golden in goldens:
         plan = _to_plan(golden["reference_plan"])
         heuristic = score_lesson_plan(plan)
         judged = llm_judge.judge_plan(plan)
         if judged is None:
-            print(f"  {golden['id']}: LLM judge returned no result (skipped)")
+            skipped.append(golden["id"])
+            _log(f"  {golden['id']}: LLM judge returned no result (skipped)")
             continue
 
         llm_scores = judged["scores"]
@@ -85,19 +92,22 @@ def main() -> int:
             llm_by_dim[dim].append(llm_scores[dim])
 
         per_plan.append({"id": golden["id"], "heuristic": heuristic, "llm": llm_scores})
-        print(f"  scored {golden['id']}")
+        _log(f"  scored {golden['id']}")
 
     if not per_plan:
-        print("No plans scored. Is Ollama responding within the timeout?")
+        _log("No plans scored. Is Ollama responding within the timeout?")
         return 1
 
     per_dimension = {}
     all_abs_diffs = []
+    zero_variance_heuristic: list[str] = []
     for dim in dimensions:
         h = heuristic_by_dim[dim]
         l = llm_by_dim[dim]
         abs_diffs = [abs(a - b) for a, b in zip(h, l)]
         all_abs_diffs.extend(abs_diffs)
+        if len(set(h)) <= 1:
+            zero_variance_heuristic.append(dim)
         per_dimension[dim] = {
             "heuristic_mean": round(sum(h) / len(h), 2),
             "llm_mean": round(sum(l) / len(l), 2),
@@ -106,12 +116,24 @@ def main() -> int:
         }
 
     overall_mad = round(sum(all_abs_diffs) / len(all_abs_diffs), 2)
+    overall_mad_std = round(statistics.pstdev(all_abs_diffs), 2) if len(all_abs_diffs) > 1 else 0.0
 
     report = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "model": os.environ.get("LLM_MODEL", "llama3.2"),
         "plans_scored": len(per_plan),
+        "golden_set_size": len(goldens),
+        "skipped_plan_ids": skipped,
         "overall_mean_abs_diff": overall_mad,
+        "overall_mean_abs_diff_std": overall_mad_std,
+        "notes": {
+            "zero_variance_heuristic_dimensions": zero_variance_heuristic,
+            "pearson_caveat": (
+                "Pearson r is undefined / reported as 0.0 when either scorer has zero "
+                "variance on a dimension (common for keyword heuristics on a homogeneous "
+                "golden set). Negative r is reported honestly — see judge-agreement.md."
+            ),
+        },
         "per_dimension": per_dimension,
         "per_plan": per_plan,
     }
@@ -120,14 +142,21 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    print(f"\n{'dimension':<22}{'heur':>6}{'llm':>6}{'MAD':>6}{'r':>7}")
+    _log(f"\n{'dimension':<22}{'heur':>6}{'llm':>6}{'MAD':>6}{'r':>7}")
     for dim, stats in per_dimension.items():
-        print(
+        _log(
             f"{dim:<22}{stats['heuristic_mean']:>6}{stats['llm_mean']:>6}"
             f"{stats['mean_abs_diff']:>6}{stats['pearson_r']:>7}"
         )
-    print(f"\nOverall mean absolute difference: {overall_mad} (across {len(per_plan)} plans)")
-    print(f"Report written to {out_path}")
+    _log(
+        f"\nOverall mean absolute difference: {overall_mad} ± {overall_mad_std} "
+        f"(across {len(per_plan)}/{len(goldens)} plans)"
+    )
+    if zero_variance_heuristic:
+        _log(f"Zero-variance heuristic dims (r forced to 0): {', '.join(zero_variance_heuristic)}")
+    if skipped:
+        _log(f"Skipped (LLM parse/timeout): {', '.join(skipped)}")
+    _log(f"Report written to {out_path}")
     return 0
 
 

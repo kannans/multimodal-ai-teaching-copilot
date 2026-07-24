@@ -20,6 +20,21 @@ Baseline captured on 2026-06-09 (`baseline-20260609-113322.json`, `LLM_PROVIDER=
 - **SUS score:** _Pending pilot — use `docs/dissertation/sus-instrument.md` and `scripts/score_sus.py`_
 - **Time saved:** _Pending pilot — use `docs/dissertation/time-saved-protocol.md`_
 
+## Judge agreement (Phase A4, scaled golden set)
+
+Heuristic rubric vs. LLM-as-judge (`llama3.2`) on 20 golden plans — see
+`artifacts/benchmark-results/judge-agreement.json` and the discussion in
+`artifacts/benchmark-results/judge-agreement.md`.
+
+- **Overall MAD:** 2.00 ± 1.54
+- **Strongest (weak) positive *r*:** learner_engagement 0.146
+- **Negative / near-zero *r*:** blooms_taxonomy −0.166, assessment_readiness −0.079, inclusiveness 0.026
+- **Zero *r* by construction:** objective_clarity, curriculum_alignment, sequencing — heuristic scores are constant across all goldens, so Pearson *r* is undefined and reported as 0.0
+
+Low/negative correlations are reported intentionally: keyword heuristics and the LLM
+judge are measuring related but non-identical constructs, and saturated heuristic
+dimensions cannot correlate. Do not treat the heuristic as LLM-validated.
+
 ## Notes
 
 - Re-run with `LLM_PROVIDER=ollama` after Ollama is available to compare quality/latency against local baseline.
