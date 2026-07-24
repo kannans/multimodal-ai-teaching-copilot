@@ -92,8 +92,9 @@ panel asked for).
 **Where the vector database fits.** The index that both BM25 and dense scoring read from
 is, by default, a JSON file scanned linearly — fine at today's corpus size, a known
 bottleneck at scale (see [scalability-deployment.md](dissertation/scalability-deployment.md)).
-An additive, opt-in backend (`RAG_DENSE_BACKEND=chroma`) routes the same dense-scoring step
-through a real, embedded vector database (Chroma) via LangChain instead, with zero change
+An additive, opt-in backend (`RAG_DENSE_BACKEND=chroma`, with `RAG_CHROMA_PATH` /
+`RAG_CHROMA_COLLECTION`) routes the same dense-scoring step through a real, embedded
+vector database (Chroma) via LangChain instead, with zero change
 to the BM25/RRF logic around it. The default path is untouched either way — this is a
 strictly additive upgrade, not a rewrite.
 

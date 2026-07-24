@@ -91,17 +91,30 @@ backends behind `RAG_DENSE_BACKEND`:
 - `chroma` — the same query routed through a local/embedded Chroma collection via
   LangChain's vector-store retriever (ADR-3).
 
-Results are written to `artifacts/benchmark-results/vector-scale-benchmark.json` and
-rendered as a latency-vs-corpus-size chart in the in-app Reports dashboard (Milestone 4).
-The expected qualitative result — and the actual measured numbers once the benchmark is
-run — is that linear-scan latency grows roughly linearly with corpus size while the
-vector-database path stays comparatively flat, which is the direct, data-backed answer to
-"how does this scale past a single-digit-document corpus."
+Results are written to `artifacts/benchmark-results/vector-scale-benchmark.json` (and
+summarized in `vector-scale-benchmark.md`) and rendered as a latency-vs-corpus-size chart
+in the in-app Reports dashboard (Milestone 4).
 
-At the current real corpus size (9-40 records after Milestone 2's corpus hardening), the
-two backends are expected to be within noise of each other — the chart's value is in the
-50/200/1000 synthetic points, not the tiny real corpus, which is why the benchmark uses
-synthetic scale rather than trying to author a thousand real curriculum documents.
+**Measured dense-query P50 (synthetic corpus, `bge-small-en-v1.5`, 2026-07-24):**
+
+| Corpus size | Linear-scan P50 | Chroma P50 | Notes |
+| ---: | ---: | ---: | --- |
+| 50 | 5.6 ms | 48.8 ms | Chroma has fixed LangChain/store open overhead |
+| 200 | 9.6 ms | 51.3 ms | Linear still cheaper; slope already visible |
+| 1000 | 30.8 ms | 60.2 ms | Linear ≈5.5× slower than at 50; Chroma ≈1.2× |
+
+The honest read: at ≤1000 chunks, **linear scan still wins on absolute latency** because
+Chroma/LangChain pay a constant per-query overhead that dominates a tiny corpus. What the
+table shows for scalability is the *growth rate* — linear P50 rises ~5.5× from 50→1000
+chunks while Chroma stays comparatively flat (~1.2×). That is the data-backed reason to
+keep `RAG_DENSE_BACKEND=linear` as the default for today's 17-chunk curated index, and to
+flip to `chroma` when the corpus grows into the multi-thousand range (or when persistence /
+ANN / multi-tenant collections matter more than raw ms).
+
+At the current real corpus size (17 chunks after Milestone 2's corpus hardening), the
+benchmark's value is in the 50/200/1000 synthetic points, not the tiny real corpus — which
+is why the script uses synthetic scale rather than authoring a thousand real curriculum
+documents. Regenerate with `make benchmark-vector-scale`.
 
 ---
 

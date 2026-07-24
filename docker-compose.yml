@@ -18,6 +18,9 @@ services:
       LLM_ENDPOINT: http://ollama:11434/v1
       LLM_MODEL: llama3.2
       RAG_INDEX_PATH: /app/data/processed/rag_index.json
+      RAG_DENSE_BACKEND: linear
+      RAG_CHROMA_PATH: /app/data/processed/chroma
+      RAG_CHROMA_COLLECTION: copilot-rag
       ORCHESTRATOR_DB_PATH: /app/data/orchestrator.db
     depends_on:
       - ollama

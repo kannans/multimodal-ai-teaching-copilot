@@ -38,7 +38,7 @@ voice:
 	cd services/voice-runtime && uvicorn src.app:app --reload --port 8003
 
 rag-index:
-	cd services/rag-indexer && python3 -m src.cli.run_ingest --curriculum-path ../../data/curated --rubric-path ../../data/curated --template-path ../../data/curated --output ../../data/processed/rag_index.json
+	cd services/rag-indexer && python3 -m src.cli.run_ingest --curriculum-path ../../data/curated --rubric-path ../../data/curated --template-path ../../data/curated --output ../../data/processed/rag_index.json --chroma-path ../../data/processed/chroma
 
 benchmark:
 	BASE_URL=$${BASE_URL:-http://localhost:8000} ./scripts/run_benchmark.sh
@@ -51,6 +51,9 @@ eval-stt:
 
 eval-judge:
 	LLM_PROVIDER=ollama python3 scripts/eval_judge_agreement.py
+
+benchmark-vector-scale:
+	python3 scripts/benchmark_vector_scale.py
 
 test-python:
 	cd services/rag-indexer && python3 -m pytest tests/ -q

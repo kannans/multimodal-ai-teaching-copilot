@@ -1,5 +1,7 @@
 import argparse
+import os
 
+from src.index.dense_backend import chroma_persist_path, persist_chroma
 from src.index.embed import embed_texts, embedding_available
 from src.index.upsert import upsert_records
 from src.ingest.curriculum_loader import load_curriculum_documents
@@ -29,6 +31,16 @@ if __name__ == '__main__':
     parser.add_argument('--rubric-path', default='data/curated', help='Path to rubric documents')
     parser.add_argument('--template-path', default='data/curated', help='Path to template documents')
     parser.add_argument('--output', default='data/processed/rag_index.json', help='Output index JSON path')
+    parser.add_argument(
+        '--chroma-path',
+        default=os.environ.get('RAG_CHROMA_PATH', 'data/processed/chroma'),
+        help='On-disk Chroma persist directory (written alongside JSON)',
+    )
+    parser.add_argument(
+        '--skip-chroma',
+        action='store_true',
+        help='Skip Chroma persistence (JSON-only ingest)',
+    )
     args = parser.parse_args()
 
     documents = []
@@ -48,6 +60,16 @@ if __name__ == '__main__':
         print('fastembed not installed; index will support BM25/keyword retrieval only')
 
     saved = upsert_records(records, args.output)
+
+    if not args.skip_chroma:
+        try:
+            chroma_count = persist_chroma(records, path=args.chroma_path)
+            print(f'Chroma collection written: {chroma_count} docs -> {args.chroma_path}')
+        except Exception as exc:
+            print(f'Chroma persistence skipped ({exc}). JSON index still available at {args.output}')
+            print(f'Default dense backend remains linear (RAG_DENSE_BACKEND=linear).')
+    else:
+        print(f'Chroma persistence skipped (--skip-chroma). Path would be {args.chroma_path or chroma_persist_path()}')
 
     print(f'Loaded {len(documents)} documents')
     print(f'Indexed {saved} chunks')

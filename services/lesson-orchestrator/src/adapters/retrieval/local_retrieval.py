@@ -17,6 +17,7 @@ import re
 import threading
 from typing import Optional
 
+from src.adapters.retrieval.dense_backend import dense_backend, dense_scores
 from src.domain.models import Citation, LessonRequest
 
 logger = logging.getLogger(__name__)
@@ -94,27 +95,6 @@ def _query_embedding(query: str) -> Optional[list[float]]:
         return None
 
 
-def _cosine(a: list[float], b: list[float]) -> float:
-    dot = sum(x * y for x, y in zip(a, b))
-    norm_a = math.sqrt(sum(x * x for x in a))
-    norm_b = math.sqrt(sum(y * y for y in b))
-    if norm_a == 0 or norm_b == 0:
-        return 0.0
-    return dot / (norm_a * norm_b)
-
-
-def _dense_scores(query: str, records: list[dict]) -> Optional[list[float]]:
-    if not any(record.get("embedding") for record in records):
-        return None
-    query_vector = _query_embedding(query)
-    if query_vector is None:
-        return None
-    return [
-        _cosine(query_vector, record["embedding"]) if record.get("embedding") else 0.0
-        for record in records
-    ]
-
-
 def _rrf(scores: list[float]) -> list[float]:
     order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
     contributions = [0.0] * len(scores)
@@ -133,11 +113,11 @@ def rank_records(query: str, records: list[dict], top_k: int = TOP_K) -> tuple[l
     fused = _rrf(lexical)
     retriever = "bm25"
 
-    dense = _dense_scores(query, records)
+    dense = dense_scores(query, records, _query_embedding)
     if dense is not None:
         dense_rrf = _rrf(dense)
         fused = [a + b for a, b in zip(fused, dense_rrf)]
-        retriever = "hybrid-bm25+dense"
+        retriever = f"hybrid-bm25+dense[{dense_backend()}]"
 
     ranked = sorted(zip(records, fused), key=lambda pair: pair[1], reverse=True)
     selected = [record for record, score in ranked[:top_k] if score > 0]

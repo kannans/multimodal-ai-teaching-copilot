@@ -22,6 +22,24 @@ Directory: `api-evidence/`
 
 Captured gateway request/response samples for all routes (health, preprocess, generate, refine, voice, resources, conversation).
 
+## Judge agreement
+
+| File | Description |
+| --- | --- |
+| `judge-agreement.json` | Heuristic vs LLM-as-judge scores on 20 goldens (MAD, Pearson r) |
+| `judge-agreement.md` | Discussion of low/negative/zero *r* dimensions (Phase A4) |
+
+Regenerate: `LLM_PROVIDER=ollama LLM_MODEL=llama3.2 python3 scripts/eval_judge_agreement.py`
+
+## Vector scale (Milestone 3)
+
+| File | Description |
+| --- | --- |
+| `vector-scale-benchmark.json` | Linear-scan vs Chroma dense latency at 50/200/1000 chunks |
+| `vector-scale-benchmark.md` | Interpretation (linear wins at small N; Chroma flatter growth) |
+
+Regenerate: `make benchmark-vector-scale`
+
 ## Human evaluation templates
 
 | File | Description |
