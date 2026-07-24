@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 
 import { generateLessonPlan, GenerateResponse, LessonRequest } from '../services/api-client/copilotApi';
+import { CompareGenerationProgress } from './GenerationProgress';
 
 interface CompareViewProps {
   onBack: () => void;
@@ -199,12 +200,7 @@ export default function CompareView({ onBack, defaultRequest }: CompareViewProps
 
       {error ? <p className="error">{error}</p> : null}
 
-      {loading ? (
-        <section className="compare-loading card" aria-live="polite">
-          <div className="spinner" aria-hidden="true" />
-          <p>Generating grounded Copilot plan and naive-LLM baseline in parallel…</p>
-        </section>
-      ) : null}
+      {loading ? <CompareGenerationProgress /> : null}
 
       {result ? (
         <>

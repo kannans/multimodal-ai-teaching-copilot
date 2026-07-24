@@ -13,6 +13,7 @@ import {
   transcribeVoice
 } from '../services/api-client/copilotApi';
 import CompareView from './CompareView';
+import GenerationProgress, { GenerationStage } from './GenerationProgress';
 import ReportsView from './ReportsView';
 import '../styles/app.css';
 
@@ -286,7 +287,7 @@ function ScorecardPanel({
           {overallDelta !== null && overallDelta !== 0 ? (
             <span className={`delta ${overallDelta > 0 ? 'delta-up' : 'delta-down'}`}>
               {' '}
-              {overallDelta > 0 ? '▲' : '▼'} {Math.abs(overallDelta)}
+              {overallDelta > 0 ? '▲' : '▼'} {Math.abs(overallDelta).toFixed(1)}
             </span>
           ) : overallDelta === 0 ? (
             <span className="score-unchanged"> · unchanged</span>
@@ -307,7 +308,7 @@ function ScorecardPanel({
                 {delta !== null && delta !== 0 ? (
                   <span className={`delta ${delta > 0 ? 'delta-up' : 'delta-down'}`}>
                     {' '}
-                    {delta > 0 ? '▲' : '▼'} {Math.abs(delta)}
+                    {delta > 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(1)}
                   </span>
                 ) : delta === 0 && previous !== undefined ? (
                   <span className="score-unchanged"> · same</span>
@@ -400,6 +401,7 @@ export default function App() {
 
   const [error, setError] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [generationStage, setGenerationStage] = useState<GenerationStage>('preprocess');
 
   const [recording, setRecording] = useState(false);
   const [audioTranscribing, setAudioTranscribing] = useState(false);
@@ -573,6 +575,7 @@ export default function App() {
   async function onGenerateSubmit(event: FormEvent) {
     event.preventDefault();
     setViewState('generating');
+    setGenerationStage('preprocess');
     setError(null);
 
     try {
@@ -585,10 +588,13 @@ export default function App() {
       });
       setWorkflowSummary(`${workflow.intent} | ${workflow.constraints.join('; ')}`);
 
+      setGenerationStage('retrieve');
+      const stageTimer = window.setTimeout(() => setGenerationStage('generate'), 1200);
       const response = await generateLessonPlan({
         ...request,
         learning_objectives: parseLearningObjectives(learningObjectivesInput)
       });
+      window.clearTimeout(stageTimer);
       enterWorkspace(response.lesson_plan, response.citations);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
@@ -741,11 +747,7 @@ export default function App() {
       ) : null}
 
       {viewState === 'generating' ? (
-        <section className="generating-view" aria-live="polite">
-          <div className="spinner" aria-hidden="true" />
-          <h2>Generating your lesson plan…</h2>
-          <p>Grounding content in your subject, grade level, and reference materials.</p>
-        </section>
+        <GenerationProgress stage={generationStage} />
       ) : null}
 
       {viewState === 'landing' ? (
