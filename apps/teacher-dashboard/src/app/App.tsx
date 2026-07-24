@@ -12,10 +12,11 @@ import {
   transcribeAudio,
   transcribeVoice
 } from '../services/api-client/copilotApi';
+import CompareView from './CompareView';
 import ReportsView from './ReportsView';
 import '../styles/app.css';
 
-type ViewState = 'landing' | 'generating' | 'workspace' | 'reports';
+type ViewState = 'landing' | 'generating' | 'workspace' | 'reports' | 'compare';
 type LandingMode = 'choose' | 'generate' | 'import';
 type DocumentMode = 'edit' | 'preview';
 
@@ -735,6 +736,10 @@ export default function App() {
 
       {viewState === 'reports' ? <ReportsView onBack={returnToLanding} /> : null}
 
+      {viewState === 'compare' ? (
+        <CompareView onBack={returnToLanding} defaultRequest={defaultRequest} />
+      ) : null}
+
       {viewState === 'generating' ? (
         <section className="generating-view" aria-live="polite">
           <div className="spinner" aria-hidden="true" />
@@ -762,6 +767,15 @@ export default function App() {
                   </span>
                   <strong>Import &amp; Evaluate Existing Plan</strong>
                   <span>Paste a draft you already have and refine it in the unified workspace.</span>
+                </button>
+                <button type="button" className="choice-card" onClick={() => setViewState('compare')}>
+                  <span className="choice-icon" aria-hidden="true">
+                    ⇄
+                  </span>
+                  <strong>Compare Copilot vs Naive LLM</strong>
+                  <span>
+                    Same prompt through RAG-grounded generation and a no-retrieval baseline — citations vs none.
+                  </span>
                 </button>
               </div>
             </div>

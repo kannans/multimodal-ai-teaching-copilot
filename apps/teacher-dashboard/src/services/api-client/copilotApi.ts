@@ -6,6 +6,7 @@ export interface LessonRequest {
   learning_objectives: string[];
   language?: string;
   reference_material_text?: string;
+  skip_retrieval?: boolean;
 }
 
 export interface LessonPlan {
