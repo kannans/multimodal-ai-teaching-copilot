@@ -2,6 +2,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import express, { Request, Response } from 'express';
 
+import { buildSystemHealth } from './health.js';
 import { buildReportsHistory, buildReportsSummary } from './reports.js';
 
 dotenv.config({ path: '../../.env' });
@@ -10,6 +11,7 @@ interface GatewayConfig {
   orchestratorUrl: string;
   reviewEngineUrl: string;
   voiceRuntimeUrl: string;
+  gatewayUrl?: string;
   benchmarkResultsDir?: string;
 }
 
@@ -22,6 +24,10 @@ export function createApp(config?: Partial<GatewayConfig>) {
   const orchestratorUrl = config?.orchestratorUrl || process.env.ORCHESTRATOR_URL || 'http://localhost:8001';
   const reviewEngineUrl = config?.reviewEngineUrl || process.env.REVIEW_ENGINE_URL || 'http://localhost:8002';
   const voiceRuntimeUrl = config?.voiceRuntimeUrl || process.env.VOICE_RUNTIME_URL || 'http://localhost:8003';
+  const gatewayUrl =
+    config?.gatewayUrl ||
+    process.env.API_GATEWAY_URL ||
+    `http://127.0.0.1:${process.env.API_GATEWAY_PORT || 8000}`;
   const benchmarkResultsDir = config?.benchmarkResultsDir || process.env.BENCHMARK_RESULTS_DIR;
 
   app.get('/health', (_req: Request, res: Response) => {
@@ -194,6 +200,21 @@ export function createApp(config?: Partial<GatewayConfig>) {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       res.status(500).json({ error: 'Failed to load reports history', details: message });
+    }
+  });
+
+  app.get('/v1/system/health', async (_req: Request, res: Response) => {
+    try {
+      const summary = await buildSystemHealth({
+        gatewayUrl,
+        orchestratorUrl,
+        reviewEngineUrl,
+        voiceRuntimeUrl
+      });
+      res.json(summary);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to load system health', details: message });
     }
   });
 

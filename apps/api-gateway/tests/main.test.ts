@@ -269,4 +269,29 @@ describe('api-gateway routes', () => {
       expect(response.body.runs[0].label).toBeTruthy();
     }
   });
+
+  it('returns system health summary', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ ok: true, service: 'api-gateway' }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true }))
+      .mockResolvedValueOnce(jsonResponse({ ok: true }));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const app = createApp({
+      gatewayUrl: 'http://gateway.local',
+      orchestratorUrl: 'http://orchestrator.local',
+      reviewEngineUrl: 'http://review.local',
+      voiceRuntimeUrl: 'http://voice.local'
+    });
+
+    const response = await request(app).get('/v1/system/health');
+
+    expect(response.status).toBe(200);
+    expect(response.body.overall).toBe('healthy');
+    expect(response.body.services).toHaveLength(4);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
 });

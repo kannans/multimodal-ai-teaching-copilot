@@ -1127,3 +1127,150 @@ button.ghost:hover {
   line-height: 1.5;
   color: #24324a;
 }
+
+/* ── System Health ── */
+
+.health-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.health-intro h2 {
+  margin: 0 0 8px;
+}
+
+.health-intro p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.health-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.health-banner span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.health-banner-healthy {
+  background: #e6f7f1;
+  border-color: #9fd8c3;
+  color: var(--success);
+}
+
+.health-banner-degraded {
+  background: #fff7ed;
+  border-color: #f5c89a;
+  color: #9a3412;
+}
+
+.health-banner-down {
+  background: #fdebec;
+  border-color: #f1b0b5;
+  color: var(--danger);
+}
+
+.health-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.health-card {
+  margin-bottom: 0;
+}
+
+.health-card-up {
+  border-top: 4px solid var(--success);
+}
+
+.health-card-down {
+  border-top: 4px solid var(--danger);
+}
+
+.health-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.health-card-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.health-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.health-status-up {
+  background: #e6f7f1;
+  color: var(--success);
+}
+
+.health-status-down {
+  background: #fdebec;
+  color: var(--danger);
+}
+
+.health-url {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  word-break: break-all;
+}
+
+.health-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.health-meta div {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.health-meta dt {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.health-meta dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.health-latency-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #e8eef6;
+  overflow: hidden;
+}
+
+.health-latency-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #0a9396);
+}

@@ -180,6 +180,20 @@ export interface ReportsHistory {
   }>;
 }
 
+export interface ServiceHealth {
+  name: string;
+  url: string;
+  status: 'up' | 'down';
+  latency_ms: number | null;
+  detail?: string;
+}
+
+export interface SystemHealthSummary {
+  generated_at: string;
+  overall: 'healthy' | 'degraded' | 'down';
+  services: ServiceHealth[];
+}
+
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 export async function reviewLessonPlan(payload: {
@@ -335,6 +349,15 @@ export async function fetchReportsHistory(): Promise<ReportsHistory> {
   if (!response.ok) {
     const text = await response.text();
     throw new Error(`Reports history failed: ${text}`);
+  }
+  return response.json();
+}
+
+export async function fetchSystemHealth(): Promise<SystemHealthSummary> {
+  const response = await fetch(`${baseUrl}/v1/system/health`);
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`System health failed: ${text}`);
   }
   return response.json();
 }

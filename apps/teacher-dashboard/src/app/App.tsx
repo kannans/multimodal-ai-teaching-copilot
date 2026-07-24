@@ -14,10 +14,13 @@ import {
 } from '../services/api-client/copilotApi';
 import CompareView from './CompareView';
 import GenerationProgress, { GenerationStage } from './GenerationProgress';
+import HealthView from './HealthView';
 import ReportsView from './ReportsView';
 import '../styles/app.css';
 
-type ViewState = 'landing' | 'generating' | 'workspace' | 'reports' | 'compare';
+type ViewState = 'landing' | 'generating' | 'workspace' | 'reports' | 'compare' | 'health';
+
+const UTILITY_VIEWS: ViewState[] = ['reports', 'health', 'compare'];
 type LandingMode = 'choose' | 'generate' | 'import';
 type DocumentMode = 'edit' | 'preview';
 
@@ -716,15 +719,20 @@ export default function App() {
           </p>
         </div>
         <nav className="app-nav" aria-label="Main navigation">
-          {viewState !== 'reports' ? (
-            <button type="button" className="ghost" onClick={() => setViewState('reports')}>
-              Reports &amp; Evaluation
-            </button>
-          ) : (
+          {!UTILITY_VIEWS.includes(viewState) ? (
+            <>
+              <button type="button" className="ghost" onClick={() => setViewState('reports')}>
+                Reports
+              </button>
+              <button type="button" className="ghost" onClick={() => setViewState('health')}>
+                System Health
+              </button>
+            </>
+          ) : viewState !== 'compare' ? (
             <button type="button" className="ghost" onClick={returnToLanding}>
               Back to lessons
             </button>
-          )}
+          ) : null}
           {viewState === 'workspace' ? (
             <button type="button" className="ghost" onClick={returnToLanding}>
               Start New Session
@@ -741,6 +749,8 @@ export default function App() {
       {error ? <p className="error">{error}</p> : null}
 
       {viewState === 'reports' ? <ReportsView onBack={returnToLanding} /> : null}
+
+      {viewState === 'health' ? <HealthView onBack={returnToLanding} /> : null}
 
       {viewState === 'compare' ? (
         <CompareView onBack={returnToLanding} defaultRequest={defaultRequest} />
