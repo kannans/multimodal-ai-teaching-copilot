@@ -1,0 +1,174 @@
+{
+  "mode": "full",
+  "cases": [
+    {
+      "id": "golden-001",
+      "topic": "Fractions",
+      "grade_level": "6",
+      "bleu": 0.1377,
+      "rouge_l": 0.4463,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-002",
+      "topic": "Photosynthesis",
+      "grade_level": "7",
+      "bleu": 0.0158,
+      "rouge_l": 0.2532,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-003",
+      "topic": "Persuasive Writing",
+      "grade_level": "8",
+      "bleu": 0.1677,
+      "rouge_l": 0.4182,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-004",
+      "topic": "Industrial Revolution",
+      "grade_level": "9",
+      "bleu": 0.1707,
+      "rouge_l": 0.4333,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-005",
+      "topic": "Decimals",
+      "grade_level": "5",
+      "bleu": 0.1163,
+      "rouge_l": 0.449,
+      "relevance": 1.0
+    },
+    {
+      "id": "golden-006",
+      "topic": "Climate Zones",
+      "grade_level": "6",
+      "bleu": 0.0944,
+      "rouge_l": 0.2897,
+      "relevance": 1.0
+    },
+    {
+      "id": "golden-007",
+      "topic": "Cell Structure",
+      "grade_level": "8",
+      "bleu": 0.031,
+      "rouge_l": 0.3191,
+      "relevance": 1.0
+    },
+    {
+      "id": "golden-008",
+      "topic": "Motion and Forces",
+      "grade_level": "9",
+      "bleu": 0.062,
+      "rouge_l": 0.4096,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-009",
+      "topic": "Democracy",
+      "grade_level": "7",
+      "bleu": 0.1663,
+      "rouge_l": 0.3492,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-010",
+      "topic": "Color Theory",
+      "grade_level": "6",
+      "bleu": 0.1569,
+      "rouge_l": 0.3571,
+      "relevance": 1.0
+    },
+    {
+      "id": "golden-011",
+      "topic": "Ratios and Proportions",
+      "grade_level": "7",
+      "bleu": 0.0663,
+      "rouge_l": 0.3759,
+      "relevance": 1.0
+    },
+    {
+      "id": "golden-012",
+      "topic": "States of Matter",
+      "grade_level": "6",
+      "bleu": 0.1678,
+      "rouge_l": 0.3934,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-013",
+      "topic": "Narrative Writing",
+      "grade_level": "7",
+      "bleu": 0.0689,
+      "rouge_l": 0.3662,
+      "relevance": 1.0
+    },
+    {
+      "id": "golden-014",
+      "topic": "The Renaissance",
+      "grade_level": "8",
+      "bleu": 0.161,
+      "rouge_l": 0.3433,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-015",
+      "topic": "Linear Equations",
+      "grade_level": "8",
+      "bleu": 0.1558,
+      "rouge_l": 0.4034,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-016",
+      "topic": "Plate Tectonics",
+      "grade_level": "8",
+      "bleu": 0.0608,
+      "rouge_l": 0.206,
+      "relevance": 1.0
+    },
+    {
+      "id": "golden-017",
+      "topic": "Genetics Basics",
+      "grade_level": "9",
+      "bleu": 0.1357,
+      "rouge_l": 0.367,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-018",
+      "topic": "Periodic Table Trends",
+      "grade_level": "10",
+      "bleu": 0.0293,
+      "rouge_l": 0.3765,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-019",
+      "topic": "Constitutional Rights",
+      "grade_level": "9",
+      "bleu": 0.0295,
+      "rouge_l": 0.3596,
+      "relevance": 0.8
+    },
+    {
+      "id": "golden-020",
+      "topic": "Rhythm and Notation",
+      "grade_level": "6",
+      "bleu": 0.0165,
+      "rouge_l": 0.2222,
+      "relevance": 1.0
+    }
+  ],
+  "summary": {
+    "cases_run": 20,
+    "bleu_mean": 0.1005,
+    "bleu_std": 0.0587,
+    "rouge_l_mean": 0.3569,
+    "rouge_l_std": 0.0693,
+    "relevance_mean": 0.88,
+    "relevance_std": 0.1005
+  }
+}

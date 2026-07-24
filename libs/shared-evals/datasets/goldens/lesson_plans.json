@@ -158,5 +158,485 @@
         }
       ]
     }
+  },
+  {
+    "id": "golden-006",
+    "request": {
+      "subject": "Geography",
+      "grade_level": "6",
+      "topic": "Climate Zones",
+      "duration_minutes": 45,
+      "learning_objectives": ["Identify major climate zones on Earth", "Explain how latitude affects climate"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Climate Zones Lesson Plan - Grade 6",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will locate tropical, temperate, and polar climate zones and explain the role of latitude."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Show weather images from different regions and ask students to predict location based on clues."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Map activity labelling equator, tropics, and polar regions. Discuss temperature and precipitation patterns."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Label a world map with climate zones and write two sentences linking latitude to one zone."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-007",
+    "request": {
+      "subject": "Biology",
+      "grade_level": "8",
+      "topic": "Cell Structure",
+      "duration_minutes": 50,
+      "learning_objectives": ["Identify organelles in plant and animal cells", "Describe the function of the nucleus and mitochondria"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Cell Structure Lesson Plan - Grade 8",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will label major cell organelles and describe the roles of the nucleus and mitochondria."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Quick poll: how is a cell like a factory? Collect student analogies on the board."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Compare plant and animal cell diagrams. Small-group matching activity for organelle names and functions."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Label a cell diagram and explain in writing how the mitochondria supports cell function."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-008",
+    "request": {
+      "subject": "Physics",
+      "grade_level": "9",
+      "topic": "Motion and Forces",
+      "duration_minutes": 50,
+      "learning_objectives": ["Define speed, velocity, and acceleration", "Calculate average speed from distance and time"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Motion and Forces Lesson Plan - Grade 9",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will distinguish speed, velocity, and acceleration and calculate average speed."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Students estimate how long a classroom walk takes, then measure distance and time."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Introduce formulas and units. Guided practice with motion graphs and sample calculations."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Solve three speed problems and sketch one distance-time graph from a described scenario."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-009",
+    "request": {
+      "subject": "Civics",
+      "grade_level": "7",
+      "topic": "Democracy",
+      "duration_minutes": 45,
+      "learning_objectives": ["Define democracy and representative government", "Identify roles of citizens in a democracy"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Democracy Lesson Plan - Grade 7",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will define democracy, explain representative government, and describe citizen participation."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Brainstorm classroom decisions made by vote versus teacher decision. Connect to civic life."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Read a short passage on democratic principles. Jigsaw groups compare direct and representative democracy."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Exit ticket: define democracy and give one example of citizen participation."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-010",
+    "request": {
+      "subject": "Art",
+      "grade_level": "6",
+      "topic": "Color Theory",
+      "duration_minutes": 40,
+      "learning_objectives": ["Identify primary and secondary colors", "Mix colors to create secondary hues"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Color Theory Lesson Plan - Grade 6",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will name primary colors and mix paint to produce secondary colors."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Display artworks and ask students to identify dominant colors and mood."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Demonstrate color wheel construction. Hands-on mixing station with red, blue, and yellow."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Complete a color wheel and label primary, secondary, and one complementary pair."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-011",
+    "request": {
+      "subject": "Mathematics",
+      "grade_level": "7",
+      "topic": "Ratios and Proportions",
+      "duration_minutes": 45,
+      "learning_objectives": ["Write ratios in multiple forms", "Solve proportion problems using unit rates"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Ratios and Proportions Lesson Plan - Grade 7",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will write equivalent ratios and solve real-world proportion problems with unit rates."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Ratio quick-write: compare students wearing sneakers to sandals in the room."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Model ratio tables and double number lines. Guided practice with recipe and map-scale problems."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Exit ticket with one ratio table, one unit-rate problem, and one percent application."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-012",
+    "request": {
+      "subject": "Science",
+      "grade_level": "6",
+      "topic": "States of Matter",
+      "duration_minutes": 45,
+      "learning_objectives": ["Describe particle behaviour in solids, liquids, and gases", "Explain phase changes"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "States of Matter Lesson Plan - Grade 6",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will describe particle arrangement in each state and explain melting and evaporation."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Mystery substance observations: ice cube, water, and steam image. Predict particle motion."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Particle diagram modelling with student demonstrations. Link temperature change to phase transitions."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Draw particle diagrams for three states and label one phase-change example."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-013",
+    "request": {
+      "subject": "English",
+      "grade_level": "7",
+      "topic": "Narrative Writing",
+      "duration_minutes": 45,
+      "learning_objectives": ["Write a narrative with clear sequence", "Use dialogue and sensory details"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Narrative Writing Lesson Plan - Grade 7",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will draft a short narrative with chronological order, dialogue, and sensory description."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Read a paragraph aloud; students identify the hook and turning point."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Mini-lesson on story mountain structure. Partner planning with graphic organizer."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Submit a 150-word narrative opening with at least one line of dialogue."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-014",
+    "request": {
+      "subject": "History",
+      "grade_level": "8",
+      "topic": "The Renaissance",
+      "duration_minutes": 50,
+      "learning_objectives": ["Identify key figures of the Renaissance", "Explain how humanism influenced art and learning"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "The Renaissance Lesson Plan - Grade 8",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will name Renaissance figures and explain the impact of humanism on art and scholarship."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Compare medieval and Renaissance artwork side by side. List visual differences."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Gallery walk with brief bios of Leonardo, Michelangelo, and Galileo. Discuss patronage and printing press."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Short response: define humanism and cite one Renaissance example from art or science."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-015",
+    "request": {
+      "subject": "Mathematics",
+      "grade_level": "8",
+      "topic": "Linear Equations",
+      "duration_minutes": 45,
+      "learning_objectives": ["Solve one-step and two-step linear equations", "Check solutions by substitution"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Linear Equations Lesson Plan - Grade 8",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will solve two-step linear equations and verify solutions by substitution."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Balance-scale analogy for keeping equations equal. Solve x + 4 = 11 as a class."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Model inverse operations. Guided practice including equations with variables on both sides."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Solve four equations and show substitution check for two of them."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-016",
+    "request": {
+      "subject": "Geography",
+      "grade_level": "8",
+      "topic": "Plate Tectonics",
+      "duration_minutes": 50,
+      "learning_objectives": ["Describe the theory of plate tectonics", "Relate plate boundaries to earthquakes and volcanoes"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Plate Tectonics Lesson Plan - Grade 8",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will explain plate tectonics and connect boundary types to seismic and volcanic activity."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Plot recent earthquake locations on a world map and notice line patterns."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Introduce divergent, convergent, and transform boundaries with graham-cracker mantle model demo."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Label boundary types on a diagram and match each to one geologic event."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-017",
+    "request": {
+      "subject": "Biology",
+      "grade_level": "9",
+      "topic": "Genetics Basics",
+      "duration_minutes": 50,
+      "learning_objectives": ["Explain dominant and recessive alleles", "Predict offspring ratios with Punnett squares"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Genetics Basics Lesson Plan - Grade 9",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will define allele, genotype, and phenotype and complete monohybrid Punnett squares."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Trait survey: tongue rolling and attached earlobes. Discuss inherited variation."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Model dominant/recessive inheritance with pea-plant example. Partner practice on Punnett squares."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Complete one Punnett square and state expected phenotype ratio in a sentence."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-018",
+    "request": {
+      "subject": "Chemistry",
+      "grade_level": "10",
+      "topic": "Periodic Table Trends",
+      "duration_minutes": 50,
+      "learning_objectives": ["Describe trends in atomic radius and electronegativity", "Locate elements by group and period"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Periodic Table Trends Lesson Plan - Grade 10",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will describe periodic trends and locate elements by atomic number, group, and period."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Race to find symbols for given element names using classroom periodic table posters."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Graph atomic radius across Period 3. Discuss electronegativity and ionization energy patterns."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Answer three trend questions and identify group/period for two sample elements."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-019",
+    "request": {
+      "subject": "Civics",
+      "grade_level": "9",
+      "topic": "Constitutional Rights",
+      "duration_minutes": 45,
+      "learning_objectives": ["Summarize key rights in the Bill of Rights", "Apply First Amendment protections to scenarios"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Constitutional Rights Lesson Plan - Grade 9",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will summarize selected Bill of Rights amendments and apply First Amendment reasoning."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Scenario card: student wants to start a school newspaper. What questions should they ask about rights?"
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Close read of First, Fourth, and Sixth Amendments. Small groups match scenarios to amendments."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Write a paragraph applying the First Amendment to one school-based scenario."
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden-020",
+    "request": {
+      "subject": "Music",
+      "grade_level": "6",
+      "topic": "Rhythm and Notation",
+      "duration_minutes": 40,
+      "learning_objectives": ["Read quarter, half, and whole notes", "Clap simple rhythmic patterns"],
+      "language": "en"
+    },
+    "reference_plan": {
+      "title": "Rhythm and Notation Lesson Plan - Grade 6",
+      "sections": [
+        {
+          "heading": "Learning Objectives",
+          "content": "Students will read basic note values and perform four-beat rhythmic patterns by clapping."
+        },
+        {
+          "heading": "Warm-up",
+          "content": "Echo-clap patterns using ta and ti-ti syllables."
+        },
+        {
+          "heading": "Core Teaching",
+          "content": "Introduce staff, time signature, and note values. Compose patterns in pairs using notation cards."
+        },
+        {
+          "heading": "Assessment",
+          "content": "Perform a written four-beat pattern and label each note value correctly."
+        }
+      ]
+    }
   }
 ]
