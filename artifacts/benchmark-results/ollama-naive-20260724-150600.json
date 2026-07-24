@@ -1,0 +1,408 @@
+{
+  "timestamp": "2026-07-24T15:07:51.317736+00:00",
+  "git_sha": "068d2fd",
+  "base_url": "http://localhost:8000",
+  "label": "ollama-naive",
+  "mode": "naive",
+  "llm_provider": "ollama",
+  "llm_model": "llama3.2",
+  "latency": {
+    "generate_ms": {
+      "samples": 20,
+      "p50": 1699.95,
+      "p95": 4524.01,
+      "mean": 2293.7
+    },
+    "refine_ms": {
+      "samples": 10,
+      "p50": 5.29,
+      "p95": 6.85,
+      "mean": 5.92
+    }
+  },
+  "generation": {
+    "mode": "naive",
+    "cases": [
+      {
+        "id": "golden-001",
+        "topic": "Fractions",
+        "grade_level": "6",
+        "bleu": 0.1638,
+        "rouge_l": 0.3951,
+        "relevance": 0.8
+      },
+      {
+        "id": "golden-002",
+        "topic": "Photosynthesis",
+        "grade_level": "7",
+        "bleu": 0.1381,
+        "rouge_l": 0.281,
+        "relevance": 1.0
+      },
+      {
+        "id": "golden-003",
+        "topic": "Persuasive Writing",
+        "grade_level": "8",
+        "bleu": 0.2132,
+        "rouge_l": 0.3761,
+        "relevance": 1.0
+      },
+      {
+        "id": "golden-004",
+        "topic": "Industrial Revolution",
+        "grade_level": "9",
+        "bleu": 0.1055,
+        "rouge_l": 0.3824,
+        "relevance": 0.8
+      },
+      {
+        "id": "golden-005",
+        "topic": "Decimals",
+        "grade_level": "5",
+        "bleu": 0.1669,
+        "rouge_l": 0.3784,
+        "relevance": 1.0
+      }
+    ],
+    "summary": {
+      "cases_run": 5,
+      "bleu_mean": 0.1575,
+      "bleu_std": 0.0397,
+      "rouge_l_mean": 0.3626,
+      "rouge_l_std": 0.0462,
+      "relevance_mean": 0.92,
+      "relevance_std": 0.1095
+    }
+  },
+  "rubric": {
+    "mode": "naive",
+    "cases": [
+      {
+        "subject": "Mathematics",
+        "grade_level": "6",
+        "topic": "Fractions",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.29
+      },
+      {
+        "subject": "Science",
+        "grade_level": "7",
+        "topic": "Photosynthesis",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 5,
+          "assessment_readiness": 5,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 6.29
+      },
+      {
+        "subject": "English",
+        "grade_level": "8",
+        "topic": "Persuasive Writing",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 8,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 6,
+          "assessment_readiness": 5,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.57
+      },
+      {
+        "subject": "History",
+        "grade_level": "9",
+        "topic": "Industrial Revolution",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 6,
+          "assessment_readiness": 5,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.29
+      },
+      {
+        "subject": "Mathematics",
+        "grade_level": "5",
+        "topic": "Decimals",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 7,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 6,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.57
+      },
+      {
+        "subject": "Geography",
+        "grade_level": "6",
+        "topic": "Climate Zones",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 8,
+          "learner_engagement": 6,
+          "assessment_readiness": 5,
+          "inclusiveness": 4,
+          "sequencing": 9
+        },
+        "average_score": 6.29
+      },
+      {
+        "subject": "Biology",
+        "grade_level": "8",
+        "topic": "Cell Structure",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 7,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 8,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 6.71
+      },
+      {
+        "subject": "Physics",
+        "grade_level": "9",
+        "topic": "Motion and Forces",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 5,
+          "assessment_readiness": 5,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.14
+      },
+      {
+        "subject": "Civics",
+        "grade_level": "7",
+        "topic": "Democracy",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 6,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.43
+      },
+      {
+        "subject": "Art",
+        "grade_level": "6",
+        "topic": "Color Theory",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 7,
+          "curriculum_alignment": 5,
+          "blooms_taxonomy": 8,
+          "learner_engagement": 5,
+          "assessment_readiness": 5,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.29
+      },
+      {
+        "subject": "Mathematics",
+        "grade_level": "7",
+        "topic": "Ratios and Proportions",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.29
+      },
+      {
+        "subject": "Science",
+        "grade_level": "6",
+        "topic": "States of Matter",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 8,
+          "learner_engagement": 6,
+          "assessment_readiness": 7,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.71
+      },
+      {
+        "subject": "English",
+        "grade_level": "7",
+        "topic": "Narrative Writing",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 5,
+          "curriculum_alignment": 8,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.43
+      },
+      {
+        "subject": "History",
+        "grade_level": "8",
+        "topic": "The Renaissance",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 7,
+          "curriculum_alignment": 7,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 6,
+          "assessment_readiness": 5,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.57
+      },
+      {
+        "subject": "Mathematics",
+        "grade_level": "8",
+        "topic": "Linear Equations",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 7,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.43
+      },
+      {
+        "subject": "Geography",
+        "grade_level": "8",
+        "topic": "Plate Tectonics",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 8,
+          "learner_engagement": 7,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.71
+      },
+      {
+        "subject": "Biology",
+        "grade_level": "9",
+        "topic": "Genetics Basics",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 8,
+          "curriculum_alignment": 7,
+          "blooms_taxonomy": 8,
+          "learner_engagement": 6,
+          "assessment_readiness": 7,
+          "inclusiveness": 5,
+          "sequencing": 10
+        },
+        "average_score": 7.29
+      },
+      {
+        "subject": "Chemistry",
+        "grade_level": "10",
+        "topic": "Periodic Table Trends",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 5,
+          "blooms_taxonomy": 8,
+          "learner_engagement": 6,
+          "assessment_readiness": 5,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.29
+      },
+      {
+        "subject": "Civics",
+        "grade_level": "9",
+        "topic": "Constitutional Rights",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 7,
+          "curriculum_alignment": 7,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 5,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.57
+      },
+      {
+        "subject": "Music",
+        "grade_level": "6",
+        "topic": "Rhythm and Notation",
+        "dimensions_present": true,
+        "scorecard": {
+          "objective_clarity": 6,
+          "curriculum_alignment": 6,
+          "blooms_taxonomy": 7,
+          "learner_engagement": 7,
+          "assessment_readiness": 6,
+          "inclusiveness": 4,
+          "sequencing": 10
+        },
+        "average_score": 6.57
+      }
+    ],
+    "summary": {
+      "cases_run": 20,
+      "all_dimensions_present": true,
+      "average_score_mean": 6.49,
+      "average_score_std": 0.2545
+    }
+  }
+}

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import statistics
 import sys
 import urllib.error
 import urllib.request
@@ -19,6 +20,11 @@ from metrics.rouge import score_rouge_l  # noqa: E402
 
 DEFAULT_BASE_URL = os.environ.get("BASE_URL", "http://localhost:8000")
 GOLDENS_PATH = ROOT / "libs" / "shared-evals" / "datasets" / "goldens" / "lesson_plans.json"
+
+
+def _stdev(values: list[float]) -> float:
+    """Sample standard deviation, 0.0 for fewer than 2 samples."""
+    return round(statistics.stdev(values), 4) if len(values) > 1 else 0.0
 
 
 def flatten_plan(plan: dict) -> str:
@@ -52,7 +58,7 @@ def post_generate(base_url: str, request: dict) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
-def run_generation_benchmark(base_url: str) -> dict:
+def run_generation_benchmark(base_url: str, mode: str = "full") -> dict:
     goldens = json.loads(GOLDENS_PATH.read_text(encoding="utf-8"))
     rows = []
     bleu_scores = []
@@ -60,7 +66,11 @@ def run_generation_benchmark(base_url: str) -> dict:
     relevance_scores = []
 
     for golden in goldens:
-        request = golden["request"]
+        request = dict(golden["request"])
+        if mode == "naive":
+            # Naive-LLM baseline (docs/dissertation/final-submission-plan.md Phase A1):
+            # no curriculum RAG grounding at all, to measure what the LLM alone produces.
+            request["skip_retrieval"] = True
         reference_text = flatten_plan(golden["reference_plan"])
         generated = post_generate(base_url, request)
         generated_text = flatten_plan(generated.get("lesson_plan", {}))
@@ -82,11 +92,16 @@ def run_generation_benchmark(base_url: str) -> dict:
         )
 
     return {
+        "mode": mode,
         "cases": rows,
         "summary": {
+            "cases_run": len(rows),
             "bleu_mean": round(sum(bleu_scores) / len(bleu_scores), 4),
+            "bleu_std": _stdev(bleu_scores),
             "rouge_l_mean": round(sum(rouge_scores) / len(rouge_scores), 4),
+            "rouge_l_std": _stdev(rouge_scores),
             "relevance_mean": round(sum(relevance_scores) / len(relevance_scores), 4),
+            "relevance_std": _stdev(relevance_scores),
         },
     }
 
@@ -94,11 +109,17 @@ def run_generation_benchmark(base_url: str) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Benchmark generation quality")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
+    parser.add_argument(
+        "--mode",
+        choices=["full", "naive"],
+        default="full",
+        help="'full' uses the standard RAG-grounded path; 'naive' sets skip_retrieval=True for a naive-LLM baseline",
+    )
     parser.add_argument("--output", help="Optional JSON output path")
     args = parser.parse_args()
 
     try:
-        results = run_generation_benchmark(args.base_url.rstrip("/"))
+        results = run_generation_benchmark(args.base_url.rstrip("/"), mode=args.mode)
     except urllib.error.URLError as exc:
         print(f"Generation benchmark failed: {exc}", file=sys.stderr)
         return 1

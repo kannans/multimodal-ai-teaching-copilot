@@ -10,6 +10,11 @@
     "duration_minutes": { "type": "integer", "minimum": 1 },
     "learning_objectives": { "type": "array", "items": { "type": "string" } },
     "language": { "type": "string" },
-    "reference_material_text": { "type": "string" }
+    "reference_material_text": { "type": "string" },
+    "skip_retrieval": {
+      "type": "boolean",
+      "default": false,
+      "description": "When true, bypasses curriculum RAG retrieval entirely (no corpus snippets, no fallback snippet), producing a naive-LLM baseline generation for benchmarking/comparison purposes."
+    }
   }
 }

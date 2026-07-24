@@ -29,10 +29,19 @@ def git_sha() -> str:
         return "unknown"
 
 
-def run_script(name: str, base_url: str, output_path: Path) -> dict:
+def run_script(name: str, base_url: str, output_path: Path, mode: str = "full") -> dict:
     script = ROOT / "scripts" / name
     subprocess.run(
-        [sys.executable, str(script), "--base-url", base_url, "--output", str(output_path)],
+        [
+            sys.executable,
+            str(script),
+            "--base-url",
+            base_url,
+            "--output",
+            str(output_path),
+            "--mode",
+            mode,
+        ],
         check=True,
     )
     return json.loads(output_path.read_text(encoding="utf-8"))
@@ -45,6 +54,7 @@ def to_markdown(report: dict) -> str:
         f"- Timestamp (UTC): {report['timestamp']}",
         f"- Git SHA: {report['git_sha']}",
         f"- Base URL: {report['base_url']}",
+        f"- Mode: {report.get('mode', 'full')}",
         f"- LLM provider: {report['llm_provider']}",
         f"- LLM model: {report['llm_model']}",
         "",
@@ -57,15 +67,16 @@ def to_markdown(report: dict) -> str:
         "",
         "## Generation Quality",
         "",
-        f"- BLEU mean: {report['generation']['summary']['bleu_mean']}",
-        f"- ROUGE-L mean: {report['generation']['summary']['rouge_l_mean']}",
-        f"- Relevance mean: {report['generation']['summary']['relevance_mean']}",
+        f"- Cases run: {report['generation']['summary'].get('cases_run', len(report['generation']['cases']))}",
+        f"- BLEU mean +/- std: {report['generation']['summary']['bleu_mean']} +/- {report['generation']['summary'].get('bleu_std', 0)}",
+        f"- ROUGE-L mean +/- std: {report['generation']['summary']['rouge_l_mean']} +/- {report['generation']['summary'].get('rouge_l_std', 0)}",
+        f"- Relevance mean +/- std: {report['generation']['summary']['relevance_mean']} +/- {report['generation']['summary'].get('relevance_std', 0)}",
         "",
         "## Pedagogical Rubric",
         "",
         f"- Cases run: {report['rubric']['summary']['cases_run']}",
         f"- All dimensions present: {report['rubric']['summary']['all_dimensions_present']}",
-        f"- Average score mean: {report['rubric']['summary']['average_score_mean']}",
+        f"- Average score mean +/- std: {report['rubric']['summary']['average_score_mean']} +/- {report['rubric']['summary'].get('average_score_std', 0)}",
         "",
     ]
     return "\n".join(lines)
@@ -75,6 +86,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run full benchmark suite")
     parser.add_argument("--base-url", default="http://localhost:8000")
     parser.add_argument("--label", default="baseline", help="Artifact filename prefix and report label")
+    parser.add_argument(
+        "--mode",
+        choices=["full", "naive"],
+        default="full",
+        help="'full' uses the standard RAG-grounded path; 'naive' runs the naive-LLM baseline (skip_retrieval=True)",
+    )
     args = parser.parse_args()
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -82,15 +99,16 @@ def main() -> int:
     temp_dir = ARTIFACTS_DIR / f".tmp-{stamp}"
     temp_dir.mkdir(parents=True, exist_ok=True)
 
-    latency = run_script("benchmark_latency.py", args.base_url, temp_dir / "latency.json")
-    generation = run_script("benchmark_generation.py", args.base_url, temp_dir / "generation.json")
-    rubric = run_script("benchmark_rubric.py", args.base_url, temp_dir / "rubric.json")
+    latency = run_script("benchmark_latency.py", args.base_url, temp_dir / "latency.json", mode=args.mode)
+    generation = run_script("benchmark_generation.py", args.base_url, temp_dir / "generation.json", mode=args.mode)
+    rubric = run_script("benchmark_rubric.py", args.base_url, temp_dir / "rubric.json", mode=args.mode)
 
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "git_sha": git_sha(),
         "base_url": args.base_url,
         "label": args.label,
+        "mode": args.mode,
         "llm_provider": os.environ.get("LLM_PROVIDER", "local"),
         "llm_model": os.environ.get("LLM_MODEL", "llama3.2"),
         "latency": latency,

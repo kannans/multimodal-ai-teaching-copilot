@@ -10,6 +10,7 @@ class LessonRequest(BaseModel):
     learning_objectives: list[str]
     language: str = "en"
     reference_material_text: str = ""
+    skip_retrieval: bool = False
 
 
 class LessonPlanSection(BaseModel):

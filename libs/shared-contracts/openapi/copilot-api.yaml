@@ -139,6 +139,13 @@ components:
         reference_material_text:
           type: string
           default: ""
+        skip_retrieval:
+          type: boolean
+          default: false
+          description: >-
+            When true, bypasses curriculum RAG retrieval entirely (no corpus
+            snippets, no fallback snippet), producing a naive-LLM baseline
+            generation for benchmarking/comparison purposes.
     ReviewRequest:
       type: object
       required: [lesson_plan]

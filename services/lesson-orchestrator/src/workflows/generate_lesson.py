@@ -27,7 +27,15 @@ def _append_reference_context(
 
 
 def generate_lesson(request: LessonRequest) -> GenerateResponse:
-    context_snippets, citations = retrieve_context(request)
+    if request.skip_retrieval:
+        # Naive-LLM baseline mode (see docs/dissertation/final-submission-plan.md
+        # Phase A1): no curriculum grounding at all, not even the synthetic
+        # fallback snippet, so the comparison against the RAG-grounded path is
+        # honest about what the LLM has (or hasn't) been given.
+        context_snippets: list[str] = []
+        citations: list[Citation] = []
+    else:
+        context_snippets, citations = retrieve_context(request)
     context_snippets, citations = _append_reference_context(request, context_snippets, citations)
     lesson_plan = generate_plan(request, context_snippets)
     return GenerateResponse(lesson_plan=lesson_plan, citations=citations)

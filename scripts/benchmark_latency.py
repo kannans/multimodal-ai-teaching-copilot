@@ -42,13 +42,17 @@ def post_json(url: str, payload: dict) -> tuple[float, dict]:
     return elapsed_ms, body
 
 
-def run_latency(base_url: str, iterations: int) -> dict:
+def run_latency(base_url: str, iterations: int, mode: str = "full") -> dict:
     generate_samples: list[float] = []
     refine_samples: list[float] = []
     last_plan = None
 
+    payload = dict(SAMPLE_PAYLOAD)
+    if mode == "naive":
+        payload["skip_retrieval"] = True
+
     for _ in range(iterations):
-        elapsed, body = post_json(f"{base_url}/v1/lesson-plans/generate", SAMPLE_PAYLOAD)
+        elapsed, body = post_json(f"{base_url}/v1/lesson-plans/generate", payload)
         generate_samples.append(elapsed)
         last_plan = body.get("lesson_plan")
 
@@ -81,11 +85,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Benchmark gateway latency")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--iterations", type=int, default=20)
+    parser.add_argument(
+        "--mode",
+        choices=["full", "naive"],
+        default="full",
+        help="'full' uses the standard RAG-grounded path; 'naive' sets skip_retrieval=True for a naive-LLM baseline",
+    )
     parser.add_argument("--output", help="Optional JSON output path")
     args = parser.parse_args()
 
     try:
-        results = run_latency(args.base_url.rstrip("/"), args.iterations)
+        results = run_latency(args.base_url.rstrip("/"), args.iterations, mode=args.mode)
     except urllib.error.URLError as exc:
         print(f"Latency benchmark failed: {exc}", file=sys.stderr)
         return 1
