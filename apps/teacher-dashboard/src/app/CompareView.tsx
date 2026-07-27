@@ -153,7 +153,7 @@ export default function CompareView({ onBack, defaultRequest }: CompareViewProps
         <p>
           Run the <strong>same prompt</strong> through both paths: RAG-grounded Copilot (retrieves curriculum
           sources and attaches citations) and a naive LLM baseline with <code>skip_retrieval=true</code> (no
-          corpus context). This is the live alternate-approaches demo from Phase A1.
+          corpus context). The measurable difference is citation provenance rather than prose quality.
         </p>
       </div>
 

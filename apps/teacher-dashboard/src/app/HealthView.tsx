@@ -63,8 +63,8 @@ export default function HealthView({ onBack }: HealthViewProps) {
       <div className="card health-intro">
         <h2>System Health</h2>
         <p>
-          Live status and latency for each backend service. Use this during a viva to show the stack is up
-          before generating a lesson or opening Reports.
+          Live status and latency for each backend service. Reports liveness at the moment it is checked;
+          there is no history, alerting, or metric retention.
         </p>
       </div>
 

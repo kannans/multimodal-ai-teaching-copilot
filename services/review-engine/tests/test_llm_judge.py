@@ -81,6 +81,42 @@ def test_build_suggestions_skips_high_scores_and_blanks():
     assert llm_judge.build_suggestions(judged) == []
 
 
+def test_clip_leaves_short_text_untouched():
+    assert llm_judge._clip("Objectives are vague.") == "Objectives are vague."
+
+
+def test_clip_never_cuts_mid_word():
+    text = "word " * 200
+    clipped = llm_judge._clip(text)
+    assert len(clipped) <= llm_judge.JUDGE_TEXT_LIMIT + 1
+    assert not clipped.rstrip("\u2026").endswith("wor")
+    assert clipped.rstrip("\u2026").endswith("word")
+
+
+def test_clip_prefers_a_sentence_boundary():
+    first = "A" * 300
+    text = f"{first}. Trailing clause that would overflow the limit " + "x" * 200
+    assert llm_judge._clip(text) == f"{first}."
+
+
+def test_judge_plan_clips_long_reasons(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    long_reason = "the objective is vague " * 60
+    payload = {
+        dim: {"score": 5, "reason": long_reason, "suggestion": long_reason}
+        for dim in llm_judge.DIMENSIONS
+    }
+    monkeypatch.setattr(llm_judge, "_chat_completion", lambda prompt: json.dumps(payload))
+
+    result = llm_judge.judge_plan(_plan())
+
+    for dim in llm_judge.DIMENSIONS:
+        for field in ("reasons", "suggestions"):
+            value = result[field][dim]
+            assert len(value) <= llm_judge.JUDGE_TEXT_LIMIT + 1
+            assert value.rstrip("\u2026").endswith(("vague", "is", "the"))
+
+
 def test_judge_plan_returns_none_on_malformed_json(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "ollama")
     monkeypatch.setattr(llm_judge, "_chat_completion", lambda prompt: "not json")

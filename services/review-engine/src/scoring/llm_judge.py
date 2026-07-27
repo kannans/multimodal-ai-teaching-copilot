@@ -79,6 +79,25 @@ def _chat_completion(prompt: str) -> Optional[str]:
         return None
 
 
+# Judge prose is bounded so a runaway response cannot bloat the payload, but the
+# bound is applied at a word boundary: a mid-word cut reads as a defect to the
+# teacher, and these strings are shown verbatim in the review panel.
+JUDGE_TEXT_LIMIT = 400
+
+
+def _clip(text: str, limit: int = JUDGE_TEXT_LIMIT) -> str:
+    text = str(text).strip()
+    if len(text) <= limit:
+        return text
+    window = text[:limit]
+    for boundary in (". ", "; ", ", "):
+        cut = window.rfind(boundary)
+        if cut > limit // 2:
+            return window[: cut + 1].rstrip()
+    cut = window.rfind(" ")
+    return (window[:cut] if cut > 0 else window).rstrip() + "\u2026"
+
+
 def _parse_scorecard(raw: str) -> Optional[dict]:
     try:
         data = json.loads(raw)
@@ -97,8 +116,8 @@ def _parse_scorecard(raw: str) -> Optional[dict]:
         except (TypeError, ValueError):
             return None
         scores[dimension] = max(1, min(10, score))
-        reasons[dimension] = str(entry.get("reason", ""))[:200]
-        suggestions[dimension] = str(entry.get("suggestion", ""))[:200]
+        reasons[dimension] = _clip(entry.get("reason", ""))
+        suggestions[dimension] = _clip(entry.get("suggestion", ""))
 
     return {"scores": scores, "reasons": reasons, "suggestions": suggestions}
 

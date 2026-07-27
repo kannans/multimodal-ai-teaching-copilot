@@ -193,8 +193,9 @@ export default function ReportsView({ onBack }: ReportsViewProps) {
       <div className="reports-intro card">
         <h2>Reports &amp; Evaluation</h2>
         <p>
-          Live benchmark evidence read from <code>artifacts/benchmark-results/</code>. Run{' '}
-          <code>make benchmark</code> in a terminal, then click Refresh to update charts during a demo.
+          Benchmark evidence read from the committed artefacts in{' '}
+          <code>artifacts/benchmark-results/</code>. Re-run <code>make benchmark</code> and click Refresh to
+          reload the charts from the regenerated files.
         </p>
         {summary ? (
           <p className="reports-meta">
