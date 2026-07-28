@@ -1,7 +1,31 @@
 from pathlib import Path
 
 
-SUPPORTED_EXTENSIONS = {".md", ".txt"}
+SUPPORTED_EXTENSIONS = {".md", ".txt", ".pdf"}
+
+
+def _extract_pdf_text(file_path: Path) -> str:
+    try:
+        from pypdf import PdfReader
+    except ImportError as exc:
+        raise RuntimeError(
+            "PDF support requires pypdf. Install with: python3 -m pip install pypdf"
+        ) from exc
+
+    reader = PdfReader(str(file_path))
+    pages: list[str] = []
+    for page in reader.pages:
+        page_text = page.extract_text() or ""
+        if page_text.strip():
+            pages.append(page_text.strip())
+    return "\n\n".join(pages).strip()
+
+
+def _read_file_text(file_path: Path) -> str:
+    suffix = file_path.suffix.lower()
+    if suffix == ".pdf":
+        return _extract_pdf_text(file_path)
+    return file_path.read_text(encoding="utf-8", errors="ignore").strip()
 
 
 def _read_documents(path: str) -> list[dict]:
@@ -23,7 +47,12 @@ def _read_documents(path: str) -> list[dict]:
 
     documents: list[dict] = []
     for file_path in files:
-        text = file_path.read_text(encoding="utf-8", errors="ignore").strip()
+        try:
+            text = _read_file_text(file_path)
+        except Exception as exc:
+            # Skip unreadable PDFs (encrypted/scanned) but keep ingesting other files.
+            print(f"Skipping {file_path.name}: {exc}")
+            continue
         if text:
             documents.append({"source": str(file_path), "text": text})
 

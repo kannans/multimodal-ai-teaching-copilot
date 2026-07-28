@@ -2,6 +2,14 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import express, { Request, Response } from 'express';
 
+import {
+  CorpusValidationError,
+  deleteCorpusDocument,
+  listCorpusStatus,
+  readCorpusDocument,
+  reindexCorpus,
+  saveCorpusDocument
+} from './corpus.js';
 import { buildSystemHealth } from './health.js';
 import {
   appendSusResponse,
@@ -19,6 +27,9 @@ interface GatewayConfig {
   voiceRuntimeUrl: string;
   gatewayUrl?: string;
   benchmarkResultsDir?: string;
+  repoRoot?: string;
+  curatedDir?: string;
+  indexPath?: string;
 }
 
 export function createApp(config?: Partial<GatewayConfig>) {
@@ -35,6 +46,9 @@ export function createApp(config?: Partial<GatewayConfig>) {
     process.env.API_GATEWAY_URL ||
     `http://127.0.0.1:${process.env.API_GATEWAY_PORT || 8000}`;
   const benchmarkResultsDir = config?.benchmarkResultsDir || process.env.BENCHMARK_RESULTS_DIR;
+  const repoRoot = config?.repoRoot;
+  const curatedDir = config?.curatedDir;
+  const indexPath = config?.indexPath;
 
   app.get('/health', (_req: Request, res: Response) => {
     res.json({ ok: true, service: 'api-gateway' });
@@ -256,6 +270,79 @@ export function createApp(config?: Partial<GatewayConfig>) {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       res.status(500).json({ error: 'Gateway error', details: message });
+    }
+  });
+
+  app.get('/v1/admin/corpus', (_req: Request, res: Response) => {
+    try {
+      res.json(listCorpusStatus({ repoRoot, curatedDir, indexPath }));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to list corpus', details: message });
+    }
+  });
+
+  app.post('/v1/admin/corpus/documents', (req: Request, res: Response) => {
+    try {
+      const filename = typeof req.body?.filename === 'string' ? req.body.filename : '';
+      const content = typeof req.body?.content === 'string' ? req.body.content : '';
+      const encoding =
+        req.body?.encoding === 'base64' || filename.toLowerCase().endsWith('.pdf')
+          ? 'base64'
+          : 'utf8';
+      const saved = saveCorpusDocument(filename, content, { repoRoot, curatedDir, encoding });
+      res.status(201).json({
+        ok: true,
+        file: saved,
+        status: listCorpusStatus({ repoRoot, curatedDir, indexPath })
+      });
+    } catch (error) {
+      if (error instanceof CorpusValidationError) {
+        return res.status(400).json({ error: 'Invalid corpus document', details: error.message });
+      }
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to save corpus document', details: message });
+    }
+  });
+
+  app.get('/v1/admin/corpus/documents/:filename', (req: Request, res: Response) => {
+    try {
+      res.json(readCorpusDocument(req.params.filename, { repoRoot, curatedDir }));
+    } catch (error) {
+      if (error instanceof CorpusValidationError) {
+        return res.status(400).json({ error: 'Invalid corpus preview', details: error.message });
+      }
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to preview corpus document', details: message });
+    }
+  });
+
+  app.delete('/v1/admin/corpus/documents/:filename', (req: Request, res: Response) => {
+    try {
+      deleteCorpusDocument(req.params.filename, { repoRoot, curatedDir });
+      res.json({
+        ok: true,
+        status: listCorpusStatus({ repoRoot, curatedDir, indexPath })
+      });
+    } catch (error) {
+      if (error instanceof CorpusValidationError) {
+        return res.status(400).json({ error: 'Invalid corpus delete', details: error.message });
+      }
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to delete corpus document', details: message });
+    }
+  });
+
+  app.post('/v1/admin/corpus/reindex', async (_req: Request, res: Response) => {
+    try {
+      const result = await reindexCorpus({ repoRoot, curatedDir, indexPath });
+      res.json({
+        ...result,
+        status: listCorpusStatus({ repoRoot, curatedDir, indexPath })
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Corpus reindex failed', details: message });
     }
   });
 

@@ -373,4 +373,95 @@ describe('api-gateway routes', () => {
       expect(response.status).toBe(400);
     });
   });
+
+  describe('admin corpus routes', () => {
+    let curatedDir: string;
+    let indexPath: string;
+
+    beforeEach(() => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'corpus-test-'));
+      curatedDir = path.join(root, 'curated');
+      indexPath = path.join(root, 'rag_index.json');
+      fs.mkdirSync(curatedDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      fs.rmSync(path.dirname(curatedDir), { recursive: true, force: true });
+    });
+
+    it('lists an empty corpus folder', async () => {
+      const app = createApp({ curatedDir, indexPath });
+      const response = await request(app).get('/v1/admin/corpus');
+      expect(response.status).toBe(200);
+      expect(response.body.document_count).toBe(0);
+      expect(response.body.files).toEqual([]);
+    });
+
+    it('uploads a markdown document and lists it', async () => {
+      const app = createApp({ curatedDir, indexPath });
+      const response = await request(app)
+        .post('/v1/admin/corpus/documents')
+        .send({
+          filename: 'standards-grade5-geometry.md',
+          content: '# Geometry\n\nStudents identify shapes.\n'
+        });
+
+      expect(response.status).toBe(201);
+      expect(response.body.file.name).toBe('standards-grade5-geometry.md');
+      expect(response.body.status.document_count).toBe(1);
+      expect(fs.existsSync(path.join(curatedDir, 'standards-grade5-geometry.md'))).toBe(true);
+    });
+
+    it('rejects unsupported file types', async () => {
+      const app = createApp({ curatedDir, indexPath });
+      const response = await request(app)
+        .post('/v1/admin/corpus/documents')
+        .send({ filename: 'plan.docx', content: 'not supported' });
+      expect(response.status).toBe(400);
+    });
+
+    it('uploads a PDF as base64', async () => {
+      const app = createApp({ curatedDir, indexPath });
+      const pdfBytes = Buffer.from('%PDF-1.4 minimal test');
+      const response = await request(app)
+        .post('/v1/admin/corpus/documents')
+        .send({
+          filename: 'standards-grade6-sample.pdf',
+          content: pdfBytes.toString('base64'),
+          encoding: 'base64'
+        });
+
+      expect(response.status).toBe(201);
+      expect(response.body.file.name).toBe('standards-grade6-sample.pdf');
+      expect(fs.existsSync(path.join(curatedDir, 'standards-grade6-sample.pdf'))).toBe(true);
+    });
+
+    it('previews an uploaded markdown document', async () => {
+      const app = createApp({ curatedDir, indexPath });
+      await request(app)
+        .post('/v1/admin/corpus/documents')
+        .send({
+          filename: 'preview-me.md',
+          content: '# Preview title\n\nBody for preview.\n'
+        });
+
+      const response = await request(app).get('/v1/admin/corpus/documents/preview-me.md');
+      expect(response.status).toBe(200);
+      expect(response.body.name).toBe('preview-me.md');
+      expect(response.body.kind).toBe('markdown');
+      expect(response.body.content).toContain('Preview title');
+      expect(response.body.truncated).toBe(false);
+    });
+
+    it('deletes an uploaded document', async () => {
+      const app = createApp({ curatedDir, indexPath });
+      await request(app)
+        .post('/v1/admin/corpus/documents')
+        .send({ filename: 'temp-note.txt', content: 'temporary note' });
+
+      const response = await request(app).delete('/v1/admin/corpus/documents/temp-note.txt');
+      expect(response.status).toBe(200);
+      expect(response.body.status.document_count).toBe(0);
+    });
+  });
 });

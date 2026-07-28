@@ -20,6 +20,7 @@ REVIEW_PORT="${REVIEW_PORT:-8002}"
 VOICE_PORT="${VOICE_PORT:-8003}"
 GATEWAY_PORT="${API_GATEWAY_PORT:-8000}"
 DASHBOARD_PORT="${DASHBOARD_PORT:-5173}"
+ADMIN_DASHBOARD_PORT="${ADMIN_DASHBOARD_PORT:-5174}"
 
 load_env() {
   if [[ -f "$ROOT_DIR/.env" ]]; then
@@ -77,7 +78,7 @@ stop_all() {
 
   : > "$PID_FILE"
 
-  for port in "$ORCHESTRATOR_PORT" "$REVIEW_PORT" "$VOICE_PORT" "$GATEWAY_PORT" "$DASHBOARD_PORT"; do
+  for port in "$ORCHESTRATOR_PORT" "$REVIEW_PORT" "$VOICE_PORT" "$GATEWAY_PORT" "$DASHBOARD_PORT" "$ADMIN_DASHBOARD_PORT"; do
     kill_port "$port"
   done
 
@@ -157,9 +158,18 @@ start_all() {
     echo "  WARN teacher-dashboard may still be starting — check $LOG_DIR/dashboard.log"
   fi
 
+  nohup bash -c "VITE_API_BASE_URL=http://127.0.0.1:$GATEWAY_PORT ADMIN_DASHBOARD_PORT=$ADMIN_DASHBOARD_PORT npm --workspace apps/admin-dashboard run dev < /dev/null" > "$LOG_DIR/admin-dashboard.log" 2>&1 &
+  record_pid "$!"
+  echo "  started admin-dashboard (:$ADMIN_DASHBOARD_PORT)"
+
+  if ! wait_for_url "http://127.0.0.1:$ADMIN_DASHBOARD_PORT" "admin-dashboard" 60; then
+    echo "  WARN admin-dashboard may still be starting — check $LOG_DIR/admin-dashboard.log"
+  fi
+
   echo ""
   echo "All services running."
-  echo "  Dashboard:  http://localhost:$DASHBOARD_PORT"
+  echo "  Teacher UI: http://localhost:$DASHBOARD_PORT"
+  echo "  Admin UI:   http://localhost:$ADMIN_DASHBOARD_PORT"
   echo "  Gateway:    http://localhost:$GATEWAY_PORT"
   echo "  Logs:       $LOG_DIR/"
   echo ""
@@ -229,7 +239,8 @@ check_health() {
     "review-engine|http://127.0.0.1:$REVIEW_PORT/health" \
     "voice-runtime|http://127.0.0.1:$VOICE_PORT/health" \
     "api-gateway|http://127.0.0.1:$GATEWAY_PORT/health" \
-    "teacher-dashboard|http://127.0.0.1:$DASHBOARD_PORT"; do
+    "teacher-dashboard|http://127.0.0.1:$DASHBOARD_PORT" \
+    "admin-dashboard|http://127.0.0.1:$ADMIN_DASHBOARD_PORT"; do
     name="${entry%%|*}"
     url="${entry#*|}"
     if curl -sf "$url" >/dev/null 2>&1; then

@@ -391,3 +391,4 @@ export async function fetchSystemHealth(): Promise<SystemHealthSummary> {
   }
   return response.json();
 }
+

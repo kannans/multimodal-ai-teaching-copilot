@@ -1,6 +1,6 @@
 # District Standards and Rubric Corpus
 
-Place district teaching standards, rubrics, pacing guides, and exemplar lesson text here as `.md` or `.txt` files.
+Place district teaching standards, rubrics, pacing guides, and exemplar lesson text here as `.md`, `.txt`, or `.pdf` files. PDFs are text-extracted during `make rag-index` / Admin “Process / Re-index” (scanned image-only PDFs are not OCR’d).
 
 ## Examples
 

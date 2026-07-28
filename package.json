@@ -8,8 +8,9 @@
   ],
   "scripts": {
     "dev:dashboard": "npm --workspace apps/teacher-dashboard run dev",
+    "dev:admin": "npm --workspace apps/admin-dashboard run dev",
     "dev:gateway": "npm --workspace apps/api-gateway run dev",
-    "build": "npm --workspace apps/teacher-dashboard run build && npm --workspace apps/api-gateway run build"
+    "build": "npm --workspace apps/teacher-dashboard run build && npm --workspace apps/admin-dashboard run build && npm --workspace apps/api-gateway run build"
   },
   "devDependencies": {
     "playwright": "^1.49.1"
