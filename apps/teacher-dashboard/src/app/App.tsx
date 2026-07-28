@@ -16,11 +16,12 @@ import CompareView from './CompareView';
 import GenerationProgress, { GenerationStage } from './GenerationProgress';
 import HealthView from './HealthView';
 import ReportsView from './ReportsView';
+import SusSurveyView from './SusSurveyView';
 import '../styles/app.css';
 
-type ViewState = 'landing' | 'generating' | 'workspace' | 'reports' | 'compare' | 'health';
+type ViewState = 'landing' | 'generating' | 'workspace' | 'reports' | 'compare' | 'health' | 'survey';
 
-const UTILITY_VIEWS: ViewState[] = ['reports', 'health', 'compare'];
+const UTILITY_VIEWS: ViewState[] = ['reports', 'health', 'compare', 'survey'];
 type LandingMode = 'choose' | 'generate' | 'import';
 type DocumentMode = 'edit' | 'preview';
 
@@ -727,6 +728,9 @@ export default function App() {
               <button type="button" className="ghost" onClick={() => setViewState('health')}>
                 System Health
               </button>
+              <button type="button" className="ghost" onClick={() => setViewState('survey')}>
+                Usability Survey
+              </button>
             </>
           ) : viewState !== 'compare' ? (
             <button type="button" className="ghost" onClick={returnToLanding}>
@@ -748,9 +752,15 @@ export default function App() {
       ) : null}
       {error ? <p className="error">{error}</p> : null}
 
-      {viewState === 'reports' ? <ReportsView onBack={returnToLanding} /> : null}
+      {viewState === 'reports' ? (
+        <ReportsView onBack={returnToLanding} onOpenSurvey={() => setViewState('survey')} />
+      ) : null}
 
       {viewState === 'health' ? <HealthView onBack={returnToLanding} /> : null}
+
+      {viewState === 'survey' ? (
+        <SusSurveyView onBack={returnToLanding} onViewReports={() => setViewState('reports')} />
+      ) : null}
 
       {viewState === 'compare' ? (
         <CompareView onBack={returnToLanding} defaultRequest={defaultRequest} />

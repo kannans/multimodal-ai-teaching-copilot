@@ -353,6 +353,32 @@ export async function fetchReportsHistory(): Promise<ReportsHistory> {
   return response.json();
 }
 
+export interface SusSubmissionPayload {
+  participant_id: string;
+  role?: string;
+  responses: number[];
+}
+
+export interface SusSubmissionResult {
+  ok: boolean;
+  sus: { score: number; participants: number };
+}
+
+export async function submitSusResponse(payload: SusSubmissionPayload): Promise<SusSubmissionResult> {
+  const response = await fetch(`${baseUrl}/v1/reports/sus-responses`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`SUS submission failed: ${text}`);
+  }
+
+  return response.json();
+}
+
 export async function fetchSystemHealth(): Promise<SystemHealthSummary> {
   const response = await fetch(`${baseUrl}/v1/system/health`);
   if (!response.ok) {

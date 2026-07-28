@@ -3,7 +3,13 @@ import dotenv from 'dotenv';
 import express, { Request, Response } from 'express';
 
 import { buildSystemHealth } from './health.js';
-import { buildReportsHistory, buildReportsSummary } from './reports.js';
+import {
+  appendSusResponse,
+  buildReportsHistory,
+  buildReportsSummary,
+  SusValidationError,
+  validateSusSubmission
+} from './reports.js';
 
 dotenv.config({ path: '../../.env' });
 
@@ -200,6 +206,20 @@ export function createApp(config?: Partial<GatewayConfig>) {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       res.status(500).json({ error: 'Failed to load reports history', details: message });
+    }
+  });
+
+  app.post('/v1/reports/sus-responses', (req: Request, res: Response) => {
+    try {
+      const submission = validateSusSubmission(req.body);
+      const sus = appendSusResponse(benchmarkResultsDir, submission);
+      res.status(201).json({ ok: true, sus });
+    } catch (error) {
+      if (error instanceof SusValidationError) {
+        return res.status(400).json({ error: 'Invalid SUS submission', details: error.message });
+      }
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to record SUS response', details: message });
     }
   });
 

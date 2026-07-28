@@ -248,6 +248,89 @@ function buildNaiveComparison(
   };
 }
 
+export interface SusSubmission {
+  participant_id: string;
+  role?: string;
+  responses: number[];
+}
+
+export class SusValidationError extends Error {}
+
+const SUS_CSV_HEADER = [
+  'participant_id',
+  'role',
+  'q1',
+  'q2',
+  'q3',
+  'q4',
+  'q5',
+  'q6',
+  'q7',
+  'q8',
+  'q9',
+  'q10'
+];
+
+function csvField(value: string): string {
+  if (/[",\n]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+export function validateSusSubmission(payload: unknown): SusSubmission {
+  if (!payload || typeof payload !== 'object') {
+    throw new SusValidationError('Request body must be a JSON object.');
+  }
+  const body = payload as Record<string, unknown>;
+
+  const participantId = typeof body.participant_id === 'string' ? body.participant_id.trim() : '';
+  if (!participantId) {
+    throw new SusValidationError('participant_id is required.');
+  }
+
+  const role = typeof body.role === 'string' ? body.role.trim() : '';
+
+  const rawResponses = body.responses;
+  if (!Array.isArray(rawResponses) || rawResponses.length !== 10) {
+    throw new SusValidationError('responses must be an array of 10 integers (1-5).');
+  }
+
+  const responses = rawResponses.map((value) => Number(value));
+  if (responses.some((value) => !Number.isInteger(value) || value < 1 || value > 5)) {
+    throw new SusValidationError('Each response must be a whole number between 1 and 5.');
+  }
+
+  return { participant_id: participantId, role: role || undefined, responses };
+}
+
+export function appendSusResponse(
+  artifactsDir: string | undefined,
+  submission: SusSubmission
+): { score: number; participants: number } {
+  const dir = resolveArtifactsDir(artifactsDir);
+  fs.mkdirSync(dir, { recursive: true });
+  const csvPath = path.join(dir, 'sus-responses.csv');
+
+  const row = [
+    submission.participant_id,
+    submission.role ?? '',
+    ...submission.responses.map((value) => String(value))
+  ]
+    .map(csvField)
+    .join(',');
+
+  const needsHeader = !fs.existsSync(csvPath) || fs.statSync(csvPath).size === 0;
+  const prefix = needsHeader ? `${SUS_CSV_HEADER.join(',')}\n` : '';
+  fs.appendFileSync(csvPath, `${prefix}${row}\n`, 'utf8');
+
+  const updated = loadSusScore(dir);
+  if (!updated) {
+    throw new Error('Failed to compute SUS score after writing response.');
+  }
+  return updated;
+}
+
 function loadSusScore(dir: string): { score: number; participants: number } | null {
   const csvPath = path.join(dir, 'sus-responses.csv');
   if (!fs.existsSync(csvPath)) {

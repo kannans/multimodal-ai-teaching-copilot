@@ -53,9 +53,10 @@ function susBand(score: number): { label: string; className: string } {
 
 interface ReportsViewProps {
   onBack: () => void;
+  onOpenSurvey?: () => void;
 }
 
-export default function ReportsView({ onBack }: ReportsViewProps) {
+export default function ReportsView({ onBack, onOpenSurvey }: ReportsViewProps) {
   const [summary, setSummary] = useState<ReportsSummary | null>(null);
   const [history, setHistory] = useState<ReportsHistory | null>(null);
   const [loading, setLoading] = useState(true);
@@ -382,11 +383,13 @@ export default function ReportsView({ onBack }: ReportsViewProps) {
                 <p className="chart-caption">Bands: &lt;50 below average · 50–68 average · 68+ above average.</p>
               </>
             ) : (
-              <p className="empty-hint">
-                No <code>sus-responses.csv</code> yet. Use <code>sus-responses-template.csv</code> after Phase C
-                pilots.
-              </p>
+              <p className="empty-hint">No survey responses yet. Be the first to add one.</p>
             )}
+            {onOpenSurvey ? (
+              <button type="button" className="ghost sus-survey-link" onClick={onOpenSurvey}>
+                {summary.sus ? 'Add another response' : 'Take the usability survey'}
+              </button>
+            ) : null}
           </article>
 
           {summary.stt_wer ? (

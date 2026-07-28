@@ -1,3 +1,7 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -293,5 +297,80 @@ describe('api-gateway routes', () => {
     expect(response.body.overall).toBe('healthy');
     expect(response.body.services).toHaveLength(4);
     expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  describe('POST /v1/reports/sus-responses', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sus-test-'));
+    });
+
+    afterEach(() => {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    });
+
+    it('appends a valid submission and returns the recalculated score', async () => {
+      const app = createApp({ benchmarkResultsDir: tempDir });
+      const response = await request(app)
+        .post('/v1/reports/sus-responses')
+        .send({
+          participant_id: 'T-001',
+          role: 'teacher',
+          responses: [4, 2, 4, 2, 4, 2, 4, 2, 4, 2]
+        });
+
+      expect(response.status).toBe(201);
+      expect(response.body.ok).toBe(true);
+      expect(response.body.sus.participants).toBe(1);
+      expect(response.body.sus.score).toBeGreaterThan(0);
+
+      const csvPath = path.join(tempDir, 'sus-responses.csv');
+      const contents = fs.readFileSync(csvPath, 'utf8');
+      expect(contents).toContain('participant_id,role,q1,q2,q3,q4,q5,q6,q7,q8,q9,q10');
+      expect(contents).toContain('T-001,teacher,4,2,4,2,4,2,4,2,4,2');
+    });
+
+    it('accumulates participants across multiple submissions', async () => {
+      const app = createApp({ benchmarkResultsDir: tempDir });
+      await request(app)
+        .post('/v1/reports/sus-responses')
+        .send({ participant_id: 'T-001', responses: [4, 2, 4, 2, 4, 2, 4, 2, 4, 2] });
+
+      const response = await request(app)
+        .post('/v1/reports/sus-responses')
+        .send({ participant_id: 'T-002', responses: [5, 1, 5, 1, 5, 1, 5, 1, 5, 1] });
+
+      expect(response.status).toBe(201);
+      expect(response.body.sus.participants).toBe(2);
+    });
+
+    it('rejects a submission with a missing participant_id', async () => {
+      const app = createApp({ benchmarkResultsDir: tempDir });
+      const response = await request(app)
+        .post('/v1/reports/sus-responses')
+        .send({ responses: [4, 2, 4, 2, 4, 2, 4, 2, 4, 2] });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Invalid SUS submission');
+    });
+
+    it('rejects a submission with out-of-range responses', async () => {
+      const app = createApp({ benchmarkResultsDir: tempDir });
+      const response = await request(app)
+        .post('/v1/reports/sus-responses')
+        .send({ participant_id: 'T-003', responses: [4, 2, 4, 2, 4, 2, 4, 2, 4, 9] });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('rejects a submission without exactly 10 responses', async () => {
+      const app = createApp({ benchmarkResultsDir: tempDir });
+      const response = await request(app)
+        .post('/v1/reports/sus-responses')
+        .send({ participant_id: 'T-004', responses: [4, 2, 4] });
+
+      expect(response.status).toBe(400);
+    });
   });
 });

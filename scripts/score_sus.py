@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import statistics
 import sys
 from pathlib import Path
 
@@ -40,6 +41,8 @@ def main() -> int:
     for index, value in enumerate(scores, start=1):
         print(f"Participant {index}: {value:.2f}")
     print(f"Average SUS: {average:.2f}")
+    if len(scores) > 1:
+        print(f"Std dev SUS:  {statistics.stdev(scores):.2f}")
     return 0
 
 
