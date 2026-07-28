@@ -1,4 +1,4 @@
-.PHONY: dev start stop status verify dashboard gateway orchestrator review voice rag-index benchmark eval-retrieval eval-stt eval-judge test-python
+.PHONY: dev start stop status verify share dashboard gateway orchestrator review voice rag-index benchmark eval-retrieval eval-stt eval-judge test-python
 
 dev:
 	@echo "Use one command to manage all services:"
@@ -21,6 +21,9 @@ status:
 
 verify:
 	./scripts/dev.sh verify
+
+share:
+	./scripts/dev.sh share
 
 dashboard:
 	cd apps/teacher-dashboard && npm run dev

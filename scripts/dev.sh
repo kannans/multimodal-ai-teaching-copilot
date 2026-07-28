@@ -167,6 +167,58 @@ start_all() {
   echo "Stop:    ./scripts/dev.sh stop"
 }
 
+detect_lan_ip() {
+  local ip
+  ip="$(ipconfig getifaddr en0 2>/dev/null || true)"
+  if [[ -z "$ip" ]]; then
+    ip="$(ipconfig getifaddr en1 2>/dev/null || true)"
+  fi
+  if [[ -z "$ip" ]]; then
+    ip="$(ifconfig 2>/dev/null | awk '/inet /{print $2}' | grep -v '^127\.' | head -n1 || true)"
+  fi
+  echo "$ip"
+}
+
+share_dashboard() {
+  load_env
+  ensure_dirs
+
+  if ! port_in_use "$GATEWAY_PORT"; then
+    echo "api-gateway is not running. Start the stack first: ./scripts/dev.sh start"
+    exit 1
+  fi
+
+  local lan_ip="${DASHBOARD_LAN_IP:-$(detect_lan_ip)}"
+  if [[ -z "$lan_ip" ]]; then
+    echo "Could not auto-detect a LAN IP. Find yours (Wi-Fi settings or 'ifconfig') and re-run:"
+    echo "  DASHBOARD_LAN_IP=<your-ip> ./scripts/dev.sh share"
+    exit 1
+  fi
+
+  echo "Restarting dashboard in LAN-share mode (IP: $lan_ip)..."
+  kill_port "$DASHBOARD_PORT"
+
+  cd "$ROOT_DIR"
+  nohup bash -c "VITE_DEV_HOST=0.0.0.0 VITE_API_BASE_URL=http://$lan_ip:$GATEWAY_PORT npm --workspace apps/teacher-dashboard run dev < /dev/null" \
+    > "$LOG_DIR/dashboard.log" 2>&1 &
+  record_pid "$!"
+
+  wait_for_url "http://127.0.0.1:$DASHBOARD_PORT" "teacher-dashboard" 60
+
+  echo ""
+  echo "Share this link with pilot participants on the SAME Wi-Fi/network:"
+  echo ""
+  echo "  http://$lan_ip:$DASHBOARD_PORT"
+  echo ""
+  echo "They can use the copilot, then click 'Usability Survey' to submit real feedback,"
+  echo "which shows up immediately in the Reports tab's SUS chart."
+  echo ""
+  echo "Notes:"
+  echo "  - macOS may prompt 'Allow incoming connections' for node — click Allow."
+  echo "  - This only works for devices on the same local network, not the wider internet."
+  echo "  - Run './scripts/dev.sh stop' (or 'restart') to return to localhost-only mode."
+}
+
 check_health() {
   load_env
   local failed=0
@@ -215,10 +267,12 @@ Commands:
   restart   Stop then start all services
   status    Check health of all services
   verify    Health checks + smoke e2e test
+  share     Restart dashboard on your LAN IP so others can give feedback
 
 Examples:
   ./scripts/dev.sh start
   ./scripts/dev.sh verify
+  ./scripts/dev.sh share
   ./scripts/dev.sh stop
 
 Logs: .dev/logs/
@@ -245,6 +299,9 @@ main() {
       ;;
     verify)
       verify_all
+      ;;
+    share)
+      share_dashboard
       ;;
     *)
       usage
