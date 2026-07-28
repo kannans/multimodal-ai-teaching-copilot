@@ -373,26 +373,40 @@ textarea {
   width: 22%;
 }
 
+.file-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.file-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  margin-top: 1px;
+  color: var(--board);
+}
+
+.file-icon-pdf {
+  color: #9b2c2c;
+}
+
+.file-icon-md {
+  color: #2f5d34;
+}
+
+.file-icon-txt {
+  color: #5c6a57;
+}
+
 .filename {
   display: block;
+  min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
   line-height: 1.35;
-  font-size: 0.86rem;
-  margin-bottom: 6px;
-}
-
-.type-chip {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eef3e7;
-  color: var(--board);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.9rem;
 }
 
 .row-actions {
