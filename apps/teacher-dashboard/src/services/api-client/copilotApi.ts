@@ -7,6 +7,10 @@ export interface LessonRequest {
   language?: string;
   reference_material_text?: string;
   skip_retrieval?: boolean;
+  /** Preset: standard | five_e | gradual_release | short_review | custom */
+  template_id?: string;
+  /** Pasted school outline when template_id is custom (## headings or one per line) */
+  custom_template_text?: string;
 }
 
 export interface LessonPlan {

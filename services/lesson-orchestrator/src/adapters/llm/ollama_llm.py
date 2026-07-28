@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from src.adapters.llm import local_llm
 from src.adapters.llm.llm_config import llm_endpoint, llm_model, llm_timeout_seconds
 from src.domain.models import LessonPlan, LessonPlanSection, LessonRequest
+from src.domain.templates import format_headings_for_prompt, resolve_template_headings
 
 logger = logging.getLogger(__name__)
 
@@ -155,6 +156,8 @@ def _build_generate_prompt(request: LessonRequest, context_snippets: list[str], 
         "- Follow curriculum standards."
     )
     objectives = ", ".join(request.learning_objectives)
+    headings = resolve_template_headings(request)
+    required_sections = format_headings_for_prompt(headings)
     base = (
         f"Subject: {request.subject}\n"
         f"Grade: {request.grade_level}\n"
@@ -163,7 +166,8 @@ def _build_generate_prompt(request: LessonRequest, context_snippets: list[str], 
         f"Learning objectives: {objectives}\n"
         f"Language: {request.language}\n\n"
         f"Curriculum context (use where relevant):\n{context_block}\n\n"
-        "Required sections: Learning Objectives, Warm-up, Core Teaching, Assessment.\n"
+        f"Required sections (use these exact headings, in this order): {required_sections}.\n"
+        "Do not invent extra top-level sections unless needed for safety; fill the required ones.\n"
         f"Schema: {_lesson_plan_schema_hint()}\n"
         f"Example output:\n{EXAMPLE_LESSON_PLAN_JSON}"
     )

@@ -135,6 +135,11 @@ body {
   margin: 0 auto;
 }
 
+.template-preview {
+  margin: -4px 0 14px;
+  line-height: 1.45;
+}
+
 .back-link {
   width: auto;
   background: transparent;

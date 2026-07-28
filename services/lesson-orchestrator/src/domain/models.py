@@ -11,6 +11,10 @@ class LessonRequest(BaseModel):
     language: str = "en"
     reference_material_text: str = ""
     skip_retrieval: bool = False
+    # Lesson structure: preset id (standard|five_e|gradual_release|short_review|custom)
+    # or a pasted school outline in custom_template_text when template_id is "custom".
+    template_id: str = "standard"
+    custom_template_text: str = ""
 
 
 class LessonPlanSection(BaseModel):

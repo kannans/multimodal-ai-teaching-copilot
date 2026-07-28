@@ -25,6 +25,47 @@ const UTILITY_VIEWS: ViewState[] = ['reports', 'health', 'compare', 'survey'];
 type LandingMode = 'choose' | 'generate' | 'import';
 type DocumentMode = 'edit' | 'preview';
 
+const LESSON_TEMPLATES: Array<{ id: string; label: string; headings: string[] }> = [
+  {
+    id: 'standard',
+    label: 'Standard period lesson',
+    headings: [
+      'Learning Objectives',
+      'Warm-up',
+      'Core Teaching',
+      'Independent Practice',
+      'Assessment and Closure',
+      'Differentiation'
+    ]
+  },
+  {
+    id: 'five_e',
+    label: '5E inquiry (Engage → Evaluate)',
+    headings: ['Engage', 'Explore', 'Explain', 'Elaborate', 'Evaluate']
+  },
+  {
+    id: 'gradual_release',
+    label: 'Gradual release (I do / We do / You do)',
+    headings: [
+      'Learning Objectives',
+      'I Do (Model)',
+      'We Do (Guided Practice)',
+      'You Do (Independent Practice)',
+      'Assessment'
+    ]
+  },
+  {
+    id: 'short_review',
+    label: 'Short review lesson',
+    headings: ['Do Now', 'Quick Review', 'Guided Practice', 'Exit Ticket']
+  },
+  {
+    id: 'custom',
+    label: 'Custom — paste school template',
+    headings: []
+  }
+];
+
 const defaultRequest: LessonRequest = {
   subject: 'Mathematics',
   grade_level: '6',
@@ -32,7 +73,9 @@ const defaultRequest: LessonRequest = {
   duration_minutes: 45,
   learning_objectives: ['Understand fractions', 'Solve simple fraction problems'],
   language: 'en',
-  reference_material_text: ''
+  reference_material_text: '',
+  template_id: 'standard',
+  custom_template_text: ''
 };
 
 function parseLearningObjectives(raw: string): string[] {
@@ -578,6 +621,14 @@ export default function App() {
 
   async function onGenerateSubmit(event: FormEvent) {
     event.preventDefault();
+    if (
+      request.template_id === 'custom' &&
+      !(request.custom_template_text || '').trim()
+    ) {
+      setError('Paste your school template headings, or choose a predefined template.');
+      return;
+    }
+
     setViewState('generating');
     setGenerationStage('preprocess');
     setError(null);
@@ -596,7 +647,9 @@ export default function App() {
       const stageTimer = window.setTimeout(() => setGenerationStage('generate'), 1200);
       const response = await generateLessonPlan({
         ...request,
-        learning_objectives: parseLearningObjectives(learningObjectivesInput)
+        learning_objectives: parseLearningObjectives(learningObjectivesInput),
+        template_id: request.template_id || 'standard',
+        custom_template_text: request.custom_template_text || ''
       });
       window.clearTimeout(stageTimer);
       enterWorkspace(response.lesson_plan, response.citations);
@@ -846,6 +899,51 @@ export default function App() {
                   onChange={(e) => setLearningObjectivesInput(e.target.value)}
                 />
               </label>
+
+              <label>
+                Lesson plan template
+                <select
+                  value={request.template_id || 'standard'}
+                  onChange={(e) =>
+                    setRequest({
+                      ...request,
+                      template_id: e.target.value,
+                      custom_template_text:
+                        e.target.value === 'custom' ? request.custom_template_text || '' : ''
+                    })
+                  }
+                >
+                  {LESSON_TEMPLATES.map((template) => (
+                    <option key={template.id} value={template.id}>
+                      {template.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {request.template_id === 'custom' ? (
+                <label>
+                  Paste your school template (use ## headings, or one section name per line)
+                  <textarea
+                    className="import-textarea"
+                    rows={8}
+                    value={request.custom_template_text || ''}
+                    onChange={(e) => setRequest({ ...request, custom_template_text: e.target.value })}
+                    placeholder={
+                      '## Learning outcomes\n## Prior knowledge\n## Teaching points\n## Activities\n## Assessment\n## Homework'
+                    }
+                    required
+                  />
+                </label>
+              ) : (
+                <p className="template-preview empty-hint">
+                  Sections that will be generated:{' '}
+                  {(
+                    LESSON_TEMPLATES.find((t) => t.id === (request.template_id || 'standard'))
+                      ?.headings || []
+                  ).join(' · ')}
+                </p>
+              )}
 
               <label>
                 Reference material (standards, pacing guide, textbook excerpt)

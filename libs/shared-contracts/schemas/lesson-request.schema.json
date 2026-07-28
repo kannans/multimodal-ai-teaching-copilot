@@ -15,6 +15,16 @@
       "type": "boolean",
       "default": false,
       "description": "When true, bypasses curriculum RAG retrieval entirely (no corpus snippets, no fallback snippet), producing a naive-LLM baseline generation for benchmarking/comparison purposes."
+    },
+    "template_id": {
+      "type": "string",
+      "default": "standard",
+      "description": "Lesson structure preset: standard | five_e | gradual_release | short_review | custom"
+    },
+    "custom_template_text": {
+      "type": "string",
+      "default": "",
+      "description": "When template_id is custom, a pasted school outline (## headings or one heading per line) that generation must follow."
     }
   }
 }

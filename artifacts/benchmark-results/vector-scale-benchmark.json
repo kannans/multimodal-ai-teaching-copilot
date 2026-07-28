@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-07-24T15:35:00.191572+00:00",
+  "timestamp_utc": "2026-07-28T10:47:04.728846+00:00",
   "embedding_model": "BAAI/bge-small-en-v1.5",
   "sizes": [
     50,
@@ -13,17 +13,17 @@
       "repeats_per_query": 3,
       "linear_scan": {
         "n": 15,
-        "mean_ms": 5.921,
-        "p50_ms": 5.58,
-        "p95_ms": 7.425,
-        "std_ms": 0.818
+        "mean_ms": 5.294,
+        "p50_ms": 5.087,
+        "p95_ms": 5.415,
+        "std_ms": 0.811
       },
       "chroma": {
         "n": 15,
-        "mean_ms": 49.974,
-        "p50_ms": 48.844,
-        "p95_ms": 50.641,
-        "std_ms": 4.526
+        "mean_ms": 47.81,
+        "p50_ms": 46.974,
+        "p95_ms": 47.42,
+        "std_ms": 4.62
       }
     },
     {
@@ -32,17 +32,17 @@
       "repeats_per_query": 3,
       "linear_scan": {
         "n": 15,
-        "mean_ms": 9.947,
-        "p50_ms": 9.638,
-        "p95_ms": 10.584,
-        "std_ms": 1.193
+        "mean_ms": 8.923,
+        "p50_ms": 8.901,
+        "p95_ms": 9.145,
+        "std_ms": 0.19
       },
       "chroma": {
         "n": 15,
-        "mean_ms": 53.49,
-        "p50_ms": 51.256,
-        "p95_ms": 58.265,
-        "std_ms": 5.345
+        "mean_ms": 50.22,
+        "p50_ms": 48.519,
+        "p95_ms": 51.411,
+        "std_ms": 5.574
       }
     },
     {
@@ -51,17 +51,17 @@
       "repeats_per_query": 3,
       "linear_scan": {
         "n": 15,
-        "mean_ms": 30.91,
-        "p50_ms": 30.792,
-        "p95_ms": 32.582,
-        "std_ms": 0.894
+        "mean_ms": 28.996,
+        "p50_ms": 28.885,
+        "p95_ms": 29.427,
+        "std_ms": 0.275
       },
       "chroma": {
         "n": 15,
-        "mean_ms": 61.378,
-        "p50_ms": 60.205,
-        "p95_ms": 63.079,
-        "std_ms": 3.897
+        "mean_ms": 58.302,
+        "p50_ms": 57.661,
+        "p95_ms": 62.353,
+        "std_ms": 2.092
       }
     }
   ],
