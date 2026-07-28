@@ -73,6 +73,10 @@ export async function fetchCorpusPreview(filename: string): Promise<CorpusPrevie
   return response.json();
 }
 
+export function corpusDocumentRawUrl(filename: string): string {
+  return `${baseUrl}/v1/admin/corpus/documents/${encodeURIComponent(filename)}/raw`;
+}
+
 export async function deleteCorpusDocument(filename: string): Promise<{ ok: boolean; status: CorpusStatus }> {
   const response = await fetch(`${baseUrl}/v1/admin/corpus/documents/${encodeURIComponent(filename)}`, {
     method: 'DELETE'

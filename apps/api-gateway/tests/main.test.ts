@@ -453,6 +453,23 @@ describe('api-gateway routes', () => {
       expect(response.body.truncated).toBe(false);
     });
 
+    it('streams a PDF for inline visual preview', async () => {
+      const app = createApp({ curatedDir, indexPath });
+      const pdfBytes = Buffer.from('%PDF-1.4 visual preview bytes');
+      await request(app)
+        .post('/v1/admin/corpus/documents')
+        .send({
+          filename: 'visual-preview.pdf',
+          content: pdfBytes.toString('base64'),
+          encoding: 'base64'
+        });
+
+      const response = await request(app).get('/v1/admin/corpus/documents/visual-preview.pdf/raw');
+      expect(response.status).toBe(200);
+      expect(response.headers['content-type']).toMatch(/application\/pdf/);
+      expect(Buffer.isBuffer(response.body) ? response.body : Buffer.from(response.body)).toEqual(pdfBytes);
+    });
+
     it('deletes an uploaded document', async () => {
       const app = createApp({ curatedDir, indexPath });
       await request(app)

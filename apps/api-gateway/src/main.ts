@@ -8,6 +8,7 @@ import {
   listCorpusStatus,
   readCorpusDocument,
   reindexCorpus,
+  resolveCorpusDocumentFile,
   saveCorpusDocument
 } from './corpus.js';
 import { buildSystemHealth } from './health.js';
@@ -302,6 +303,22 @@ export function createApp(config?: Partial<GatewayConfig>) {
       }
       const message = error instanceof Error ? error.message : 'Unknown error';
       res.status(500).json({ error: 'Failed to save corpus document', details: message });
+    }
+  });
+
+  app.get('/v1/admin/corpus/documents/:filename/raw', (req: Request, res: Response) => {
+    try {
+      const file = resolveCorpusDocumentFile(req.params.filename, { repoRoot, curatedDir });
+      res.setHeader('Content-Type', file.contentType);
+      res.setHeader('Content-Disposition', `inline; filename="${file.name}"`);
+      res.setHeader('Cache-Control', 'private, max-age=30');
+      res.sendFile(file.absolutePath);
+    } catch (error) {
+      if (error instanceof CorpusValidationError) {
+        return res.status(400).json({ error: 'Invalid corpus file', details: error.message });
+      }
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ error: 'Failed to open corpus document', details: message });
     }
   });
 

@@ -4,6 +4,7 @@ import {
   CorpusFileInfo,
   CorpusPreview,
   CorpusStatus,
+  corpusDocumentRawUrl,
   deleteCorpusDocument,
   fetchCorpusPreview,
   fetchCorpusStatus,
@@ -46,9 +47,12 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [preview, setPreview] = useState<CorpusPreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewTab, setPreviewTab] = useState<'document' | 'text'>('document');
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadMode, setUploadMode] = useState<UploadMode>('file');
   const [dragActive, setDragActive] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null);
+  const [uploadPanelError, setUploadPanelError] = useState<string | null>(null);
 
   const loadStatus = useCallback(async () => {
     setLoading(true);
@@ -120,54 +124,120 @@ export default function App() {
     await uploadDocument(pasteName.trim(), pasteContent, 'utf8');
   }
 
-  function fileToBase64(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const dataUrl = String(reader.result || '');
-        const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-        resolve(base64);
-      };
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
+  async function fileToBase64(file: File): Promise<string> {
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    const chunkSize = 0x8000;
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
   }
 
-  async function processLocalFile(file: File) {
+  async function readFileForUpload(
+    file: File
+  ): Promise<{ filename: string; content: string; encoding: 'utf8' | 'base64' }> {
     if (!isSupportedFile(file.name)) {
-      setError('Only .md, .txt, and .pdf files are supported.');
-      return;
+      throw new Error(`Unsupported type: ${file.name}`);
     }
     if (file.name.toLowerCase().endsWith('.pdf')) {
-      const content = await fileToBase64(file);
-      await uploadDocument(file.name, content, 'base64');
-      return;
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('PDF larger than 5 MB limit');
+      }
+      if (file.size === 0) {
+        throw new Error('PDF is empty');
+      }
+      return {
+        filename: file.name,
+        content: await fileToBase64(file),
+        encoding: 'base64'
+      };
     }
-    const content = await file.text();
-    await uploadDocument(file.name, content, 'utf8');
+    return {
+      filename: file.name,
+      content: await file.text(),
+      encoding: 'utf8'
+    };
+  }
+
+  async function processLocalFiles(files: File[]) {
+    if (files.length === 0) return;
+
+    setUploading(true);
+    setError(null);
+    setMessage(null);
+    setUploadPanelError(null);
+    setUploadProgress(`Preparing ${files.length} file${files.length === 1 ? '' : 's'}…`);
+
+    const saved: string[] = [];
+    const failed: string[] = [];
+    let latestStatus: CorpusStatus | null = null;
+
+    try {
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index];
+        setUploadProgress(`Uploading ${index + 1}/${files.length}: ${file.name}`);
+        try {
+          const payload = await readFileForUpload(file);
+          const result = await uploadCorpusDocument(payload);
+          saved.push(result.file.name);
+          latestStatus = result.status;
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : 'upload failed';
+          failed.push(`${file.name} (${reason})`);
+        }
+      }
+
+      if (latestStatus) {
+        setStatus(latestStatus);
+      }
+
+      if (saved.length > 0) {
+        const names =
+          saved.length <= 3 ? saved.join(', ') : `${saved.slice(0, 3).join(', ')} +${saved.length - 3} more`;
+        setMessage(
+          `Saved ${saved.length} file${saved.length === 1 ? '' : 's'}: ${names}. Process the corpus before teacher generation uses them.`
+        );
+        setUploadOpen(false);
+        setUploadPanelError(null);
+      }
+
+      if (failed.length > 0) {
+        const detail = `Could not upload ${failed.length} file${failed.length === 1 ? '' : 's'}: ${failed.join('; ')}`;
+        setUploadPanelError(detail);
+        setError(detail);
+      }
+    } finally {
+      setUploading(false);
+      setUploadProgress(null);
+    }
   }
 
   async function onFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    // Copy FileList before clearing the input — clearing can empty the live list in some browsers.
+    const files = Array.from(event.target.files ?? []);
     event.target.value = '';
-    if (!file) return;
-    await processLocalFile(file);
+    if (!files.length) return;
+    await processLocalFiles(files);
   }
 
   async function onDrop(event: DragEvent<HTMLLabelElement>) {
     event.preventDefault();
     setDragActive(false);
-    const file = event.dataTransfer.files?.[0];
-    if (!file) return;
-    await processLocalFile(file);
+    const files = Array.from(event.dataTransfer.files ?? []);
+    if (!files.length) return;
+    await processLocalFiles(files);
   }
 
   async function onPreview(file: CorpusFileInfo) {
     setPreviewLoading(true);
     setError(null);
+    setPreviewTab(fileExtension(file.name) === 'pdf' ? 'document' : 'text');
     try {
       const payload = await fetchCorpusPreview(file.name);
       setPreview(payload);
+      setPreviewTab(payload.kind === 'pdf' ? 'document' : 'text');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Preview failed');
     } finally {
@@ -229,6 +299,7 @@ export default function App() {
             type="button"
             className="rail-link"
             onClick={() => {
+              setUploadPanelError(null);
               setUploadOpen(true);
               setUploadMode('file');
             }}
@@ -259,6 +330,7 @@ export default function App() {
               type="button"
               className="ghost"
               onClick={() => {
+                setUploadPanelError(null);
                 setUploadOpen(true);
                 setUploadMode('file');
               }}
@@ -488,15 +560,19 @@ export default function App() {
                 >
                   <input
                     type="file"
+                    multiple
                     accept=".md,.txt,.pdf,text/plain,text/markdown,application/pdf"
                     onChange={(e) => void onFileChange(e)}
                     disabled={uploading || reindexing}
                   />
-                  <strong>{uploading ? 'Uploading…' : 'Drop a file here'}</strong>
-                  <span>or click to browse · .md, .txt, .pdf</span>
+                  <strong>{uploading ? 'Uploading…' : 'Drop files here'}</strong>
+                  <span>or click to browse · multiple .md, .txt, .pdf (max 5 MB each)</span>
                 </label>
+                {uploadProgress ? <p className="hint upload-progress">{uploadProgress}</p> : null}
+                {uploadPanelError ? <p className="banner error">{uploadPanelError}</p> : null}
                 <p className="hint">
-                  Text PDFs extract on Process. Scanned/image-only PDFs need OCR (not supported yet).
+                  Select or drop several files at once. Text PDFs extract on Process. Scanned/image-only
+                  PDFs need OCR (not supported yet).
                 </p>
               </div>
             ) : (
@@ -536,7 +612,7 @@ export default function App() {
           }}
         >
           <div
-            className="modal"
+            className={`modal ${preview?.kind === 'pdf' ? 'modal-wide' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="preview-title"
@@ -548,7 +624,7 @@ export default function App() {
                 {preview ? (
                   <p className="hint">
                     {preview.name} · {preview.kind}
-                    {preview.truncated ? ' · truncated' : ''}
+                    {preview.truncated ? ' · text truncated' : ''}
                   </p>
                 ) : (
                   <p className="hint">Loading preview…</p>
@@ -558,7 +634,41 @@ export default function App() {
                 Close
               </button>
             </div>
-            <pre className="preview-body">{previewLoading ? 'Loading…' : preview?.content || ''}</pre>
+
+            {preview?.kind === 'pdf' ? (
+              <div className="mode-tabs preview-tabs" role="tablist" aria-label="PDF preview mode">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === 'document'}
+                  className={previewTab === 'document' ? 'active' : ''}
+                  onClick={() => setPreviewTab('document')}
+                >
+                  PDF document
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === 'text'}
+                  className={previewTab === 'text' ? 'active' : ''}
+                  onClick={() => setPreviewTab('text')}
+                >
+                  Extracted text
+                </button>
+              </div>
+            ) : null}
+
+            {previewLoading ? (
+              <pre className="preview-body">Loading…</pre>
+            ) : preview?.kind === 'pdf' && previewTab === 'document' ? (
+              <iframe
+                className="preview-pdf"
+                title={`PDF preview: ${preview.name}`}
+                src={corpusDocumentRawUrl(preview.name)}
+              />
+            ) : (
+              <pre className="preview-body">{preview?.content || ''}</pre>
+            )}
           </div>
         </div>
       ) : null}

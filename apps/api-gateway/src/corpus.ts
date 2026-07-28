@@ -235,41 +235,72 @@ export interface CorpusPreview {
   size_bytes: number;
 }
 
+export interface CorpusDocumentFile {
+  name: string;
+  absolutePath: string;
+  contentType: string;
+  size_bytes: number;
+}
+
+function contentTypeForExtension(ext: string): string {
+  if (ext === '.pdf') return 'application/pdf';
+  if (ext === '.md') return 'text/markdown; charset=utf-8';
+  return 'text/plain; charset=utf-8';
+}
+
+export function resolveCorpusDocumentFile(
+  filename: string,
+  options?: { repoRoot?: string; curatedDir?: string }
+): CorpusDocumentFile {
+  const safeName = sanitizeCorpusFilename(filename);
+  const curatedDir = resolveCuratedDir(options?.repoRoot, options?.curatedDir);
+  const absolutePath = path.join(curatedDir, safeName);
+  if (!fs.existsSync(absolutePath)) {
+    throw new CorpusValidationError(`file not found: ${safeName}`);
+  }
+  const ext = path.extname(safeName).toLowerCase();
+  const size_bytes = fs.statSync(absolutePath).size;
+  return {
+    name: safeName,
+    absolutePath,
+    contentType: contentTypeForExtension(ext),
+    size_bytes
+  };
+}
+
 export function readCorpusDocument(
   filename: string,
   options?: { repoRoot?: string; curatedDir?: string; pythonBin?: string }
 ): CorpusPreview {
-  const safeName = sanitizeCorpusFilename(filename);
-  const curatedDir = resolveCuratedDir(options?.repoRoot, options?.curatedDir);
-  const target = path.join(curatedDir, safeName);
-  if (!fs.existsSync(target)) {
-    throw new CorpusValidationError(`file not found: ${safeName}`);
-  }
-
-  const ext = path.extname(safeName).toLowerCase();
-  const size_bytes = fs.statSync(target).size;
+  const file = resolveCorpusDocumentFile(filename, options);
+  const ext = path.extname(file.name).toLowerCase();
   let raw = '';
   let kind: CorpusPreview['kind'] = 'text';
 
   if (ext === '.pdf') {
     kind = 'pdf';
     const pythonBin = options?.pythonBin || process.env.PYTHON_BIN || 'python3';
-    raw = extractPdfTextPreview(target, pythonBin);
-    if (!raw) {
-      raw = '(No extractable text found in this PDF. It may be scanned/image-only.)';
+    try {
+      raw = extractPdfTextPreview(file.absolutePath, pythonBin);
+      if (!raw) {
+        raw = '(No extractable text found in this PDF. It may be scanned/image-only.)';
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'PDF text extraction failed';
+      raw = `(Visual PDF preview is still available. Text extract failed: ${message})`;
     }
   } else {
     kind = ext === '.md' ? 'markdown' : 'text';
-    raw = fs.readFileSync(target, 'utf8');
+    raw = fs.readFileSync(file.absolutePath, 'utf8');
   }
 
   const truncated = raw.length > PREVIEW_CHAR_LIMIT;
   return {
-    name: safeName,
+    name: file.name,
     kind,
     content: truncated ? `${raw.slice(0, PREVIEW_CHAR_LIMIT)}\n\n…(preview truncated)` : raw,
     truncated,
-    size_bytes
+    size_bytes: file.size_bytes
   };
 }
 
