@@ -300,7 +300,7 @@ export default function App() {
     <div className="shell">
       <aside className="rail" aria-label="Admin navigation">
         <div className="rail-brand">
-          <p className="rail-mark">Chalk</p>
+          <p className="rail-mark">Teaching Copilot</p>
           <h1>Corpus Admin</h1>
           <p className="rail-tag">School curriculum knowledge base for grounded lesson generation.</p>
         </div>
