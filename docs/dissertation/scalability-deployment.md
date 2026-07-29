@@ -9,15 +9,14 @@ production path looks like** (with concrete, phased steps rather than hand-wavin
 
 ## 1. Current bottlenecks (with evidence)
 
-### 1.1 Full JSON reindex/reload per request
+### 1.1 Full JSON reindex/reload per request — mitigated
 
-The RAG index (`data/processed/rag_index.json`) is loaded from disk on every retrieval
-call via `_load_index()` in
+The RAG index (`data/processed/rag_index.json`) previously reloaded from disk on every
+retrieval call via `_load_index()` in
 [services/lesson-orchestrator/src/adapters/retrieval/local_retrieval.py](../../services/lesson-orchestrator/src/adapters/retrieval/local_retrieval.py).
-There is no in-memory cache or watch/reload-on-change mechanism — every `/v1/generate` and
-`/v1/generate-resources` call re-reads and re-parses the entire index file. At today's
-corpus size (9 records) this is invisible in latency numbers, but it is an O(file size)
-cost paid on every request, not once at startup.
+That path now keeps an **in-memory cache** and reloads only when the file mtime changes
+(e.g. after `make rag-index` or corpus admin reindex). Remaining cost on a cache hit is
+the O(n) BM25/dense scan over the in-memory records (§1.2), not disk I/O.
 
 ### 1.2 O(n) BM25 + dense recompute per query
 
@@ -44,14 +43,18 @@ capacity (observed P50 ≈10.8s / P95 ≈17.8s per request for `llama3.2`, from
 `artifacts/benchmark-results/ollama-20260706-092515.md`). There is no autoscaling,
 no multi-instance routing, and no backpressure/queueing mechanism.
 
-### 1.5 Only 3 of 5 services containerized
+### 1.5 All 5 application services containerized
 
-`docker-compose.yml` currently defines `ollama`, `orchestrator`, `review-engine`, and
-`voice-runtime` — the **API gateway and teacher dashboard are missing** from the compose
-file entirely (they run as local `npm run dev` processes). This means "one command to run
-everything" is not yet true for the full 5-service system, which blocks any realistic
-container-orchestrated deployment story. This is closed in Milestone 6 of the
-final-submission plan (see `docker-compose.yml` after that change).
+`docker-compose.yml` now defines `ollama`, `orchestrator`, `review-engine`,
+`voice-runtime`, `api-gateway`, `teacher-dashboard`, and `admin-dashboard`.
+UI images live under `apps/*/Dockerfile`. One-command bring-up for the full stack:
+
+```bash
+docker compose up --build
+```
+
+Teacher UI: `http://localhost:5173` · Admin UI: `http://localhost:5174` ·
+Gateway: `http://localhost:8000`.
 
 ### 1.6 No auth, no monitoring, no multi-tenancy
 
@@ -70,7 +73,7 @@ slices).
 
 | Step | What | Why |
 | --- | --- | --- |
-| 1 | Containerize gateway + dashboard (Milestone 6) | Prerequisite for any container-orchestrated deployment; "5 services, one command" |
+| 1 | ~~Containerize gateway + dashboard~~ **Done** | `docker compose up --build` runs all 5 app services + Ollama |
 | 2 | Reverse proxy + TLS (e.g. nginx/Caddy/Traefik in front of the gateway) | Required for any non-localhost deployment; also where request-level rate limiting belongs |
 | 3 | Auth/SSO adapter at the gateway (Milestone 6 stub; full implementation per `docs/product/product-integration-roadmap.md` Phase 2) | Currently zero auth; this is explicitly named in the roadmap as "Recommended next engineering investment #1" |
 | 4 | Swap JSON+linear-scan for a real vector database (Chroma via LangChain, additive — ADR-3) | Directly answers §1.1–1.3; see §3 for the measured evidence this produced |
@@ -125,7 +128,7 @@ Definition of Done") of `final-submission-plan.md`:
 
 | Definition-of-Done item | Addressed by |
 | --- | --- |
-| All 5 services containerized | §2 step 1 (Milestone 6) |
+| All 5 services containerized | §2 step 1 — done (`docker-compose.yml`) |
 | Auth/SSO adapter at gateway (stub acceptable) | §2 step 3 (Milestone 6) |
 | Vector-index backend past single-digit corpus | §2 step 4, §3 (Milestone 3) |
 | In-app Reports dashboard | §3's chart lives here (Milestone 4) |

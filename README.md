@@ -288,8 +288,15 @@ Restart the lesson orchestrator. If Ollama is unavailable, the system falls back
 Or use Docker Compose with the bundled Ollama service:
 
 ```bash
+# Full stack (orchestrator, review, voice, gateway, teacher dashboard + Ollama)
+docker compose up --build
+
+# Or Python services + Ollama only (gateway/UI via npm locally)
 docker compose up ollama orchestrator review-engine voice-runtime
 ```
+
+With the full stack: teacher UI at `http://localhost:5173`, admin UI at
+`http://localhost:5174`, gateway at `http://localhost:8000`.
 
 ## 11. Validation and Testing
 

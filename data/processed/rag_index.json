@@ -1,7 +1,7 @@
 [
   {
     "id": "lesson-plan-template.md-0",
-    "source": "../../data/curated/lesson-plan-template.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/lesson-plan-template.md",
     "source_name": "lesson-plan-template.md",
     "chunk_index": 0,
     "text": "# Standard Lesson Plan Template Use this structure for a single-period lesson. Allocate time to each phase so the total matches the lesson duration. ## Header - Subject, grade level, topic, duration, and date. - Two to four measurable learning objectives. ## Warm-up (5–10 minutes) - Brief retrieval practice or hook connected to prior learning. - Quick misconception check. ## Core teaching (15–25 minutes) - Explicit instruction with concrete examples and visual models. - Guided practice with teacher feedback. - At least one collaborative or hands-on activity. ## Independent practice (5–15 minutes) - Students apply the concept individually or in pairs. - Teacher circulates and provides targeted support. ## Assessment and closure (5–10 minutes) - Exit ticket with items aligned to each objective. - Summary of key ideas and preview of the next lesson. ## Differentiation - Scaffolds for students below grade level. - Extension tasks for advanced learners.",
@@ -394,7 +394,7 @@
   },
   {
     "id": "pacing-guide-fractions.md-0",
-    "source": "../../data/curated/pacing-guide-fractions.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/pacing-guide-fractions.md",
     "source_name": "pacing-guide-fractions.md",
     "chunk_index": 0,
     "text": "# Grade 6 Mathematics — Fractions Unit Pacing Guide (Sample) This pacing guide sequences the Grade 6 fractions unit across lessons. Each lesson builds on the previous one. ## Sequence 1. Fractions as parts of a whole and parts of a set; visual models. 2. Equivalent fractions using fraction strips and number lines. 3. Comparing and ordering fractions with like denominators. 4. Comparing and ordering fractions with unlike denominators. 5. Adding and subtracting fractions with like denominators. 6. Adding and subtracting fractions with unlike denominators. 7. Word problems involving addition and subtraction of fractions. 8. Unit review and summative assessment. ## Instructional notes - Introduce concrete models before symbolic procedures. - Include one formative checkpoint per lesson. - Reserve the final lesson for review and an objective-aligned assessment.",
@@ -787,7 +787,7 @@
   },
   {
     "id": "standards-grade7-ratios.md-0",
-    "source": "../../data/curated/standards-grade7-ratios.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/standards-grade7-ratios.md",
     "source_name": "standards-grade7-ratios.md",
     "chunk_index": 0,
     "text": "# Grade 7 Mathematics — Ratios and Proportions Standards (Sample) ## Curriculum expectations - Students understand ratios as a comparison of two quantities and can represent them in multiple forms. - Students compute unit rates and use them to solve real-world proportion problems. - Students solve multi-step ratio and percent problems, including markups, discounts, and simple interest. ## Instructional expectations - Use concrete models (ratio tables, double number lines) before symbolic procedures. - Include one formative checkpoint during guided practice. - Provide differentiated support for students below grade level and extension for advanced learners. ## Assessment guidance - Exit ticket should include one conceptual, one procedural, and one error-analysis prompt. - Align each item explicitly to the stated learning objective.",
@@ -1180,7 +1180,7 @@
   },
   {
     "id": "assessment-design-guide.md-0",
-    "source": "../../data/curated/assessment-design-guide.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/assessment-design-guide.md",
     "source_name": "assessment-design-guide.md",
     "chunk_index": 0,
     "text": "# Assessment Design Guide Assessments should provide evidence that each learning objective was met. ## Formative assessment - Use quick checks during instruction (polls, whiteboards, targeted questions). - Adjust pacing based on the results before moving on. ## Summative and exit assessment - Include an exit ticket with items aligned to each objective. - A balanced exit ticket includes one conceptual, one procedural, and one error-analysis prompt. ## Alignment - Each assessment item should map explicitly to a stated objective. - Match the cognitive level of the item to the cognitive level of the objective. ## Guidance - Every lesson plan should include at least one formative checkpoint and one objective-aligned exit assessment.",
@@ -1573,7 +1573,7 @@
   },
   {
     "id": "blooms-taxonomy-guide.md-0",
-    "source": "../../data/curated/blooms-taxonomy-guide.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/blooms-taxonomy-guide.md",
     "source_name": "blooms-taxonomy-guide.md",
     "chunk_index": 0,
     "text": "# Bloom's Taxonomy — Cognitive Levels and Action Verbs Bloom's Taxonomy classifies learning objectives across six cognitive levels. Lesson objectives and activities should span multiple levels, including at least one higher-order level. ## Levels and verbs - Remember: define, list, recall, identify, label, state. - Understand: explain, describe, summarise, classify, paraphrase, illustrate. - Apply: solve, use, demonstrate, calculate, implement, apply. - Analyse: compare, differentiate, examine, categorise, break down, contrast. - Evaluate: justify, critique, assess, argue, defend, judge. - Create: design, build, compose, plan, construct, produce. ## Guidance for lesson planning - Begin objectives with a measurable verb aligned to the intended cognitive level. - Include at least one task at the analyse, evaluate, or create level so the lesson moves beyond recall. - Match assessment items to the cognitive level of each objective.",
@@ -1966,7 +1966,7 @@
   },
   {
     "id": "learner-engagement-strategies.md-0",
-    "source": "../../data/curated/learner-engagement-strategies.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/learner-engagement-strategies.md",
     "source_name": "learner-engagement-strategies.md",
     "chunk_index": 0,
     "text": "# Learner Engagement Strategies Effective lessons keep students actively involved. Include at least one of the following collaborative or active-learning strategies in each lesson. ## Collaborative strategies - Think-Pair-Share: students think individually, discuss with a partner, then share with the class. - Small-group problem solving with assigned roles. - Peer review of worked examples using a checklist. - Jigsaw: each group masters one sub-topic and teaches the others. ## Active-learning strategies - Hands-on manipulatives or visual models before symbolic work. - Quick formative polls or whiteboard responses during instruction. - Worked example followed by a similar problem attempted independently. - Real-world application or scenario tied to the lesson objective. ## Guidance - Prefer at least one collaborative activity per lesson to raise participation. - Pair active tasks with a brief formative check so engagement is linked to learning evidence.",
@@ -2359,7 +2359,7 @@
   },
   {
     "id": "inclusive-teaching-guidelines.md-0",
-    "source": "../../data/curated/inclusive-teaching-guidelines.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/inclusive-teaching-guidelines.md",
     "source_name": "inclusive-teaching-guidelines.md",
     "chunk_index": 0,
     "text": "# Inclusive Teaching Guidelines Lessons should support diverse learners so that all students can access the content. ## Supports for students below grade level - Provide visuals, manipulatives, and worked examples. - Use sentence frames and vocabulary support. - Break multi-step tasks into smaller steps with checkpoints. ## Extension for advanced learners - Offer higher-order tasks at the analyse, evaluate, or create level. - Provide open-ended problems with multiple solution paths. ## Universal supports - Present information in multiple formats (visual, verbal, written). - Offer choice in how students demonstrate understanding. - Check for understanding frequently and adjust pacing. ## Guidance - Name at least one specific scaffold and one extension in every lesson plan.",
@@ -2752,7 +2752,7 @@
   },
   {
     "id": "standards-grade8-linear-equations.md-0",
-    "source": "../../data/curated/standards-grade8-linear-equations.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/standards-grade8-linear-equations.md",
     "source_name": "standards-grade8-linear-equations.md",
     "chunk_index": 0,
     "text": "# Grade 8 Mathematics — Linear Equations Standards (Sample) ## Curriculum expectations - Students understand a linear equation as a relationship between two variables with a constant rate of change. - Students solve one-variable and two-variable linear equations, including equations with variables on both sides. - Students graph linear equations and interpret slope and intercept in real-world contexts. ## Instructional expectations - Use concrete models (balance scales, tables of values, graphs) before symbolic procedures. - Include one formative checkpoint during guided practice. - Provide differentiated support for students below grade level and extension for advanced learners. ## Assessment guidance - Exit ticket should include one conceptual, one procedural, and one error-analysis prompt. - Align each item explicitly to the stated learning objective.",
@@ -3145,7 +3145,7 @@
   },
   {
     "id": "warm-up-activities-bank.md-0",
-    "source": "../../data/curated/warm-up-activities-bank.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/warm-up-activities-bank.md",
     "source_name": "warm-up-activities-bank.md",
     "chunk_index": 0,
     "text": "# Warm-Up Activities Bank A bank of ways to open a lesson in the first five to ten minutes, distinct from the lesson-plan template's brief mention of the warm-up phase. ## Retrieval-practice openers - Three quick problems from the previous two lessons, self-checked against a posted answer key. - \"What do you remember?\" quick-write, then compare with a neighbor. - Flash a worked example with one deliberate error for students to spot. ## Hook-based openers - A short real-world scenario or image connected to today's objective. - A provocative question with no single right answer, revisited at the end of the lesson. ## Misconception checks - Two-option quick poll targeting a common misconception for the topic. - Ask students to predict an outcome before demonstrating it. ## Guidance - Keep the warm-up under ten minutes; its purpose is activation, not new instruction. - Use the warm-up's results to decide whether to reteach a prerequisite before the core lesson.",
@@ -3538,7 +3538,7 @@
   },
   {
     "id": "differentiation-and-engagement-playbook.md-0",
-    "source": "../../data/curated/differentiation-and-engagement-playbook.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/differentiation-and-engagement-playbook.md",
     "source_name": "differentiation-and-engagement-playbook.md",
     "chunk_index": 0,
     "text": "# Differentiation and Engagement Playbook Combines scaffolding for diverse learners with active-participation strategies, since the two work best when planned together rather than as separate add-ons. ## Scaffolding by readiness - Tiered task cards: same objective, three levels of support/complexity. - Sentence frames and vocabulary banks for students still building academic language. - Pre-teach key vocabulary one lesson ahead for students who need more processing time. ## Extension without new content - Add a \"prove it two ways\" or \"find the exception\" prompt to the same task. - Open-ended, multiple-solution-path problems for students who finish early. ## Pairing differentiation with engagement - Mixed-readiness pairs for peer teaching, with roles assigned to keep both students active. - Choice boards: students pick from several ways to demonstrate the same objective. - Rotate collaborative roles (recorder, presenter, checker) so participation is structured, not incidental. ## Guidance - Every lesson should name at least one specific support and one specific extension. - Engagement strategies should be paired with a way to check whether they produced learning, not just activity.",
@@ -3931,7 +3931,7 @@
   },
   {
     "id": "formative-assessment-toolkit.md-0",
-    "source": "../../data/curated/formative-assessment-toolkit.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/formative-assessment-toolkit.md",
     "source_name": "formative-assessment-toolkit.md",
     "chunk_index": 0,
     "text": "# Formative Assessment Toolkit A companion resource for building quick, low-stakes checks for understanding during a lesson, distinct from summative or exit-ticket design. ## Quick-check techniques - Cold-call questioning with wait time before selecting a respondent. - Show of hands or fist-to-five confidence check after a worked example. - Mini whiteboards for simultaneous class-wide response. - One-sentence summary or \"muddiest point\" note at a natural lesson break. ## Using the results - If most students respond incorrectly, reteach the concept before continuing. - If a few students struggle, provide targeted small-group support while others move on. - Log recurring misconceptions to revisit in the next lesson's warm-up. ## When to use each technique - Use quick polls during explicit instruction, not only at the end of the lesson. - Reserve written exit tickets for a more complete picture of individual understanding. - Pair every quick check with a brief adjustment to pacing or grouping.",
@@ -4324,7 +4324,7 @@
   },
   {
     "id": "standards-grade6-fractions.md-0",
-    "source": "../../data/curated/standards-grade6-fractions.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/standards-grade6-fractions.md",
     "source_name": "standards-grade6-fractions.md",
     "chunk_index": 0,
     "text": "# Grade 6 Mathematics — Fractions Standards (Sample) ## Curriculum expectations - Students understand fractions as parts of a whole and parts of a set. - Students compare and order fractions with like and unlike denominators using visual models. - Students solve word problems involving addition and subtraction of fractions with unlike denominators. ## Instructional expectations - Use concrete models (fraction strips, number lines) before symbolic procedures. - Include one formative checkpoint during guided practice. - Provide differentiated support for students below grade level and extension for advanced learners. ## Assessment guidance - Exit ticket should include one conceptual, one procedural, and one error-analysis prompt. - Align each item explicitly to the stated learning objective.",
@@ -4717,7 +4717,7 @@
   },
   {
     "id": "pedagogical-review-rubric.md-0",
-    "source": "../../data/curated/pedagogical-review-rubric.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/pedagogical-review-rubric.md",
     "source_name": "pedagogical-review-rubric.md",
     "chunk_index": 0,
     "text": "# Pedagogical Review Rubric (Seven Dimensions) This rubric defines the seven instructional-quality dimensions used to review a lesson plan. Each dimension is scored from 1 (weak) to 10 (strong) with the descriptors below. ## 1. Objective Clarity Learning objectives are stated explicitly at the start of the plan using measurable action verbs (e.g., identify, compare, solve, justify). A strong plan lists two to four objectives that are observable and assessable. Vague goals such as \"understand the topic\" score low. ## 2. Curriculum Alignment The content, sequence, and assessments map directly to the stated grade-level standards and pacing expectations. A strong plan references the specific standard statements it addresses and stays within the scope of the unit. ## 3. Bloom's Taxonomy Coverage The plan moves learners across cognitive levels: remember, understand, apply, analyse, evaluate, and create. A strong plan includes activities beyond recall, with at least one higher-order task (analyse, evaluate, or create). ## 4. Learner Engagement The lesson actively involves students through discussion, hands-on work, collaboration, or inquiry. A strong plan includes at least one collaborative or interactive activity rather",
@@ -5110,7 +5110,7 @@
   },
   {
     "id": "pedagogical-review-rubric.md-1",
-    "source": "../../data/curated/pedagogical-review-rubric.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/pedagogical-review-rubric.md",
     "source_name": "pedagogical-review-rubric.md",
     "chunk_index": 1,
     "text": "than only teacher-led explanation. ## 5. Assessment Readiness The plan includes formative checks during instruction and a summative or exit assessment aligned to each objective. A strong plan specifies what evidence of learning will be collected. ## 6. Inclusiveness The plan supports diverse learners with differentiation, scaffolds for students below grade level, and extension for advanced learners. A strong plan names specific supports (visuals, sentence frames, tiered tasks). ## 7. Sequencing The lesson follows a logical, step-by-step flow: warm-up, instruction, guided practice, independent practice, and closure. A strong plan allocates time to each phase and transitions build on prior steps.",
@@ -5503,7 +5503,7 @@
   },
   {
     "id": "pacing-guide-ratios.md-0",
-    "source": "../../data/curated/pacing-guide-ratios.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/pacing-guide-ratios.md",
     "source_name": "pacing-guide-ratios.md",
     "chunk_index": 0,
     "text": "# Grade 7 Mathematics — Ratios and Proportions Unit Pacing Guide (Sample) This pacing guide sequences the Grade 7 ratios and proportions unit across lessons. Each lesson builds on the previous one. ## Sequence 1. Ratios as a comparison of two quantities; multiple representations. 2. Equivalent ratios using ratio tables and double number lines. 3. Unit rates and their real-world meaning. 4. Solving proportion problems with unit rates. 5. Percent as a ratio; markups and discounts. 6. Simple interest problems using proportional reasoning. 7. Multi-step ratio and percent word problems. 8. Unit review and summative assessment. ## Instructional notes - Introduce concrete models before symbolic procedures. - Include one formative checkpoint per lesson. - Reserve the final lesson for review and an objective-aligned assessment.",
@@ -5896,7 +5896,7 @@
   },
   {
     "id": "unit-planning-multi-topic-overview.md-0",
-    "source": "../../data/curated/unit-planning-multi-topic-overview.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/unit-planning-multi-topic-overview.md",
     "source_name": "unit-planning-multi-topic-overview.md",
     "chunk_index": 0,
     "text": "# Grade 6 Geometry — Unit Planning Overview (Multi-topic Sample) A single overview document that touches multiple planning concerns for one unit, rather than treating pacing, standards, objectives, and assessment as separate documents. Used here to test retrieval on a document that partially overlaps many single-topic sources without being the best match for any one narrow query. ## Standards touched in this unit - Students classify two-dimensional shapes by properties of sides and angles. - Students compute area and perimeter of composite figures. - Students understand volume of rectangular prisms as a count of unit cubes. ## Pacing across the unit 1. Classifying shapes and naming properties. 2. Area of triangles and parallelograms. 3. Area of composite figures. 4. Perimeter and real-world applications. 5. Volume of rectangular prisms with unit cubes. 6. Unit review and summative assessment. ## Objectives and cognitive level (Bloom's) - Remember/Understand: name and classify shape properties. - Apply: compute area, perimeter, and volume using formulas. - Analyse: decompose composite figures into known shapes. ## Assessment touchpoints - Formative checkpoint after each new shape family is introduced.",
@@ -6289,7 +6289,7 @@
   },
   {
     "id": "unit-planning-multi-topic-overview.md-1",
-    "source": "../../data/curated/unit-planning-multi-topic-overview.md",
+    "source": "/Users/kannan.s/projects/chalk-model/chalk-copilot-agent/data/curated/unit-planning-multi-topic-overview.md",
     "source_name": "unit-planning-multi-topic-overview.md",
     "chunk_index": 1,
     "text": "- Exit ticket combining one procedural (compute area) and one conceptual (justify a classification) item. ## Differentiation notes - Provide physical unit cubes for volume before moving to the formula. - Offer an extension task involving irregular composite figures for advanced learners.",

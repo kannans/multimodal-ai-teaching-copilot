@@ -47,8 +47,8 @@ the extra operational overhead of multiple services was accepted deliberately.
   boundaries documented in OpenAPI make the eventual platform-embed story (Phase 2/3 of
   the product roadmap) straightforward.
 - *Negative*: local dev requires 5 processes (`make start`); no service mesh/observability
-  layer yet (only 3 of 5 are containerized before Milestone 6 of the final-submission
-  plan); more moving parts to keep in sync via contracts.
+  layer yet (all 5 app services are in `docker-compose.yml`, but production TLS/auth/
+  monitoring remain future work); more moving parts to keep in sync via contracts.
 - *Revisit when*: if the team scales down to a single maintainer indefinitely and the
   platform-embed roadmap is abandoned, collapsing review-engine back into the
   orchestrator process would reduce operational overhead with little functional loss.

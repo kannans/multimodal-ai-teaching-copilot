@@ -9,3 +9,6 @@ jobs:
       - run: docker build -t orchestrator ./services/lesson-orchestrator
       - run: docker build -t review-engine ./services/review-engine
       - run: docker build -t voice-runtime ./services/voice-runtime
+      - run: docker build -t api-gateway ./apps/api-gateway
+      - run: docker build -t teacher-dashboard ./apps/teacher-dashboard
+      - run: docker build -t admin-dashboard ./apps/admin-dashboard

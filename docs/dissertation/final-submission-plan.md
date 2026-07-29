@@ -32,7 +32,7 @@ and four new/expanded documents.
 | Baseline vs. alternate approaches | **Missing entirely** | — |
 | Human pilot (SUS / time-saved) | **Pending** | `results-template.md` |
 | Scalability discussion | **Missing entirely** | — |
-| Deployment readiness | Partial (3/5 services dockerized, no auth) | `docker-compose.yml` |
+| Deployment readiness | 5/5 app services dockerized; no auth/TLS yet | `docker-compose.yml` |
 | Limitations / future work | Scattered, not consolidated | `methodology.md`, `product-integration-roadmap.md` |
 | UI polish | One known bug (raw float in score delta) | `apps/teacher-dashboard/src/app/App.tsx` |
 | Evaluation evidence UX | All reports are raw JSON/MD files, no in-app view | `artifacts/benchmark-results/` |
@@ -160,7 +160,7 @@ moment, and doubles as the screenshot source for the dissertation appendix.
 
 To credibly claim this is beyond a dissertation prototype and toward a real product:
 
-- [ ] All 5 services containerized and orchestrated together (`docker-compose.yml` currently missing gateway + dashboard)
+- [x] All 5 services containerized and orchestrated together (`docker-compose.yml` includes gateway + teacher dashboard)
 - [ ] Auth/SSO adapter at the gateway (stubbed is acceptable — show the contract)
 - [ ] Vector-index backend that scales past a single-digit-document corpus (Phase D)
 - [ ] In-app Reports & Benchmarks dashboard surfacing live evaluation evidence (Phase E)

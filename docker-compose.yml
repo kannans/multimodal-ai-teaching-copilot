@@ -22,20 +22,76 @@ services:
       RAG_CHROMA_PATH: /app/data/processed/chroma
       RAG_CHROMA_COLLECTION: copilot-rag
       ORCHESTRATOR_DB_PATH: /app/data/orchestrator.db
+    volumes:
+      - ./data:/app/data
     depends_on:
       - ollama
+
   review-engine:
     build:
       context: ./services/review-engine
       dockerfile: Dockerfile
     ports:
       - "8002:8002"
+    environment:
+      LLM_PROVIDER: ollama
+      LLM_ENDPOINT: http://ollama:11434/v1
+      LLM_MODEL: llama3.2
+    depends_on:
+      - ollama
+
   voice-runtime:
     build:
       context: ./services/voice-runtime
       dockerfile: Dockerfile
     ports:
       - "8003:8003"
+
+  api-gateway:
+    build:
+      context: ./apps/api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      API_GATEWAY_PORT: "8000"
+      ORCHESTRATOR_URL: http://orchestrator:8001
+      REVIEW_ENGINE_URL: http://review-engine:8002
+      VOICE_RUNTIME_URL: http://voice-runtime:8003
+      REPO_ROOT: /repo
+      BENCHMARK_RESULTS_DIR: /repo/artifacts/benchmark-results
+      RAG_INDEX_PATH: /repo/data/processed/rag_index.json
+    volumes:
+      - ./data:/repo/data
+      - ./artifacts/benchmark-results:/repo/artifacts/benchmark-results
+      - ./services/rag-indexer:/repo/services/rag-indexer:ro
+    depends_on:
+      - orchestrator
+      - review-engine
+      - voice-runtime
+
+  teacher-dashboard:
+    build:
+      context: ./apps/teacher-dashboard
+      dockerfile: Dockerfile
+      args:
+        # Browser calls the host-published gateway port, not the Docker service name.
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - api-gateway
+
+  admin-dashboard:
+    build:
+      context: ./apps/admin-dashboard
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5174:80"
+    depends_on:
+      - api-gateway
 
 volumes:
   ollama_data:

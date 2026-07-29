@@ -1,6 +1,8 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express, { Request, Response } from 'express';
+import path from 'path';
+import { pathToFileURL } from 'url';
 
 import {
   CorpusValidationError,
@@ -374,6 +376,7 @@ export function startServer() {
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const entry = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : '';
+if (entry && import.meta.url === entry) {
   startServer();
 }

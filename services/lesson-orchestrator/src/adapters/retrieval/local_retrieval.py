@@ -15,7 +15,7 @@ import math
 import os
 import re
 import threading
-from typing import Optional
+from typing import List, Optional
 
 from src.adapters.retrieval.dense_backend import dense_backend, dense_scores
 from src.domain.models import Citation, LessonRequest
@@ -31,17 +31,50 @@ RRF_K = 60
 _embedder = None
 _embedder_lock = threading.Lock()
 
+# In-memory index cache: avoid re-reading/parsing rag_index.json on every request.
+# Reloads when the file mtime changes (e.g. after `make rag-index` / corpus reindex).
+_index_cache: List[dict] = []
+_index_mtime: Optional[float] = None
+_index_lock = threading.Lock()
+
 
 def _tokenize(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
 def _load_index() -> list[dict]:
+    global _index_cache, _index_mtime
+
     if not os.path.exists(INDEX_PATH):
+        with _index_lock:
+            _index_cache = []
+            _index_mtime = None
         return []
-    with open(INDEX_PATH, "r", encoding="utf-8") as stream:
-        payload = json.load(stream)
-    return payload if isinstance(payload, list) else []
+
+    try:
+        mtime = os.path.getmtime(INDEX_PATH)
+    except OSError:
+        return []
+
+    with _index_lock:
+        if _index_mtime == mtime:
+            return _index_cache
+
+        with open(INDEX_PATH, "r", encoding="utf-8") as stream:
+            payload = json.load(stream)
+        records = payload if isinstance(payload, list) else []
+        _index_cache = records
+        _index_mtime = mtime
+        logger.debug("Loaded RAG index (%d records) from %s", len(records), INDEX_PATH)
+        return records
+
+
+def clear_index_cache() -> None:
+    """Test helper: drop the in-memory index cache."""
+    global _index_cache, _index_mtime
+    with _index_lock:
+        _index_cache = []
+        _index_mtime = None
 
 
 def _build_query(request: LessonRequest) -> str:

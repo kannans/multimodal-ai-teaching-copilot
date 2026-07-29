@@ -4,7 +4,12 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from src.adapters.retrieval.local_retrieval import rank_records, retrieve_context  # noqa: E402
+from src.adapters.retrieval import local_retrieval  # noqa: E402
+from src.adapters.retrieval.local_retrieval import (  # noqa: E402
+    clear_index_cache,
+    rank_records,
+    retrieve_context,
+)
 from src.domain.models import LessonRequest  # noqa: E402
 
 
@@ -48,6 +53,7 @@ def test_rank_records_empty_when_no_records():
 
 
 def test_retrieve_context_uses_index_file(tmp_path, monkeypatch):
+    clear_index_cache()
     index_path = tmp_path / "rag_index.json"
     index_path.write_text(json.dumps(RECORDS), encoding="utf-8")
     monkeypatch.setattr(
@@ -61,6 +67,7 @@ def test_retrieve_context_uses_index_file(tmp_path, monkeypatch):
 
 
 def test_retrieve_context_falls_back_when_index_missing(tmp_path, monkeypatch):
+    clear_index_cache()
     missing_path = tmp_path / "does_not_exist.json"
     monkeypatch.setattr(
         "src.adapters.retrieval.local_retrieval.INDEX_PATH", str(missing_path)
@@ -70,3 +77,31 @@ def test_retrieve_context_falls_back_when_index_missing(tmp_path, monkeypatch):
 
     assert len(snippets) == 1
     assert citations[0].id == "FALLBACK-001"
+
+
+def test_load_index_caches_until_mtime_changes(tmp_path, monkeypatch):
+    clear_index_cache()
+    index_path = tmp_path / "rag_index.json"
+    index_path.write_text(json.dumps(RECORDS), encoding="utf-8")
+    monkeypatch.setattr(local_retrieval, "INDEX_PATH", str(index_path))
+
+    first = local_retrieval._load_index()
+    second = local_retrieval._load_index()
+    assert first is second
+    assert len(first) == 2
+
+    updated = RECORDS + [
+        {
+            "id": "extra-1",
+            "source_name": "extra.md",
+            "text": "Extra curriculum chunk about fractions.",
+        }
+    ]
+    index_path.write_text(json.dumps(updated), encoding="utf-8")
+    # Ensure mtime advances on filesystems with coarse timestamp resolution.
+    newer = index_path.stat().st_mtime + 2
+    os.utime(index_path, (newer, newer))
+
+    third = local_retrieval._load_index()
+    assert third is not second
+    assert len(third) == 3
