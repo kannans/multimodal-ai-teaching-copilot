@@ -41,6 +41,9 @@ Files, with the final-report figure each one backs:
 | `05-compare-copilot-vs-naive.png` | 16 | Grounded vs naive baseline, same prompt |
 | `09-judge-explanations.png` | 17 | Heuristic and LLM-judge scorecards |
 | `07-system-health.png` | 19 | Per-service health and latency |
+| `11-admin-corpus-library.png` | — | Corpus admin library and statistics |
+| `11-admin-upload-drawer.png` | — | Corpus upload drawer |
+| `12-sus-survey.png` | — | In-app SUS pilot instrument |
 | `06-reports-evaluation.png` | — | Whole Reports view; too tall to print |
 | `09-import-form.png` | — | Import form; spare |
 

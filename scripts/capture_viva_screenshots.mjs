@@ -24,6 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'artifacts/screenshots');
 const BASE = process.env.DASHBOARD_URL || 'http://127.0.0.1:5173';
+const ADMIN_BASE = process.env.ADMIN_DASHBOARD_URL || 'http://127.0.0.1:5174';
 const VOICE_SAMPLE = path.join(ROOT, 'data/eval/stt/sample-01.wav');
 
 const VIEWPORT = { width: 1440, height: 900 };
@@ -340,6 +341,46 @@ async function captureHealth(context) {
   await page.close();
 }
 
+async function captureAdminCorpus(context) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(120_000);
+
+  console.log('Capturing Admin corpus library…');
+  await page.goto(ADMIN_BASE, { waitUntil: 'networkidle' });
+  await page.locator('.library-panel').waitFor({ timeout: 120_000 });
+  await page.locator('.stat-strip').waitFor({ timeout: 120_000 });
+  await page.waitForTimeout(1000);
+  await shot(page, '11-admin-corpus-library.png', {
+    locator: page.locator('.shell')
+  });
+
+  console.log('Capturing Admin upload drawer…');
+  await page.getByRole('button', { name: 'Add document' }).first().click();
+  await page.locator('.drawer').waitFor();
+  await page.waitForTimeout(500);
+  await shot(page, '11-admin-upload-drawer.png', {
+    locator: page.locator('.drawer')
+  });
+
+  await page.close();
+}
+
+async function captureSusSurvey(context) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(60_000);
+
+  console.log('Capturing Usability Survey instrument…');
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Usability Survey' }).click();
+  await page.locator('section.sus-survey-view').waitFor();
+  await page.waitForTimeout(500);
+  await shot(page, '12-sus-survey.png', {
+    locator: page.locator('section.sus-survey-view')
+  });
+
+  await page.close();
+}
+
 async function captureVoice(voiceFile) {
   console.log('Capturing voice-driven refinement with a fake audio device…');
   const browser = await chromium.launch({
@@ -424,6 +465,8 @@ async function main() {
     if (wanted('05')) await captureCompare(tallContext);
     if (wanted('06')) await captureReports(tallContext);
     if (wanted('07')) await captureHealth(context);
+    if (wanted('11-admin')) await captureAdminCorpus(tallContext);
+    if (wanted('12-sus')) await captureSusSurvey(context);
   } finally {
     await stackedContext.close();
     await tallContext.close();

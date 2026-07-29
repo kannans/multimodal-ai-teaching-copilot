@@ -95,6 +95,7 @@ flowchart TB
 flowchart TB
     subgraph Client["Client Tier"]
         TD["Teacher Dashboard<br/>React + Vite<br/>:5173"]
+        AD["Admin Dashboard<br/>Corpus library<br/>:5174"]
     end
 
     subgraph Gateway["Gateway Tier"]
@@ -107,9 +108,14 @@ flowchart TB
         VR["Voice Runtime<br/>:8003"]
     end
 
+    subgraph Inference["Inference"]
+        OL["Ollama llama3.2<br/>:11434"]
+    end
+
     subgraph Data["Data Tier (Local)"]
         RAG["RAG Index<br/>data/processed/rag_index.json"]
         DB["Conversation Store<br/>data/orchestrator.db"]
+        ART["Benchmark artefacts<br/>artifacts/benchmark-results/"]
     end
 
     subgraph Offline["Offline Pipeline"]
@@ -118,16 +124,21 @@ flowchart TB
     end
 
     TD -->|"REST /v1/*"| AG
+    AD -->|"REST /v1/admin/*"| AG
 
     AG --> LO
     AG --> RE
     AG --> VR
+    AG -.-> ART
 
     LO --> RAG
     LO --> DB
+    LO -.-> OL
+    RE -.-> OL
 
     RI --> CORPUS
     RI --> RAG
+    AG -->|"POST /v1/admin/corpus/reindex"| RI
 ```
 
 ## Request Flows

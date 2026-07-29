@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-OUTPUT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "figure3-workflow.png"
+OUTPUT = Path(__file__).resolve().parents[2] / "docs" / "assets" / "figure3-workflow.png"
 
 BLUE = "#1f4e79"
 PINK = "#c0397b"
