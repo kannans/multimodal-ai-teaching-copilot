@@ -1,5 +1,7 @@
 # Standalone Multimodal AI Teaching Copilot
 
+This repository is my BITS Pilani WILP final-year dissertation submission for the M.Tech in Artificial Intelligence and Machine Learning.
+
 A production-style multimodal teaching copilot: standards-grounded generation, pedagogical review of any plan, voice-assisted refinement, and teaching resource creation.
 
 Designed as a standalone dissertation and product prototype with clean API boundaries for future platform integration via adapters. See [docs/product/product-integration-roadmap.md](docs/product/product-integration-roadmap.md).
