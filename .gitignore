@@ -12,3 +12,6 @@ __pycache__/
 *.tsbuildinfo
 *.db
 data/processed/chroma/
+# Generated dissertation outputs; regenerate with the report and viva scripts.
+docs/submissions/Kannan - *.docx
+docs/submissions/Mid-Semester-Viva.pptx
