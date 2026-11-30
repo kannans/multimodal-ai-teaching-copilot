@@ -1,7 +1,5 @@
 # Mid-Semester Viva — Speaker Notes (WILP Format)
 
-> **Deck:** `docs/submissions/Mid-Semester-Viva.pptx`  
-> **Regenerate:** `make viva-deck`  
 > **Aligned with:** BITS WILP mandatory sections (Introduction, Literature Review, Methodology, Data Collection, Progress)
 
 ## WILP checklist
@@ -88,12 +86,3 @@ See `docs/dissertation/viva-demo-script.md`. Use **Fractions / Grade 6** only.
 ## If examiner asks about literature
 
 Point to themes on slide 4. Offer to share dissertation chapter draft when written. Key citations to mention verbally: RAG (Lewis et al.), LLMs in education surveys, Bloom's taxonomy for rubric design.
-
----
-
-## Regenerate assets
-
-```bash
-make start
-make viva-assets
-```

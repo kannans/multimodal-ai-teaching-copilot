@@ -13,8 +13,7 @@ After collecting 3+ participants, score with:
   python3 scripts/score_sus.py artifacts/benchmark-results/sus-responses.csv
   python3 scripts/score_time_saved.py artifacts/benchmark-results/time-saved-responses.csv
 
-Then copy the printed mean/std into SUS_RESULT / TIME_SAVED in
-scripts/report/build_final_report.py and rebuild the report.
+The printed mean and standard deviation are the pilot scores.
 """
 
 from __future__ import annotations

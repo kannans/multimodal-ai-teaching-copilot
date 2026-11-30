@@ -1,8 +1,6 @@
 # Mid-Semester Viva — Slide Transcript (~5–6 minutes)
 
-> **Deck:** `docs/submissions/Mid-Semester-Viva.pptx`  
-> **Demo:** See `docs/dissertation/viva-demo-transcript.md` — show live demo **after Slide 8**  
-> **Regenerate deck:** `make viva-deck`
+> **Demo:** See `docs/dissertation/viva-demo-transcript.md` — show live demo **after Slide 8**
 
 ---
 

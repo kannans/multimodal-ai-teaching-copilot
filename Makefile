@@ -69,14 +69,3 @@ test-python:
 
 viva-screenshots:
 	node scripts/capture_viva_screenshots.mjs
-
-report-diagrams:
-	python3 scripts/report/regenerate_diagrams.py
-
-report-assets: report-diagrams viva-screenshots
-	python3 scripts/report/build_final_report.py
-
-viva-deck:
-	python3 scripts/build_mid_semester_viva_pptx.py
-
-viva-assets: viva-screenshots viva-deck

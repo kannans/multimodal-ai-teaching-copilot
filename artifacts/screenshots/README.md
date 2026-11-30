@@ -7,8 +7,6 @@ rather than mocked.
 ```bash
 make start
 node scripts/capture_viva_screenshots.mjs
-python3 scripts/report/build_final_report.py
-python3 scripts/build_mid_semester_viva_pptx.py   # viva deck
 ```
 
 Pass `--only` to re-shoot a subset, matched by filename prefix:
